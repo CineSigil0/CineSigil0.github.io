@@ -1,0 +1,16 @@
+- class_name: 博客工具
+  link_list:
+    - name: Hexo
+      link: https://hexo.io/zh-cn/
+      avatar: /images/aurora.webp
+      descr: 静态博客生成器
+    - name: Butterfly
+      link: https://butterfly.js.org/
+      avatar: /images/aurora.webp
+      descr: 站点主题与使用文档
+- class_name: 作者
+  link_list:
+    - name: TheCineSigil
+      link: https://github.com/CineSigil0
+      avatar: /images/avatar.webp
+      descr: GitHub 主页

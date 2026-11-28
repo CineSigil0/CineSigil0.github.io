@@ -1,0 +1,171 @@
+menu:
+  首页: / || fas fa-house
+  归档: /archives/ || fas fa-box-archive
+  分类: /categories/ || fas fa-layer-group
+  标签: /tags/ || fas fa-hashtag
+  更多||fas fa-ellipsis:
+    图集: /gallery/ || fas fa-image
+    链接: /links/ || fas fa-link
+    RSS: /atom.xml || fas fa-rss
+  关于: /about/ || fas fa-user
+
+nav:
+  fixed: true
+
+favicon: /images/avatar.webp
+avatar:
+  img: /images/avatar.webp
+  effect: false
+index_img: /images/aurora.webp
+default_top_img: /images/aurora.webp
+index_top_img_height: 560px
+subtitle:
+  enable: true
+  effect: false
+  sub:
+    - 技术笔记 · Java / MySQL / 部署
+
+social:
+  fab fa-github: "https://github.com/CineSigil0 || GitHub"
+  fas fa-rss: "/atom.xml || RSS"
+
+index_layout: 3
+index_post_content:
+  method: 1
+
+cover:
+  index_enable: true
+  aside_enable: false
+  archives_enable: false
+  default_cover:
+    - /images/aurora.webp
+
+post_meta:
+  page:
+    tags: true
+  post:
+    date_type: created
+
+code_blocks:
+  theme: ocean
+  macStyle: true
+  copy: true
+  language: true
+  shrink: false
+  fullpage: true
+
+search:
+  use: local_search
+  placeholder: 搜索标题或笔记正文
+  local_search:
+    preload: false
+    unescape: true
+    pagination:
+      enable: true
+      hitsPerPage: 8
+
+toc:
+  post: true
+  page: true
+  number: true
+  expand: true
+  scroll_percent: true
+
+darkmode:
+  enable: true
+  button: true
+  autoChangeMode: 1
+
+readmode: true
+rightside_item_order:
+  enable: true
+  hide: readmode,hideAside
+  show: darkmode,toc,comment
+rightside_scroll_percent: true
+rightside_config_animation: false
+
+post_copyright:
+  enable: false
+post_edit:
+  enable: true
+  url: https://github.com/CineSigil0/CineSigil0.github.io/edit/main/source/
+related_post:
+  enable: true
+
+aside:
+  card_author:
+    enable: true
+    description: Java 后端、数据库与部署笔记
+    button:
+      enable: true
+      icon: fab fa-github
+      text: GitHub
+      link: https://github.com/CineSigil0
+  card_announcement:
+    enable: false
+  card_recent_post:
+    enable: true
+  card_categories:
+    enable: true
+  card_tags:
+    enable: true
+    orderby: name
+  card_archives:
+    enable: true
+    type: yearly
+  card_webinfo:
+    enable: true
+
+footer:
+  owner:
+    enable: true
+    since: 2026
+  copyright:
+    enable: true
+    version: false
+
+error_404:
+  enable: true
+  subtitle: 页面暂未找到
+  background: /images/aurora.webp
+
+wordcount:
+  enable: true
+busuanzi:
+  site_uv: false
+  site_pv: false
+  page_pv: false
+
+anchor:
+  click_to_scroll: true
+photofigcaption: true
+lightbox: medium_zoom
+math:
+  use: mathjax
+  per_page: false
+mermaid:
+  enable: true
+  code_write: true
+chartjs:
+  enable: true
+abcjs:
+  enable: true
+  per_page: false
+series:
+  enable: true
+  orderBy: date
+lazyload:
+  enable: true
+  native: true
+  field: site
+snackbar:
+  enable: true
+share:
+  use: sharejs
+  sharejs:
+    sites: wechat,weibo,qq
+structured_data:
+  enable: true
+inject:
+  head:
+    - <link rel="stylesheet" href="/css/notebook.css">

@@ -1,0 +1,37 @@
+title: TheCineSigil
+subtitle: 技术笔记
+description: TheCineSigil 的个人技术笔记，记录 Java 后端、数据库、部署和开发实践。
+author: TheCineSigil
+language: zh-CN
+timezone: Asia/Shanghai
+url: https://cinesigil0.github.io
+permalink: notes/:title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: false
+  trailing_html: false
+
+theme: butterfly
+per_page: 10
+new_post_name: :title.md
+post_asset_folder: false
+future: false
+
+syntax_highlighter: highlight.js
+highlight:
+  line_number: true
+  auto_detect: false
+  wrap: true
+
+search:
+  path: search.xml
+  field: post
+  content: true
+
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+
+sitemap:
+  path: sitemap.xml
