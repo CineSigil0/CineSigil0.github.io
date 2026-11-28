@@ -1,14 +1,14 @@
 ---
 title: 调用栈与帧
 date: '2026-11-28 08:05:00'
-description: Fluent Python 学习笔记，调用栈与帧。
+description: Python 学习笔记，调用栈与帧。
 cover: /images/covers/fluent-42dd33574b-1.webp
 categories:
   - Python
 tags:
   - Python
-  - Fluent Python
-series: Fluent Python
+  - Python 学习笔记
+series: Python 学习笔记
 mathjax: true
 obsidian_revision: c512589440704330
 obsidian_day: '2026-11-28'
@@ -17,7 +17,7 @@ obsidian_order: 6
 
 <nav class="fluent-evolution" aria-label="宝可梦进化链"><strong>进化链</strong><ol><li>噗隆隆（第九世代）</li><li>普隆隆姆（第九世代）</li></ol></nav>
 
-<a href="/fluent-python/" data-fluent-target="/notes/fluent-782fb18381-1/#%E8%AF%BB%E6%87%82%E5%87%BD%E6%95%B0%E7%AD%BE%E5%90%8D">前置 · 函数签名</a> · <a href="/fluent-python/" data-fluent-target="/notes/fluent-d73907bbc2-1/">函数对象</a> · <a href="/fluent-python/" data-fluent-target="/notes/fluent-285eada9cf-2/#A-Pythonic-Card-Deck">回译文 · 牌组调用</a>
+<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E8%AF%BB%E6%87%82%E5%87%BD%E6%95%B0%E7%AD%BE%E5%90%8D">前置 · 函数签名</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d73907bbc2-1/">函数对象</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-2/#A-Pythonic-Card-Deck">牌组调用</a>
 
 <img src="/images/fluent-python/e664c7854f4fce20.webp" alt="调用栈卡片插画">
 
@@ -91,10 +91,10 @@ except ValueError as error:
 </details>
 
 
-返回后，帧离开活跃调用链。调试器、异常回溯等仍可能持有帧，因此「调用返回」与「帧或对象何时释放」是两回事。另见 <a href="/fluent-python/" data-fluent-target="/notes/fluent-de71fad850-1/">操作数栈</a>，它解释一次执行中如何暂存运算数据。
+返回后，帧离开活跃调用链。调试器、异常回溯等仍可能持有帧，因此「调用返回」与「帧或对象何时释放」是两回事。另见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-de71fad850-1/">操作数栈</a>，它解释一次执行中如何暂存运算数据。
 
 [Python 数据模型 · Frame objects](https://docs.python.org/3.10/reference/datamodel.html#frame-objects)
 
 ---
 
-下一篇预告 · <a href="/fluent-python/" data-fluent-target="/notes/fluent-8ffedf248f-1/">Fluent Python 个人译稿</a>
+下一篇预告 · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-1/">第 1 章 Python 数据模型 · 1/6</a>

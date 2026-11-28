@@ -1,14 +1,14 @@
 ---
 title: 第 1 章 Python 数据模型 · 1/6
 date: '2026-11-28 08:07:00'
-description: Fluent Python 学习笔记，第 1 章 Python 数据模型。
+description: Python 学习笔记，第 1 章 Python 数据模型。
 cover: /images/covers/fluent-285eada9cf-1.webp
 categories:
   - Python
 tags:
   - Python
-  - Fluent Python
-series: Fluent Python
+  - Python 学习笔记
+series: Python 学习笔记
 mathjax: true
 obsidian_revision: 3921c93e8d665e1d
 obsidian_day: '2026-11-28'
@@ -17,7 +17,7 @@ obsidian_order: 8
 
 <nav class="fluent-evolution" aria-label="宝可梦进化链"><strong>进化链</strong><ol><li>冷水猴（第五世代）</li><li>冷水猿（第五世代）</li></ol></nav>
 
-<a href="/fluent-python/" data-fluent-target="/notes/fluent-a2d9b8b908-1/">学习入口</a> · <a href="/fluent-python/" data-fluent-target="/notes/fluent-71859e2a3c-1/">下一章</a> · 本章原文
+<a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-71859e2a3c-1/">下一章</a> · 本章原文
 
 ## 本章重点线索
 
@@ -29,25 +29,25 @@ obsidian_order: 8
 >
 > —— Jim Hugunin，Jython 创建者、AspectJ 共同创建者、.NET DLR 架构师<sup><a href="#fn-0f994e9b3c">1</a></sup>
 
-Python 最优秀的特质之一就是它的<a href="/fluent-python/" data-fluent-target="/notes/fluent-27d59e4ed6-1/">一致性</a>。使用 Python 一段时间之后，遇到没用过的特性，也常能从已有经验推断出它的用法。
+Python 最优秀的特质之一就是它的<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-27d59e4ed6-1/">一致性</a>。使用 Python 一段时间之后，遇到没用过的特性，也常能从已有经验推断出它的用法。
 
-如果你先学过另一门面向对象语言，可能会觉得 `len(collection)` 这种写法有些奇怪，因为你习惯的是 `collection.len()`。这个看似奇怪的写法只是冰山一角。理解它为何如此设计，就抓住了「Pythonic」写法的关键。这座冰山就是 **Python 数据模型**（Python Data Model）。它提供了一套接口，借助这套接口，自定义<a href="/fluent-python/" data-fluent-target="/notes/fluent-1c65aa72f8-1/">对象</a>也能配合 Python 最惯用的语法和语言特性。
+如果你先学过另一门面向对象语言，可能会觉得 `len(collection)` 这种写法有些奇怪，因为你习惯的是 `collection.len()`。这个看似奇怪的写法只是冰山一角。理解它为何如此设计，就抓住了「Pythonic」写法的关键。这座冰山就是 **Python 数据模型**（Python Data Model）。它提供了一套接口，借助这套接口，自定义<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-1c65aa72f8-1/">对象</a>也能配合 Python 最惯用的语法和语言特性。
 
-你可以把数据模型看作对“Python 这套框架”的一种说明。它规定了语言中各种基本构件的接口，例如<a href="/fluent-python/" data-fluent-target="/notes/fluent-7d98c301a9-1/">序列</a>、<a href="/fluent-python/" data-fluent-target="/notes/fluent-d73907bbc2-1/">函数</a>、<a href="/fluent-python/" data-fluent-target="/notes/fluent-164c513967-1/">迭代器</a>、<a href="/fluent-python/" data-fluent-target="/notes/fluent-48e4d3ac2b-1/">协程</a>、<a href="/fluent-python/" data-fluent-target="/notes/fluent-06b72dd4a2-1/">类</a>、<a href="/fluent-python/" data-fluent-target="/notes/fluent-172433ffc3-1/">上下文管理器</a>等等。
+你可以把数据模型看作对“Python 这套框架”的一种说明。它规定了语言中各种基本构件的接口，例如<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7d98c301a9-1/">序列</a>、<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d73907bbc2-1/">函数</a>、<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-164c513967-1/">迭代器</a>、<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-48e4d3ac2b-1/">协程</a>、<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-06b72dd4a2-1/">类</a>、<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-172433ffc3-1/">上下文管理器</a>等等。
 
-在使用<a href="/fluent-python/" data-fluent-target="/notes/fluent-0c30cfc2ec-1/">框架</a>时，我们会花大量时间去编写由框架调用的方法。当我们利用 Python 数据模型来构建新的类时，情况也是一样。Python 解释器会调用一些特殊方法来完成对象的基本操作，这些操作往往是由某种特殊语法触发的。这些特殊方法的名字总是以前后各两个下划线包围。例如，特殊方法 <a href="/fluent-python/" data-fluent-target="/notes/fluent-b3fdcc9e31-1/">__getitem__</a> 支持 `obj[key]` 这种语法。求值 `my_collection[key]` 时，解释器查找 `my_collection` 的类型提供的 `__getitem__`，再以该对象为接收者、以 `key` 为下标调用它。
+在使用<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0c30cfc2ec-1/">框架</a>时，我们会花大量时间去编写由框架调用的方法。当我们利用 Python 数据模型来构建新的类时，情况也是一样。Python 解释器会调用一些特殊方法来完成对象的基本操作，这些操作往往是由某种特殊语法触发的。这些特殊方法的名字总是以前后各两个下划线包围。例如，特殊方法 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b3fdcc9e31-1/">__getitem__</a> 支持 `obj[key]` 这种语法。求值 `my_collection[key]` 时，解释器查找 `my_collection` 的类型提供的 `__getitem__`，再以该对象为接收者、以 `key` 为下标调用它。
 
 当我们希望自定义的对象能够支持并参与到一些最基础的语言构造中时，就会去实现这些特殊方法，比如：
 
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-806d5cd346-1/">容器类型（collections）</a>
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-37235c64a7-1/">属性访问</a>
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-806d5cd346-1/">容器类型（collections）</a>
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-37235c64a7-1/">属性访问</a>
 - 迭代（包括使用 `async for` 的异步迭代）
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-8672f3919d-1/">运算符重载</a>
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-8672f3919d-1/">运算符重载</a>
 - 函数和方法调用
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-97de5cf34b-1/">字符串表示与格式化</a>
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-60a8c826f6-1/">使用 <code>await</code> 的异步编程</a>
-- <a href="/fluent-python/" data-fluent-target="/notes/fluent-b04bdaeea1-1/">对象的创建与销毁</a>
-- 使用 `with` 或 `async with` 语句的<a href="/fluent-python/" data-fluent-target="/notes/fluent-100c0fd1e0-1/">受管上下文</a>（managed contexts）
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-97de5cf34b-1/">字符串表示与格式化</a>
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-60a8c826f6-1/">使用 <code>await</code> 的异步编程</a>
+- <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b04bdaeea1-1/">对象的创建与销毁</a>
+- 使用 `with` 或 `async with` 语句的<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-100c0fd1e0-1/">受管上下文</a>（managed contexts）
 
 ------
 
@@ -88,4 +88,4 @@ Python 最优秀的特质之一就是它的<a href="/fluent-python/" data-fluent
 
 ---
 
-下一篇预告 · <a href="/fluent-python/" data-fluent-target="/notes/fluent-285eada9cf-2/">第 1 章 Python 数据模型 · 2/6</a>
+下一篇预告 · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-2/">第 1 章 Python 数据模型 · 2/6</a>

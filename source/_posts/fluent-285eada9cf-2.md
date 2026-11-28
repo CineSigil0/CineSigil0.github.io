@@ -1,14 +1,14 @@
 ---
 title: 第 1 章 Python 数据模型 · 2/6
 date: '2026-11-28 08:08:00'
-description: Fluent Python 学习笔记，第 1 章 Python 数据模型。
+description: Python 学习笔记，第 1 章 Python 数据模型。
 cover: /images/covers/fluent-285eada9cf-2.webp
 categories:
   - Python
 tags:
   - Python
-  - Fluent Python
-series: Fluent Python
+  - Python 学习笔记
+series: Python 学习笔记
 mathjax: true
 obsidian_revision: 3921c93e8d665e1d
 obsidian_day: '2026-11-28'
@@ -22,7 +22,7 @@ obsidian_order: 9
 
 <aside class="fluent-callout" data-kind="tip"><strong>学习旁注</strong>
 
-<a href="/fluent-python/" data-fluent-target="/notes/fluent-4bf0789cb0-1/">组合、委托与多态</a> · <a href="/fluent-python/" data-fluent-target="/notes/fluent-7d98c301a9-1/">序列与行为协议</a> · <a href="/fluent-python/" data-fluent-target="/notes/fluent-42dd33574b-1/">调用栈与帧</a>
+<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-4bf0789cb0-1/">组合、委托与多态</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7d98c301a9-1/">序列与行为协议</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-42dd33574b-1/">调用栈与帧</a>
 
 </aside>
 
@@ -51,7 +51,7 @@ class FrenchDeck:
         return self._cards[position]
 ```
 
-先看 <a href="/fluent-python/" data-fluent-target="/notes/fluent-261a52f564-1/">collections.namedtuple</a>。它在这里创建了一个简单的类，用来表示一张牌。这个工具适合创建类似数据库记录的类：每个实例有一组具名字段，用不着为它编写自定义方法。在下面的交互会话中，可以看到一张牌的字符串表示会把字段名和值一起显示出来：
+先看 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-261a52f564-1/">collections.namedtuple</a>。它在这里创建了一个简单的类，用来表示一张牌。这个工具适合创建类似数据库记录的类：每个实例有一组具名字段，用不着为它编写自定义方法。在下面的交互会话中，可以看到一张牌的字符串表示会把字段名和值一起显示出来：
 
 
 <pre class="fluent-terminal"><code><span class="terminal-input">&gt;&gt;&gt; beer_card = Card(&#39;7&#39;, &#39;diamonds&#39;)</span>
@@ -76,7 +76,7 @@ class FrenchDeck:
 <span class="terminal-output">Card(rank=&#39;A&#39;, suit=&#39;hearts&#39;)</span></code></pre>
 
 
-我们需要专门写一个方法来随机抽一张牌吗？没必要。Python 已经有一个从序列中随机取元素的函数：<a href="/fluent-python/" data-fluent-target="/notes/fluent-ed7c4d552b-1/">random.choice</a>。我们可以直接把牌堆实例交给它。下面保留原书的一次抽取记录，每次运行得到的牌可能不同。
+我们需要专门写一个方法来随机抽一张牌吗？没必要。Python 已经有一个从序列中随机取元素的函数：<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ed7c4d552b-1/">random.choice</a>。我们可以直接把牌堆实例交给它。下面是一条抽取记录，每次运行得到的牌可能不同。
 
 
 <pre class="fluent-terminal"><code><span class="terminal-input">&gt;&gt;&gt; from random import choice</span>
@@ -174,7 +174,7 @@ def spades_high(card):
 
 <aside class="fluent-callout" data-kind="note"><strong>学习补注</strong>
 
-这里的 `...` 省略了中间 46 张牌。原书把省略数量写在输出中，本笔记移到图文说明，便于这段会话直接用作 doctest。
+这里的 `...` 省略了中间 46 张牌。省略数量写在图文说明里，便于这段会话直接用作 doctest。
 
 </aside>
 
@@ -184,11 +184,11 @@ def spades_high(card):
 
 <aside class="fluent-callout" data-kind="tip"><strong>那洗牌呢？</strong>
 
-目前的 `FrenchDeck` 没有公开的改牌、换位接口。想洗牌，只能越过<a href="/fluent-python/" data-fluent-target="/notes/fluent-0b72286df0-1/">封装</a>直接操作内部的 `_cards`。第 13 章会加入一行 `__setitem__`，让这个类支持洗牌。
+目前的 `FrenchDeck` 没有公开的改牌、换位接口。想洗牌，只能越过<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0b72286df0-1/">封装</a>直接操作内部的 `_cards`。第 13 章会加入一行 `__setitem__`，让这个类支持洗牌。
 
 </aside>
 
 
 ---
 
-下一篇预告 · <a href="/fluent-python/" data-fluent-target="/notes/fluent-285eada9cf-3/">第 1 章 Python 数据模型 · 3/6</a>
+下一篇预告 · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-3/">第 1 章 Python 数据模型 · 3/6</a>

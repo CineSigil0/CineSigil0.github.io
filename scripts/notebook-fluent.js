@@ -1,30 +1,57 @@
+const { navigation } = require('../tools/python-note-editorial.cjs');
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
+const legacyRoutes = [
+  'fluent-python/index.html',
+  'notes/fluent-a2d9b8b908-1/index.html',
+  'notes/fluent-8ffedf248f-1/index.html'
+];
+
+hexo.extend.generator.register('python-notes-navigation', () => legacyRoutes.map(path => ({
+  path,
+  data: '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+    '<title>Python 学习笔记</title><meta name="robots" content="noindex">' +
+    '<meta http-equiv="refresh" content="0;url=' + navigation + '">' +
+    '<body><a href="' + navigation + '">前往 Python 学习笔记</a></body></html>'
+})));
+
+function resolveNoteLinks(html, routes) {
+  const wikiLink = /<a href="(?:\/fluent-python\/|\/notes\/start-here\/#python-notes)" data-fluent-target="([^"]+)">([\s\S]*?)<\/a>/g;
+  const available = target => routes.has(target.split('#')[0]);
+  html = html.replace(/<(p|li)>([\s\S]*?)<\/\1>/g, (block, tag, content) => {
+    const links = [...content.matchAll(wikiLink)];
+    if (!links.length || content.replace(wikiLink, '').replace(/[\s·、，；|]+/g, '')) return block;
+    const published = links.filter(([, target]) => available(target));
+    if (!published.length) return '';
+    return '<' + tag + '>' + published.map(([, target, label]) => '<a href="' + target + '">' + label + '</a>').join(' · ') + '</' + tag + '>';
+  });
+  return html.replace(wikiLink, (_, target, label) => available(target) ? '<a href="' + target + '">' + label + '</a>' : label);
+}
 
 hexo.extend.filter.register('after_render:html', (html, locals) => {
-  const index = locals?.path === 'fluent-python/index.html';
+  const index = locals?.path === 'notes/start-here/index.html';
   if (!index && !locals?.page?.obsidian_revision) return html;
 
   const posts = locals.site.posts.toArray().filter(post => post.obsidian_revision)
     .sort((a, b) => a.obsidian_order - b.obsidian_order);
   if (index) {
-    const items = posts.map(post => `<li><a href="/${escape(post.path.replace(/index\.html$/, ''))}">${escape(post.title)}</a></li>`).join('');
-    return html.replace('<!-- fluent-series-index -->', () => `<p>已发布 ${posts.length} 篇。</p><ol class="fluent-series-index">${items}</ol>`);
+    const items = posts.map(post =>
+      '<li><a href="/' + escape(post.path.replace(/index\.html$/, '')) + '">' + escape(post.title) + '</a></li>'
+    ).join('');
+    return html.replace('<!-- python-notes-index -->', () => '<ol class="python-notes-index">' + items + '</ol>');
   }
 
   const routes = new Set(posts.map(post => '/' + post.path.replace(/index\.html$/, '')));
   const pokemon = locals.site.data.fluent_pokemon || {};
-  return html.replace('</head>', '<link rel="stylesheet" href="/css/notebook-fluent.css?v=2"></head>')
+  const page = html.replace('</head>', '<link rel="stylesheet" href="/css/notebook-fluent.css?v=3"></head>')
     .replace(/(<nav class="fluent-evolution"[^>]*>[\s\S]*?<ol>)([\s\S]*?)(<\/ol><\/nav>)/, (_, start, chain, end) => {
       const items = chain.replace(/<li>([^<]+)<\/li>/g, (item, label) => {
         const id = pokemon[label.split(/[（(]/)[0].trim()];
         if (!Number.isInteger(id) || id < 1) return item;
-        return `<li><img class="no-lightbox fluent-evolution-art" src="/images/fluent-pokemon/${id}.webp" alt="" width="64" height="64" decoding="async" loading="lazy"><span>${label}</span></li>`;
+        return '<li><img class="no-lightbox fluent-evolution-art" src="/images/fluent-pokemon/' + id +
+          '.webp" alt="" width="64" height="64" decoding="async" loading="lazy"><span>' + label + '</span></li>';
       });
       return start + items + end;
-    })
-    .replace(/<a href="\/fluent-python\/" data-fluent-target="([^"]+)">([\s\S]*?)<\/a>/g, (_, target, label) => {
-      if (routes.has(target.split('#')[0])) return `<a href="${target}">${label}</a>`;
-      return `<span class="fluent-pending" title="这篇尚未发布">${label}</span>`;
     });
+  return resolveNoteLinks(page, routes);
 });

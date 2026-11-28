@@ -66,9 +66,9 @@ npm run build:media
 - 归档、分类和标签之间使用 Butterfly PJAX。播放器里的「在独立标签页播放」可以在继续浏览站点时保持音乐播放。
 - Service Worker 缓存站点静态资源和已访问页面。管理员页面、评论请求及音频范围请求走网络。验收离线缓存前先在线访问一次站点并确认 Service Worker 已激活。
 
-## Obsidian Fluent Python 定时发布
+## Obsidian Python 学习笔记定时发布
 
-本机桌面上的 Fluent Python 笔记库是内容来源。导入器只读顶层笔记、`概念解释` 下的 Markdown 及正文引用的图片。草稿备份、Obsidian 配置及 `BOOK` 原书文件不进入仓库。
+本机桌面上的对应 Obsidian 笔记库是内容来源。导入器只读顶层笔记、`概念解释` 下的 Markdown 及正文引用的图片。草稿备份、Obsidian 配置及 `BOOK` 原书文件不进入仓库。
 
 ```sh
 node tools/import-fluent.cjs "/Users/mac/Desktop/笔记/Fluent python" --audit > /tmp/fluent-batch.json
@@ -83,3 +83,5 @@ node tools/verify-fluent.cjs
 预检会核对整批可拆分性及附件。写入按北京时间每天最多十篇，复制内容寻址的附件，并用 ImageMagick 将较大的 PNG/JPEG 转换为 WebP。Hexo 构建后检查每篇展示的阅读时间和预告。已发布来源发生修改时，先核对分篇再继续，以免错过内容或改变现有网址。自动化在能读取笔记库的本机运行，GitHub Actions 负责部署并重复验收。
 
 进化链的名称取自 Obsidian 笔记，图鉴图通过 [PokéAPI 素材库](https://github.com/PokeAPI/sprites) 获取并存为站内小图。读者打开文章时加载站内资源。
+
+线上入口为 `/notes/start-here/#python-notes`。学习入口及译稿索引并入笔记导航，技术文章保持原链接。章节原始来源为 Luciano Ramalho 的《Fluent Python》第二版，原作者署名保存在本说明中。

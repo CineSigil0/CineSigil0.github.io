@@ -1,14 +1,14 @@
 ---
 title: 第 1 章 Python 数据模型 · 3/6
 date: '2026-11-28 08:09:00'
-description: Fluent Python 学习笔记，第 1 章 Python 数据模型。
+description: Python 学习笔记，第 1 章 Python 数据模型。
 cover: /images/covers/fluent-285eada9cf-3.webp
 categories:
   - Python
 tags:
   - Python
-  - Fluent Python
-series: Fluent Python
+  - Python 学习笔记
+series: Python 学习笔记
 mathjax: true
 obsidian_revision: 3921c93e8d665e1d
 obsidian_day: '2026-11-28'
@@ -21,7 +21,7 @@ obsidian_order: 10
 
 关于特殊方法，首先要知道的一点是：它们是给 Python 解释器调用的，而不是给你直接调用的。你不会写 `my_object.__len__()`，而是写 `len(my_object)`；如果 `my_object` 是你自定义类的实例，那么 Python 就会去调用你实现的 `__len__` 方法。
 
-对于 `list`、`str`、`bytearray` 等内置类型，以及 NumPy 数组等扩展类型，解释器可以走底层长度操作。原书以 C 实现的变长对象结构 `PyVarObject` 为例。这个 C 结构体使用具名字段存储对象头和长度信息。读取保存在 `ob_size` 中的计数，比分派到 Python 编写的方法更直接。<sup><a href="#fn-bb63850122">2</a></sup>
+对于 `list`、`str`、`bytearray` 等内置类型，以及 NumPy 数组等扩展类型，解释器可以走底层长度操作。以 C 实现的变长对象结构 `PyVarObject` 为例。这个 C 结构体使用具名字段存储对象头和长度信息。读取保存在 `ob_size` 中的计数，比分派到 Python 编写的方法更直接。<sup><a href="#fn-bb63850122">2</a></sup>
 
 
 <aside class="fluent-callout" data-kind="note"><strong>学习补注 · CPython 的长度分派</strong>
@@ -35,7 +35,7 @@ obsidian_order: 10
 
 在日常代码中，特殊方法通常由你实现，由 Python 在用到时调用。大量使用元编程（metaprogramming）时，才比较常见到显式调用。作者举出的一个常见例外是 `__init__`：在子类的 `__init__` 中，可以用 `super().__init__(...)` 调用继承链上的初始化方法。
 
-如果你确实需要调用某个特殊方法，通常更好的做法是调用相关的内建函数（比如 `len`、`iter`、`str` 等）。这些内建函数会去调用相应的特殊方法，但往往还会提供其他服务——而且对于内建类型来说，这样做比直接调用方法更快。例如第 17 章第 598 页的<a href="/fluent-python/" data-fluent-target="/notes/fluent-6e69ca9c36-1/#%E5%B8%A6%E5%8F%AF%E8%B0%83%E7%94%A8%E5%AF%B9%E8%B1%A1%E7%9A%84-iter">带可调用对象的 iter</a>。
+如果你确实需要调用某个特殊方法，通常更好的做法是调用相关的内建函数（比如 `len`、`iter`、`str` 等）。这些内建函数会去调用相应的特殊方法，但往往还会提供其他服务——而且对于内建类型来说，这样做比直接调用方法更快。例如第 17 章第 598 页的<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-6e69ca9c36-1/#%E5%B8%A6%E5%8F%AF%E8%B0%83%E7%94%A8%E5%AF%B9%E8%B1%A1%E7%9A%84-iter">带可调用对象的 iter</a>。
 
 接下来的几节，我们会看看使用特殊方法的一些最重要的场景：
 
@@ -53,14 +53,14 @@ obsidian_order: 10
 
 <aside class="fluent-callout" data-kind="tip"><strong>向量能扩展到更多维数</strong>
 
-内置的 `complex` 也能表示二维向量，而我们写的类可以推广到 n 维。原书这里指向第 17 章，实际的多维实现见<a href="/fluent-python/" data-fluent-target="/notes/fluent-82cd79100c-1/">第 12 章</a>。
+内置的 `complex` 也能表示二维向量，而我们写的类可以推广到 n 维。多维实现见<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-82cd79100c-1/">第 12 章</a>。
 
 </aside>
 
 
 <img src="/images/fluent-python/959671d8488cd6fe.webp" alt="图1-1 二维向量加法彩色图">
 
-*图 1-1 · 二维向量加法。蓝色与绿色箭头分别表示 `(2, 4)` 和 `(2, 1)`，紫色箭头是它们逐分量相加得到的 `(4, 5)`。据书内第 10 页重绘。*
+*图 1-1 · 二维向量加法。蓝色与绿色箭头分别表示 `(2, 4)` 和 `(2, 1)`，紫色箭头是它们逐分量相加得到的 `(4, 5)`。*
 
 我们会先通过编写一段模拟的控制台会话来设计这个类的 API，之后还能把它当作 doctest 来用。下面这段代码片段用来测试图 1-1 中展示的向量相加：
 
@@ -81,7 +81,7 @@ obsidian_order: 10
 <span class="terminal-output">5.0</span></code></pre>
 
 
-我们还可以实现 `*` 运算符来完成标量乘法（scalar multiplication），也就是用一个数去乘一个向量，得到模按比例变化的新向量。如原书示例所示，乘以正数时方向相同。负标量会反转方向，乘以零得到零向量。
+我们还可以实现 `*` 运算符来完成标量乘法（scalar multiplication），也就是用一个数去乘一个向量，得到模按比例变化的新向量。乘以正数时方向相同。负标量会反转方向，乘以零得到零向量。
 
 
 <pre class="fluent-terminal"><code><span class="terminal-input">&gt;&gt;&gt; v * 3</span>
@@ -173,4 +173,4 @@ class Vector:
 
 ---
 
-下一篇预告 · <a href="/fluent-python/" data-fluent-target="/notes/fluent-285eada9cf-4/">第 1 章 Python 数据模型 · 4/6</a>
+下一篇预告 · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-4/">第 1 章 Python 数据模型 · 4/6</a>

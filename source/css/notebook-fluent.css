@@ -70,5 +70,4 @@
 .fluent-terminal .terminal-error { color: #9d3e34; }
 [data-theme="dark"] .fluent-terminal .terminal-error { color: #f0a69d; }
 #post #article-container mark { background: #f1dfad; color: #364535; border-radius: 3px; padding-inline: .15em; }
-#post #article-container .fluent-pending { color: var(--notebook-muted); }
 #post #article-container .fluent-footnote { scroll-margin-top: 5rem; }

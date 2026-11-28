@@ -4,6 +4,7 @@ const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const yaml = require('js-yaml');
 const { slugize } = require('hexo-util');
+const { navigation, mergedNotes, cleanPythonProse } = require('./python-note-editorial.cjs');
 
 const repository = path.resolve(__dirname, '..');
 const postDir = path.join(repository, 'source/_posts');
@@ -113,9 +114,10 @@ const conceptNames = listNotes('概念解释').filter(name => !preferred.include
 const ordered = [...preferred, ...chapterNames.filter(name => name !== '后记.md'), ...conceptNames,
   ...chapterNames.filter(name => name === '后记.md')];
 const notes = ordered.map(readNote);
-const queue = notes.flatMap(splitNote);
+const planned = notes.flatMap(splitNote);
+const queue = planned.filter(part => !mergedNotes.has(part.note.relative));
 const lookup = new Map();
-for (const part of queue) {
+for (const part of planned) {
   for (const lookupKey of [key(part.note.relative), path.basename(part.note.relative, '.md'), part.note.title]) {
     const related = lookup.get(lookupKey) || [];
     if (!related.includes(part)) related.push(part);
@@ -135,11 +137,12 @@ if (apply && previewNext) throw new Error('无法在预览时写入文章');
 const next = queue.filter(part => !imported.has(part.slug)).slice(0, previewNext ? dailyLimit : quota);
 const assets = new Map();
 
-const labelMarkup = label => html(label).replace(/`([^`]+)`/g, '<code>$1</code>');
+const labelMarkup = label => html(cleanPythonProse(label)).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 function publicLink(part, name, label) {
-  const target = `/notes/${part.slug}/` + (name ? '#' + encodeURIComponent(slugize(name)) : '');
-  return `<a href="/fluent-python/" data-fluent-target="${html(target)}">${labelMarkup(label)}</a>`;
+  if (mergedNotes.has(part.note.relative)) return `<a href="${navigation}">Python 学习笔记</a>`;
+  const target = `/notes/${part.slug}/` + (name ? '#' + encodeURIComponent(slugize(cleanPythonProse(name))) : '');
+  return `<a href="${navigation}" data-fluent-target="${html(target)}">${labelMarkup(label)}</a>`;
 }
 
 function fileEmbed(link, label) {
@@ -230,24 +233,26 @@ function render(body, part) {
       else output.push('', `<aside class="fluent-callout" data-kind="${type}"><strong>${label}</strong>`, '', content, '', '</aside>', '');
       continue;
     }
-    output.push(inline(line, part));
+    output.push(inline(line, part).split(/(<code\b[^>]*>[\s\S]*?<\/code>|`+[^`]*`+)/)
+      .map((segment, position) => position % 2 ? segment : cleanPythonProse(segment)).join(''));
   }
   return output.join('\n');
 }
 
 function renderPost(part) {
   const position = queue.indexOf(part);
+  const order = planned.indexOf(part);
   const upcoming = queue[position + 1];
   const { note } = part;
   const names = Array.isArray(note.meta?.进化链) ? note.meta.进化链 : [];
   const chain = names.length ? `<nav class="fluent-evolution" aria-label="宝可梦进化链"><strong>进化链</strong><ol>${names.map(name => `<li>${html(name)}</li>`).join('')}</ol></nav>\n\n` : '';
   const meta = {
-    title: part.title,
-    date: `${day} 08:${String(position % 60).padStart(2, '0')}:00`,
-    description: `Fluent Python 学习笔记，${note.title}。`,
-    cover: '/images/covers/' + part.slug + '.webp', categories: ['Python'], tags: ['Python', 'Fluent Python'],
-    series: 'Fluent Python', mathjax: true,
-    obsidian_revision: note.signature, obsidian_day: day, obsidian_order: position + 1
+    title: cleanPythonProse(part.title),
+    date: `${day} 08:${String(order % 60).padStart(2, '0')}:00`,
+    description: `Python 学习笔记，${cleanPythonProse(note.title)}。`,
+    cover: '/images/covers/' + part.slug + '.webp', categories: ['Python'], tags: ['Python', 'Python 学习笔记'],
+    series: 'Python 学习笔记', mathjax: true,
+    obsidian_revision: note.signature, obsidian_day: day, obsidian_order: order + 1
   };
   const refs = [...note.notes].filter(([id]) => part.body.includes(`[^${id}]`) ||
     (queue[position + 1]?.note !== note && !note.body.includes(`[^${id}]`)));
@@ -266,7 +271,7 @@ const staged = next.map(part => ({ part, text: renderPost(part) }));
 console.log(JSON.stringify({ sources: notes.length, articles: queue.length, alreadyPublished: imported.size,
   batch: staged.map(({ part }) => ({
     slug: part.slug,
-    title: part.title,
+    title: cleanPythonProse(part.title),
     minutes: Math.ceil(readMinutes(part.body)),
     topics: part.body.split('\n').filter(line => /^#{2,4} /.test(line)).slice(0, 8).map(line => line.replace(/^#+ /, '')),
     focus: part.body.slice(0, 600),

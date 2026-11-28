@@ -29,8 +29,11 @@ for (const entry of entries) {
   assert(/下一篇预告|本系列已更新完毕/.test(output), `${slug}: 缺少下一篇预告`);
   const article = output.match(/<article\b[^>]*id="article-container"[^>]*>([\s\S]*?)<\/article>/)?.[1];
   assert(article, `${slug}: 缺少文章正文`);
-  assert(!/\[\[[^\]\n]+\]\]/.test(article.replace(/<(?:pre|figure|code)\b[\s\S]*?<\/(?:pre|figure|code)>/g, '')), `${slug}: 有未转换的 wiki 链接`);
+  const prose = article.replace(/<(?:pre|figure|code)\b[\s\S]*?<\/(?:pre|figure|code)>/g, '');
+  assert(!/\[\[[^\]\n]+\]\]/.test(prose), `${slug}: 有未转换的 wiki 链接`);
+  assert(!/\bFluent Python\b|fluent-pending|尚未发布|回译文\s*·/i.test(prose), `${slug}: 仍有旧书名或导览占位`);
   longest = Math.max(longest, readTime);
 }
-assert(fs.existsSync(path.join(publicDir, 'fluent-python', 'index.html')), '缺少 Fluent Python 系列页');
+const navigation = fs.readFileSync(path.join(publicDir, 'notes/start-here/index.html'), 'utf8');
+assert(navigation.includes('id="python-notes"') && navigation.includes('python-notes-index'), '缺少合并后的 Python 学习笔记入口');
 console.log(`Fluent Python：已验证 ${entries.length} 篇，最长 ${longest} 分钟`);
