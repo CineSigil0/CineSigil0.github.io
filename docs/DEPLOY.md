@@ -8,24 +8,23 @@
 
 | 变量 | 用途 |
 | --- | --- |
-| `WALINE_SERVER_URL` | Waline 的公开 HTTPS 地址。为空时站点不加载评论 |
-| `WALINE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile 公开 Site Key |
+| `BLOG_COMMENTS_URL` | Supabase 评论 Edge Function 的公开 HTTPS 地址。为空时页面不展示评论表单 |
+| `BLOG_TURNSTILE_SITE_KEY` | Cloudflare Turnstile 公开 Site Key |
 | `IMAGE_CDN_BASE` | 图片 CDN 上 `images` 目录的 HTTPS 地址，不含文件名 |
 | `CLOUDFLARE_ANALYTICS_TOKEN` | Cloudflare Web Analytics 的公开站点令牌 |
 | `GOOGLE_SITE_VERIFICATION` | Search Console 网址前缀验证标签的公开 content 值 |
 
 配置 CDN 时，首页横幅和文章卡片从 CDN 加载。变量为空时使用 `source/images/` 下的同份素材。图片原件随 GitHub Pages 发布。
 
-## Waline、Vercel 和 Supabase
+## Supabase 评论与 Turnstile
 
-1. 在 Vercel Hobby 导入仓库，Root Directory 选 `services/waline`，Framework Preset 选 **Other**，Node.js 选 24。
-2. 在 Vercel Storage 选择 Supabase 的免费方案，创建独立的评论数据库并连接 Vercel 项目。通过 **Open in Supabase** 打开 SQL Editor，执行与服务端版本一致的[官方 PostgreSQL 初始化脚本](https://github.com/walinejs/waline/blob/%40waline%2Fvercel%401.43.4/assets/waline.pgsql)，再执行 `services/waline/secure-supabase.sql`。该脚本阻止匿名与普通认证用户通过 Supabase Data API 访问评论表。
-3. 检查 Postgres 连接变量。若需手动填写，使用 Supabase 的 Session pooler，按 Connect 对话框填 `PG_HOST`、`PG_PORT=5432`、`PG_USER`、`PG_PASSWORD` 和 `PG_DB=postgres`。生产环境设 `PG_SSL=true`，Waline 表前缀保持默认 `wl_`。数据库凭据只保存于 Vercel 服务端。
-4. 在 Vercel 设置 `COMMENT_AUDIT=true`、`IPQPS=60`，并把博客和 Waline 服务的域名加入 `SECURE_DOMAINS`，格式为逗号分隔的主机名。启用 Cloudflare Turnstile 后，把 Site Key 放入 Vercel 的 `TURNSTILE_KEY`，把 Secret Key 放入 `TURNSTILE_SECRET`。Turnstile Widget 的主机名为 `cinesigil0.github.io`。
-5. 重新部署 Waline，再访问其 `/ui/register` 注册站长账号。确认能进入管理页后，把公开 Waline 地址和 Turnstile Site Key 写入 GitHub 仓库变量，重新发布博客。
-6. 线上打开一篇笔记，发一条验收评论。在后台确认它待审核，批准后用未登录窗口复查。最后删除验收评论。
+1. 在 Supabase 免费项目的 SQL Editor 执行 `supabase/migrations/202611280001_blog_comments.sql`。该脚本建立专用评论表，开启 RLS 并收回公开客户端对表的直接权限。
+2. 在 Edge Functions 部署 `blog-comments`，源码为 `supabase/functions/blog-comments/index.ts`。函数面向匿名访客，请关闭该函数的 **Verify JWT** 网关选项。函数自行核对浏览器来源、参数和 Turnstile。
+3. 在 Supabase 的 Edge Function Secrets 添加 `TURNSTILE_SECRET`。数据库连接使用 Supabase 自动注入的服务端环境变量。公开 Site Key 放入 GitHub 的 `BLOG_TURNSTILE_SITE_KEY`。Turnstile 组件限定域名 `cinesigil0.github.io`，表单使用 `blog_comment` 动作。
+4. 把函数的公开地址写入 GitHub 的 `BLOG_COMMENTS_URL`，重新运行 Pages 工作流。主题使用原生评论区位置，仅在允许评论的文章中加载。
+5. 在 Supabase Table Editor 打开 `blog_comments`。新评论的 `status` 为 `pending`。审核后改成 `approved` 即可发布，改成 `hidden` 可下架。公开接口只返回已审核评论、昵称和时间，无需访客账号。
 
-评论框禁用 Base64 图片上传，站长图片按下文发布。删除整个评论数据库前先导出数据。`services/waline/rollback.sql` 会删除专用评论表、用户及计数。
+验收时先检查新评论进入待审状态，再批准后刷新文章，确认能公开显示。测试结束后可把验收评论设为 `hidden`。评论正文按纯文本显示。
 
 ## Cloudflare 图片 CDN
 

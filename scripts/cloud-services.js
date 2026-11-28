@@ -32,22 +32,21 @@ hexo.extend.filter.register('before_generate', () => {
     ];
   }
 
-  const serverURL = optionalHttpsUrl('WALINE_SERVER_URL');
-  if (serverURL) {
-    const turnstileKey = process.env.WALINE_TURNSTILE_SITE_KEY?.trim();
-    theme.comments = { ...theme.comments, use: ['Waline'], lazyload: true };
-    theme.waline = {
-      ...theme.waline,
-      serverURL,
-      option: {
-        lang: 'zh-CN',
-        login: 'enable',
-        imageUploader: false,
-        requiredMeta: ['nick'],
-        wordLimit: [2, 1000],
-        locale: { placeholder: '留言提交后将由站长审核。' },
-        ...(turnstileKey && { turnstileKey })
-      }
-    };
+  if (commentsEndpoint && /^[A-Za-z0-9_-]+$/.test(turnstileSiteKey ?? '')) {
+    theme.comments = { ...theme.comments, use: ['Supabase'] };
   }
 }, 5);
+
+const commentsEndpoint = optionalHttpsUrl('BLOG_COMMENTS_URL');
+const turnstileSiteKey = process.env.BLOG_TURNSTILE_SITE_KEY?.trim();
+
+if (commentsEndpoint && /^[A-Za-z0-9_-]+$/.test(turnstileSiteKey ?? '')) {
+  const endpointAttribute = commentsEndpoint.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  hexo.extend.injector.register('body_end',
+    `<script defer src="/js/blog-comments.js" data-endpoint="${endpointAttribute}" data-sitekey="${turnstileSiteKey}"></script>`,
+    'post');
+  hexo.extend.filter.register('template_locals', locals => {
+    if (!locals.page?.__post && locals.page) locals.page.comments = false;
+    return locals;
+  });
+}
