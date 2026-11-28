@@ -2,7 +2,7 @@
 title: Fluent Python 学习入口
 date: '2026-11-28 08:00:00'
 description: Fluent Python 学习笔记，Fluent Python 学习入口。
-cover: /images/covers/fluent-python.webp
+cover: /images/covers/fluent-a2d9b8b908-1.webp
 categories:
   - Python
 tags:

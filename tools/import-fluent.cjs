@@ -8,6 +8,7 @@ const { slugize } = require('hexo-util');
 const repository = path.resolve(__dirname, '..');
 const postDir = path.join(repository, 'source/_posts');
 const assetDir = path.join(repository, 'source/images/fluent-python');
+const coverDir = path.join(repository, 'source/images/covers');
 const vault = fs.realpathSync(process.argv[2] || '/Users/mac/Desktop/笔记/Fluent python');
 const apply = process.argv.includes('--write');
 const budget = 9.2;
@@ -129,7 +130,9 @@ for (const [slug, meta] of imported) {
   }
 }
 const quota = Math.max(0, dailyLimit - [...imported.values()].filter(meta => meta.obsidian_day === day).length);
-const next = queue.filter(part => !imported.has(part.slug)).slice(0, quota);
+const previewNext = process.argv.includes('--preview-next');
+if (apply && previewNext) throw new Error('无法在预览时写入文章');
+const next = queue.filter(part => !imported.has(part.slug)).slice(0, previewNext ? dailyLimit : quota);
 const assets = new Map();
 
 const labelMarkup = label => html(label).replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -242,7 +245,7 @@ function renderPost(part) {
     title: part.title,
     date: `${day} 08:${String(position % 60).padStart(2, '0')}:00`,
     description: `Fluent Python 学习笔记，${note.title}。`,
-    cover: '/images/covers/fluent-python.webp', categories: ['Python'], tags: ['Python', 'Fluent Python'],
+    cover: '/images/covers/' + part.slug + '.webp', categories: ['Python'], tags: ['Python', 'Fluent Python'],
     series: 'Fluent Python', mathjax: true,
     obsidian_revision: note.signature, obsidian_day: day, obsidian_order: position + 1
   };
@@ -261,9 +264,22 @@ if (process.argv.includes('--audit')) {
 }
 const staged = next.map(part => ({ part, text: renderPost(part) }));
 console.log(JSON.stringify({ sources: notes.length, articles: queue.length, alreadyPublished: imported.size,
-  batch: staged.map(({ part }) => ({ title: part.title, minutes: Math.ceil(readMinutes(part.body)) })),
+  batch: staged.map(({ part }) => ({
+    slug: part.slug,
+    title: part.title,
+    minutes: Math.ceil(readMinutes(part.body)),
+    topics: part.body.split('\n').filter(line => /^#{2,4} /.test(line)).slice(0, 8).map(line => line.replace(/^#+ /, '')),
+    focus: part.body.slice(0, 600),
+    evolution: part.note.meta?.进化链 || []
+  })),
   remaining: queue.length - imported.size - staged.length, write: apply }, null, 2));
 if (apply && staged.length) {
+  const required = staged.map(({ part }) => part.slug + '.webp');
+  const missing = required.filter(name => {
+    const file = path.join(coverDir, name);
+    return !fs.existsSync(file) || fs.statSync(file).size === 0;
+  });
+  if (missing.length) throw new Error('请先用 ImageGen 生成该批独立 WebP 封面：' + missing.join('、'));
   fs.mkdirSync(assetDir, { recursive: true });
   for (const [name, file] of assets) {
     const destination = path.join(assetDir, name);

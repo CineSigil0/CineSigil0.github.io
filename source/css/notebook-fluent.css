@@ -1,6 +1,6 @@
 #post #article-container .fluent-evolution {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: .4rem .85rem;
   margin: 0 0 1.4rem;
@@ -14,14 +14,34 @@
 #post #article-container .fluent-evolution ol {
   display: flex;
   flex-wrap: wrap;
-  gap: .3rem .65rem;
+  align-items: stretch;
+  gap: .6rem 1.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#post #article-container .fluent-evolution li { margin: 0; color: var(--notebook-muted); }
-#post #article-container .fluent-evolution li + li::before { padding-right: .65rem; content: '→'; }
+#post #article-container .fluent-evolution li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  margin: 0;
+  padding: .35rem .55rem;
+  border: 1px solid var(--notebook-border);
+  border-radius: 10px;
+  background: var(--notebook-card);
+  color: var(--notebook-muted);
+  font-size: .88em;
+  text-align: center;
+}
+#post #article-container .fluent-evolution-art { margin: 0; object-fit: contain; }
+#post #article-container .fluent-evolution li + li::before {
+  position: absolute;
+  left: -1.2rem;
+  top: 30%;
+  content: '→';
+}
 
 #post #article-container .fluent-callout {
   margin: 1.1rem 0;

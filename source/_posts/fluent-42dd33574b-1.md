@@ -2,7 +2,7 @@
 title: 调用栈与帧
 date: '2026-11-28 08:05:00'
 description: Fluent Python 学习笔记，调用栈与帧。
-cover: /images/covers/fluent-python.webp
+cover: /images/covers/fluent-42dd33574b-1.webp
 categories:
   - Python
 tags:

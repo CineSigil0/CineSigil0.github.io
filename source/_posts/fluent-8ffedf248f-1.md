@@ -2,7 +2,7 @@
 title: Fluent Python 个人译稿
 date: '2026-11-28 08:06:00'
 description: Fluent Python 学习笔记，Fluent Python 个人译稿。
-cover: /images/covers/fluent-python.webp
+cover: /images/covers/fluent-8ffedf248f-1.webp
 categories:
   - Python
 tags:

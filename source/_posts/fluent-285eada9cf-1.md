@@ -2,7 +2,7 @@
 title: 第 1 章 Python 数据模型 · 1/6
 date: '2026-11-28 08:07:00'
 description: Fluent Python 学习笔记，第 1 章 Python 数据模型。
-cover: /images/covers/fluent-python.webp
+cover: /images/covers/fluent-285eada9cf-1.webp
 categories:
   - Python
 tags:
