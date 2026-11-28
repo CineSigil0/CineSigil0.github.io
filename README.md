@@ -34,3 +34,5 @@ npm run build
 ## 验收
 
 首页搜索 `Profile`，从结果进入 Spring Boot 笔记，检查目录跳转与复制按钮。滚动后用右下角按钮切换暗色，刷新确认记忆设置。另可访问 `/atom.xml`、`/sitemap.xml`、`/archives/` 和 `/404.html`。
+
+评论服务、图床和 Cloudflare 配置见 [部署说明](docs/DEPLOY.md)。

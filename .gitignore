@@ -6,3 +6,5 @@ db.json
 .DS_Store
 .env
 .env.*
+.vercel/
+media-build/

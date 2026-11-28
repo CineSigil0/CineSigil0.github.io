@@ -6,7 +6,8 @@
     "build": "hexo generate",
     "clean": "hexo clean",
     "dev": "hexo server",
-    "new": "hexo new"
+    "new": "hexo new",
+    "build:media": "node tools/build-media.cjs"
   },
   "engines": {
     "node": ">=20.19.0"
