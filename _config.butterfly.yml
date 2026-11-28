@@ -230,7 +230,7 @@ pwa:
 inject:
   head:
     - <link rel="stylesheet" href="/css/notebook.css?v=3">
-    - <link rel="stylesheet" href="/css/notebook-community.css">
+    - <link rel="stylesheet" href="/css/notebook-community.css?v=2">
     - |
       <script>
       // Apply the site's new light default once, then remember manual changes.

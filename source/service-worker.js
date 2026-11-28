@@ -4,7 +4,7 @@ const RUNTIME = `${CACHE_PREFIX}v3-runtime`;
 const OFFLINE = '/offline.html';
 const precache = [
   '/', OFFLINE, '/manifest.webmanifest', '/icons/notebook-192.png',
-  '/css/notebook.css?v=3', '/css/notebook-intro.css', '/css/notebook-community.css',
+  '/css/notebook.css?v=3', '/css/notebook-intro.css', '/css/notebook-community.css?v=2',
   '/css/index.css', '/css/var.css', '/js/notebook.js?v=3', '/js/main.js', '/js/utils.js',
   '/images/daybreak.webp', '/images/curtain-mascot.webp'
 ];
