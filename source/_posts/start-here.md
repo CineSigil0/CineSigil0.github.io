@@ -1,7 +1,7 @@
 ---
 title: 笔记导航
 date: 2026-11-28 09:05:00
-description: 从 Python、Java 后端和站点维护三条路线开始阅读。
+description: 按 Python、Java 后端、项目实战和站点维护查找笔记。
 categories: [博客维护]
 tags: [笔记索引]
 sticky: 100
@@ -19,6 +19,11 @@ cover: /images/covers/notebook-map.webp
 - [局域网共享 Excel 的实现原理](/notes/local-excel-sharing/) · 从 VBA 发起提交，到 Spring Boot 和 MySQL 处理事务、版本冲突和恢复。
 
 {% series "Java 后端实践" %}
+
+## 项目实战
+
+- [电脑配置商城实战（上）](/notes/pc-shop-core/) · 从商品和购物车到库存、余额与订单。
+- [电脑配置商城实战（下）](/notes/pc-shop-extension/) · 从版本差异理解充值、订单图片和兼容性。
 
 ## 博客维护
 
