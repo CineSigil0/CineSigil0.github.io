@@ -40,6 +40,11 @@ jobs:
           test -s public/service-worker.js
           test -s public/js/blog-comments.js
           test -s public/admin/comments/index.html
+          test -s public/notes/guestbook/index.html
+          test -s public/stats/index.html
+          test -s public/music/index.html
+          test -s public/bangumi/index.html
+          test -s public/css/notebook-community.css
           if [ -n "$BLOG_COMMENTS_URL" ]; then
             python3 - <<'PY_CHECK'
           from html.parser import HTMLParser
@@ -49,12 +54,13 @@ jobs:
               has_client = False
 
               def handle_starttag(self, tag, attrs):
-                  if tag == 'script' and dict(attrs).get('src') == '/js/blog-comments.js':
+                  if tag == 'script' and (dict(attrs).get('src') or '').split('?')[0] == '/js/blog-comments.js':
                       self.has_client = True
 
-          page = CommentPage()
-          page.feed(Path('public/notes/local-excel-sharing/index.html').read_text(encoding='utf-8'))
-          assert page.has_client, 'The comment client must be a real script element'
+          for path in ('notes/local-excel-sharing', 'notes/guestbook'):
+              page = CommentPage()
+              page.feed(Path(f'public/{path}/index.html').read_text(encoding='utf-8'))
+              assert page.has_client, f'The comment client must be a real script element on {path}'
           PY_CHECK
           fi
         env:

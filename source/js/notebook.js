@@ -34,3 +34,24 @@ if (hero) {
     }
   });
 }
+
+function updateNotebookUptime() {
+  const output = document.getElementById('notebook-uptime');
+  if (!output) return;
+  const minutes = Math.floor(Math.max(0, Date.now() - Date.parse(output.dateTime)) / 60000);
+  if (!Number.isFinite(minutes)) return;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor(minutes / 60) % 24;
+  output.textContent = `${days} 天 ${hours} 小时 ${minutes % 60} 分`;
+}
+
+updateNotebookUptime();
+document.addEventListener('pjax:complete', updateNotebookUptime);
+setInterval(updateNotebookUptime, 60000);
+
+const loopControl = document.querySelector('[data-music-loop]');
+if (loopControl) {
+  const player = loopControl.closest('.music-track').querySelector('audio');
+  loopControl.checked = player.loop;
+  loopControl.addEventListener('change', () => { player.loop = loopControl.checked; });
+}

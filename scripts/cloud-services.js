@@ -42,7 +42,7 @@ const turnstileSiteKey = process.env.BLOG_TURNSTILE_SITE_KEY?.trim();
 
 if (commentsEndpoint && /^[A-Za-z0-9_-]+$/.test(turnstileSiteKey ?? '')) {
   const endpointAttribute = commentsEndpoint.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  const clientScript = `<script defer src="/js/blog-comments.js" data-endpoint="${endpointAttribute}" data-sitekey="${turnstileSiteKey}"></script>`;
+  const clientScript = `<script defer src="/js/blog-comments.js?v=3" data-endpoint="${endpointAttribute}" data-sitekey="${turnstileSiteKey}"></script>`;
   hexo.extend.filter.register('after_render:html', html => {
     if (!html.includes('<div id="post-comment">')) return html;
     // Mermaid's export template also contains a closing body tag inside inline JavaScript.
@@ -51,7 +51,8 @@ if (commentsEndpoint && /^[A-Za-z0-9_-]+$/.test(turnstileSiteKey ?? '')) {
     return html.slice(0, bodyEnd) + clientScript + html.slice(bodyEnd);
   });
   hexo.extend.filter.register('template_locals', locals => {
-    if (!locals.page?.__post && locals.page) locals.page.comments = false;
+    const page = locals.page;
+    if (page && !page.__post && page.path !== 'notes/guestbook/index.html') page.comments = false;
     return locals;
   });
 }

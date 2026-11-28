@@ -102,12 +102,94 @@ body #body-wrap { background: var(--notebook-ground); }
 #recent-posts .recent-post-item .article-title:hover,
 #aside-content .card-info .author-info-name { color: var(--notebook-accent); }
 #aside-content #card-info-btn { background: var(--notebook-accent); color: var(--notebook-card); }
-#rightside #darkmode { background: var(--notebook-accent); color: var(--notebook-card); }
+#rightside.rightside-show { opacity: 1; }
+#rightside > div > :is(button, a) {
+  width: 40px;
+  height: 40px;
+  line-height: 38px;
+  border: 1px solid var(--notebook-border);
+  border-radius: 13px;
+  background: var(--notebook-card);
+  color: var(--notebook-accent);
+  box-shadow: 0 2px 8px #18342612;
+  font-size: .95rem;
+}
+#rightside > div > :is(button, a):is(:hover, :focus-visible) {
+  border-color: var(--notebook-accent);
+  background: var(--notebook-accent);
+  color: var(--notebook-card);
+}
 #post #article-container { line-height: 1.9; }
 #article-container audio { display: block; width: min(100%, 520px); margin: 1rem 0; }
-#footer { background: var(--notebook-footer); border-top: 1px solid var(--notebook-border); }
+#footer {
+  padding: clamp(1.25rem, 3vw, 2rem) 0 .75rem;
+  background: var(--notebook-footer);
+  border-top: 1px solid var(--notebook-border);
+}
 #footer::before { background: none; }
-#footer :is(a, .footer-flex-title, .footer-other) { color: var(--notebook-ink); }
+#footer :is(.footer-flex, .footer-other) {
+  width: min(calc(100% - 7rem), 65rem);
+  margin-inline: auto;
+}
+#footer .footer-flex {
+  display: block;
+  padding: clamp(1rem, 2vw, 1.6rem) 0;
+  border: 1px solid var(--notebook-border);
+  border-radius: 18px;
+  background: var(--notebook-card);
+  box-shadow: var(--notebook-shadow);
+}
+#footer .footer-flex .footer-flex-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+#footer .footer-flex .footer-flex-item {
+  min-width: 0;
+  margin: 0;
+  padding-inline: clamp(1rem, 3vw, 2.25rem);
+  white-space: normal;
+}
+#footer .footer-flex .footer-flex-item + .footer-flex-item {
+  border-inline-start: 1px solid var(--notebook-border);
+}
+#footer .footer-flex .footer-flex-title {
+  margin: 0 0 .45rem;
+  color: var(--notebook-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+#footer .footer-flex-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .45rem;
+}
+#footer .footer-flex-content a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: .2rem .65rem;
+  border: 1px solid var(--notebook-border);
+  border-radius: 999px;
+  color: var(--notebook-accent);
+  font-size: .875rem;
+}
+#footer .footer-flex-content a:is(:hover, :focus-visible) {
+  border-color: var(--notebook-accent);
+  background: var(--notebook-footer);
+}
+#footer .footer-other {
+  padding: .8rem 0 0;
+  background: none;
+  color: var(--notebook-muted);
+}
+#footer .footer-other a { color: var(--notebook-accent); }
+#footer .footer-other a:is(:hover, :focus-visible) { text-decoration: underline; }
+#footer a:focus-visible,
+#rightside > div > :is(button, a):focus-visible {
+  outline: 2px solid var(--notebook-accent);
+  outline-offset: 2px;
+}
 
 .notebook-ribbon {
   position: absolute;
@@ -140,6 +222,19 @@ body #body-wrap { background: var(--notebook-ground); }
   #page-header.full_page #site-info { left: 6vw; width: 88vw; }
   #page-header:not(.full_page):not(.not-top-img) { height: 235px; }
   :root:not([data-theme="dark"]) #page-header:not(.not-top-img)::before { background: linear-gradient(90deg, #f9f8eef2, #f9f8ee7d); }
+  #footer :is(.footer-flex, .footer-other) {
+    width: calc(100% - 4.5rem);
+    margin-inline: 1rem auto;
+  }
+  #footer .footer-flex .footer-flex-items { grid-template-columns: minmax(0, 1fr); }
+  #footer .footer-flex .footer-flex-item { padding-inline: 1rem; }
+  #footer .footer-flex .footer-flex-item + .footer-flex-item {
+    margin-top: .75rem;
+    padding-top: .75rem;
+    border-inline-start: 0;
+    border-top: 1px solid var(--notebook-border);
+  }
+  #footer .footer-flex-content a { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #page-header .scroll-down-effects, .avatar-img img { animation: none !important; }

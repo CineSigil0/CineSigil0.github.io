@@ -4,3 +4,9 @@
     笔记站换上了晨雾湖景和浅色主题，也整理了一篇 [局域网共享 Excel 的实现笔记](/notes/local-excel-sharing/)。
   tags:
     - 博客维护
+- date: 2026-11-28 18:30:00
+  key: notebook-reading-layout
+  content: |
+    文章页换上了新的阅读版式：顶部放封面和摘要，右侧目录与正文齐头，配图与代码块也重新排了版。可以从 [Excel 协作笔记](/notes/local-excel-sharing/) 看完整效果。
+  tags:
+    - 博客维护

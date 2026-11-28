@@ -57,3 +57,11 @@ npm run build:media
 部署 `supabase/functions/comment-admin/index.ts` 为 `comment-admin`，在服务端配置站长的 GitHub 数字 ID（`BLOG_ADMIN_GITHUB_ID`）。打开后台的公开构建配置需要在 GitHub 仓库配置项目的 `BLOG_SUPABASE_PUBLIC_KEY`（publishable key）。GitHub OAuth Client Secret 只进入 Supabase Auth 的 GitHub Provider 配置。
 
 `supabase/migrations/202611280002_comment_moderation.sql` 只给服务角色增加更新评论状态的权限。评论由待审核列表通过后公开。已公开评论可以下架，已下架评论也可以重新通过。
+
+## 社区页面与离线缓存
+
+- 留言板位于 `/notes/guestbook/`。它和文章使用相同的 Supabase、Turnstile 和评论管理页。留言审核通过后才会进入弹幕。
+- 在 `source/_data/shuoshuo.yml` 更新说说。追番记录写到 `source/_data/watchlist.yml`，用 `title`、`status` 和哔哩哔哩番剧链接 `url`。状态可用 `watching`、`completed`、`planned`。
+- `/stats/` 在构建时读取公开文章元数据。真实流量数据在 Cloudflare Web Analytics 控制台查看。
+- 归档、分类和标签之间使用 Butterfly PJAX。播放器里的「在独立标签页播放」可以在继续浏览站点时保持音乐播放。
+- Service Worker 缓存站点静态资源和已访问页面。管理员页面、评论请求及音频范围请求走网络。验收离线缓存前先在线访问一次站点并确认 Service Worker 已激活。

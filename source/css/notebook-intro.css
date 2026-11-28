@@ -1,0 +1,165 @@
+html:has(#notebook-intro[open]) { overflow: hidden; }
+
+#notebook-intro { --notebook-intro-ready: 1; }
+
+#notebook-intro[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #3e5246;
+  isolation: isolate;
+}
+
+#notebook-intro::backdrop { background: transparent; }
+
+.notebook-intro__curtain {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  background:
+    linear-gradient(180deg, #fff9ed88, transparent 42%, #52765b21),
+    repeating-linear-gradient(90deg, #fffdf633 0%, transparent 3%, #3d584017 7%, #fffdf633 12%),
+    var(--curtain-color);
+  box-shadow: 0 0 28px #354c3d30;
+  animation: notebook-curtain 1.35s cubic-bezier(.64, 0, .32, 1) both;
+}
+
+.notebook-intro__curtain--left {
+  --curtain-color: #f3ecdb;
+  --curtain-exit: -103%;
+  left: 0;
+  border-right: 2px solid #c3a86e7d;
+}
+
+.notebook-intro__curtain--right {
+  --curtain-color: #dfe9d6;
+  --curtain-exit: 103%;
+  right: 0;
+  border-left: 2px solid #c3a86e7d;
+}
+
+.notebook-intro__scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .8rem;
+  padding-bottom: clamp(1rem, 7vh, 4rem);
+  pointer-events: none;
+  animation: notebook-intro-scene 1.35s ease-in-out both;
+}
+
+.notebook-intro__seal {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: clamp(9.25rem, 31vmin, 15rem);
+  aspect-ratio: 1;
+  border: 1px solid #fff9df;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 30%, #fffdf1, #f6ebd7 75%, #f0dfc2);
+  box-shadow: 0 0 0 6px #fff8e85c, 0 10px 32px #55624b24;
+}
+
+.notebook-intro__seal::before,
+.notebook-intro__seal::after {
+  position: absolute;
+  color: #a8884e;
+  content: '✦';
+}
+
+.notebook-intro__seal::before { top: 13%; left: -9%; font-size: 1.35rem; }
+.notebook-intro__seal::after { right: -9%; bottom: 19%; font-size: .9rem; }
+
+.notebook-intro__mascot {
+  position: absolute;
+  top: 9%;
+  right: 1%;
+  display: block;
+  width: 91%;
+  animation: notebook-intro-pull 1.35s ease-in-out both;
+}
+
+.notebook-intro__mascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleX(-1);
+  filter: drop-shadow(0 5px 5px #74503929);
+}
+
+.notebook-intro__mascot img:not([src]) { visibility: hidden; }
+
+.notebook-intro__cord {
+  position: absolute;
+  top: 56%;
+  right: 91.5%;
+  width: 35%;
+  height: 4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(120deg, #b39353 0 3px, #e4c685 3px 6px);
+  box-shadow: 0 1px 2px #684e4333;
+  transform: rotate(9deg);
+  transform-origin: right center;
+}
+
+.notebook-intro__title {
+  color: #3d5446;
+  font: 700 clamp(1.35rem, 4vmin, 2.2rem)/1.25 Georgia, serif;
+  letter-spacing: .035em;
+}
+
+.notebook-intro__actions {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.notebook-intro__actions button {
+  min-height: 44px;
+  padding: .4rem .9rem;
+  border: 1px solid #6c836c;
+  border-radius: 999px;
+  background: #fdfbf1;
+  color: #354c3d;
+  font: inherit;
+}
+
+.notebook-intro__actions button:is(:hover, :focus-visible) {
+  background: #e9efd9;
+}
+
+.notebook-intro__actions button:focus-visible {
+  outline: 2px solid #354c3d;
+  outline-offset: 3px;
+}
+
+@keyframes notebook-curtain {
+  0%, 32% { transform: translateX(0); }
+  100% { transform: translateX(var(--curtain-exit)); }
+}
+
+@keyframes notebook-intro-pull {
+  0%, 14% { transform: translateX(0) rotate(0); }
+  35% { transform: translateX(9%) rotate(7deg); }
+  68%, 100% { transform: translateX(22%) rotate(11deg); }
+}
+
+@keyframes notebook-intro-scene {
+  0% { opacity: 0; transform: scale(.95); }
+  12%, 45% { opacity: 1; transform: scale(1); }
+  82%, 100% { opacity: 0; transform: translateX(8%) scale(1.025); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #notebook-intro * { animation: none; }
+}

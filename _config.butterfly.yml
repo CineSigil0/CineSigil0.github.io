@@ -6,6 +6,9 @@ menu:
   标签: /tags/ || fas fa-hashtag
   更多||fas fa-ellipsis:
     说说: /shuoshuo/ || fas fa-message
+    留言板: /notes/guestbook/ || fas fa-comment
+    追番: /bangumi/ || fas fa-clapperboard
+    文章统计: /stats/ || fas fa-chart-column
     音乐: /music/ || fas fa-music
     图集: /gallery/ || fas fa-image
     链接: /links/ || fas fa-link
@@ -144,6 +147,10 @@ footer:
         - title: 站点
           item:
             - { title: 说说, url: /shuoshuo/ }
+            - { title: 留言板, url: /notes/guestbook/ }
+            - { title: 文章统计, url: /stats/ }
+            - { title: 音乐, url: /music/ }
+            - { title: 追番, url: /bangumi/ }
             - { title: 图集, url: /gallery/ }
             - { title: 关于, url: /about/ }
             - { title: RSS, url: /atom.xml }
@@ -153,6 +160,13 @@ footer:
   copyright:
     enable: true
     version: false
+  custom_text: >-
+    <span class="notebook-footer-status">本站运行 <time id="notebook-uptime" datetime="2026-11-28T09:52:26+08:00">自 2026-11-28</time></span>
+    <a class="notebook-footer-badge" href="https://github.com/CineSigil0/CineSigil0.github.io">GitHub</a>
+    <a class="notebook-footer-badge" href="https://github.com/CineSigil0/CineSigil0.github.io/actions/workflows/pages.yml">Pages 构建</a>
+
+pjax:
+  enable: true
 
 error_404:
   enable: true
@@ -215,7 +229,8 @@ pwa:
   apple_touch_icon: /icons/notebook-192.png
 inject:
   head:
-    - <link rel="stylesheet" href="/css/notebook.css">
+    - <link rel="stylesheet" href="/css/notebook.css?v=3">
+    - <link rel="stylesheet" href="/css/notebook-community.css">
     - |
       <script>
       // Apply the site's new light default once, then remember manual changes.
@@ -229,4 +244,4 @@ inject:
       } catch {}
       </script>
   bottom:
-    - <script defer src="/js/notebook.js"></script>
+    - <script defer src="/js/notebook.js?v=3"></script>
