@@ -24,6 +24,8 @@ cover: /images/covers/notebook-map.webp
 
 - [电脑配置商城实战（上）](/notes/pc-shop-core/) · 从商品和购物车到库存、余额与订单。
 - [电脑配置商城实战（下）](/notes/pc-shop-extension/) · 从版本差异理解充值、订单图片和兼容性。
+- [校园器材租赁实战](/notes/campus-rental-workflow/) · 从扫码申请到出入库事务、逾期与附件。
+- [选题流程管理实战](/notes/topic-selection-workflow/) · 从角色边界到审批名额、日志与导出。
 
 ## 博客维护
 
