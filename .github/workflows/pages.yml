@@ -39,7 +39,21 @@ jobs:
           test -s public/service-worker.js
           test -s public/js/blog-comments.js
           if [ -n "$BLOG_COMMENTS_URL" ]; then
-            grep -q 'id="post-comment"' public/notes/local-excel-sharing/index.html
+            python3 - <<'PY_CHECK'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class CommentPage(HTMLParser):
+              has_client = False
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script' and dict(attrs).get('src') == '/js/blog-comments.js':
+                      self.has_client = True
+
+          page = CommentPage()
+          page.feed(Path('public/notes/local-excel-sharing/index.html').read_text(encoding='utf-8'))
+          assert page.has_client, 'The comment client must be a real script element'
+          PY_CHECK
           fi
         env:
           BLOG_COMMENTS_URL: ${{ vars.BLOG_COMMENTS_URL }}
