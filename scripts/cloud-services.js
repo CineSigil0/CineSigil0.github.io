@@ -55,3 +55,12 @@ if (commentsEndpoint && /^[A-Za-z0-9_-]+$/.test(turnstileSiteKey ?? '')) {
     return locals;
   });
 }
+
+const publicKey = process.env.BLOG_SUPABASE_PUBLIC_KEY?.trim();
+if (commentsEndpoint && /^sb_publishable_[A-Za-z0-9_-]+$/.test(publicKey ?? '')) {
+  const project = new URL(commentsEndpoint).origin;
+  hexo.extend.generator.register('comment-admin-config', () => ({
+    path: 'admin/comments/config.json',
+    data: JSON.stringify({ project, key: publicKey, endpoint: `${project}/functions/v1/comment-admin` })
+  }));
+}

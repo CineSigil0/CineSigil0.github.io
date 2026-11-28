@@ -49,3 +49,11 @@ npm run build:media
 全站默认浅色，手动切换保留浏览器中的选择。首页的打字效果和封面图片在主题配置里设置，曲线和鼠标点击效果在 `source/css/notebook.css` 与 `source/js/notebook.js`。点击效果遵循系统的减少动态效果偏好。
 
 `source/music/` 使用 HTML 音频控件播放原创短音频，访问页面不会自动播放。PWA 的 manifest 和 Service Worker 位于 `source/`，支持在浏览器允许时安装，以及离线访问缓存中的页面。离线阅读的范围取决于已访问和缓存的内容，评论与访问统计需要联网。
+
+## 评论管理页
+
+`/admin/comments/` 使用站长 GitHub 账号登录。Supabase Auth 的 GitHub Provider 接入独立 OAuth App，GitHub 回调为 `<项目 URL>/auth/v1/callback`。Supabase 的 Redirect URLs 需要包含完整的后台地址。
+
+部署 `supabase/functions/comment-admin/index.ts` 为 `comment-admin`，在服务端配置站长的 GitHub 数字 ID（`BLOG_ADMIN_GITHUB_ID`）。打开后台的公开构建配置需要在 GitHub 仓库配置项目的 `BLOG_SUPABASE_PUBLIC_KEY`（publishable key）。GitHub OAuth Client Secret 只进入 Supabase Auth 的 GitHub Provider 配置。
+
+`supabase/migrations/202611280002_comment_moderation.sql` 只给服务角色增加更新评论状态的权限。评论由待审核列表通过后公开。已公开评论可以下架，已下架评论也可以重新通过。

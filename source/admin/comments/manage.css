@@ -1,0 +1,20 @@
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #264336; background: #f6f7ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 58rem; margin: clamp(1.25rem, 6vw, 5rem) auto; padding: 0 1rem; }
+a { color: #365f4b; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.7rem); margin: .5rem 0 1.2rem; }
+.panel { background: #fdfdf7; border: 1px solid #dce5d9; border-radius: 16px; padding: clamp(1rem, 4vw, 2rem); }
+.toolbar { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+#sign-out { margin-inline-start: auto; }
+#comments { margin-block: .8rem; }
+#comments article { border-block-start: 1px solid #dce5d9; padding-block: 1rem; }
+#comments header { display: flex; gap: .65rem; flex-wrap: wrap; align-items: baseline; }
+#comments p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .55rem 0; }
+#comments header time { color: #52675b; font-size: .9rem; }
+button, select { padding: .4rem .75rem; border: 1px solid #becdc1; border-radius: 7px; color: #264336; background: #f1f5ec; font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+#sign-in, .approve { color: #fff; background: #365f4b; border-color: #365f4b; }
+#status { min-height: 1.5em; color: #435c4e; }
+:focus-visible { outline: 2px solid #426b58; outline-offset: 2px; }

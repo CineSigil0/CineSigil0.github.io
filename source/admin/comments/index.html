@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>评论管理 · TheCineSigil</title>
+  <link rel="stylesheet" href="/admin/comments/manage.css">
+  <script src="/admin/comments/manage.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="/">← 返回博客</a></nav>
+    <h1>评论管理</h1>
+    <section class="panel">
+      <button id="sign-in" type="button" disabled>用 GitHub 登录</button>
+      <div id="moderator" hidden>
+        <div class="toolbar">
+          <label>评论状态
+            <select id="filter">
+              <option value="pending">待审核</option>
+              <option value="approved">已公开</option>
+              <option value="hidden">已下架</option>
+            </select>
+          </label>
+          <button id="refresh" type="button">刷新</button>
+          <button id="sign-out" type="button">退出登录</button>
+        </div>
+        <div id="comments"></div>
+        <div class="toolbar" aria-label="翻页">
+          <button id="prev" type="button" disabled>上一页</button>
+          <span id="page-number">第 1 页</span>
+          <button id="next" type="button" disabled>下一页</button>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

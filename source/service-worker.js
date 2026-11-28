@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'cinesigil-notebook-';
-const CACHE = `${CACHE_PREFIX}v1`;
+const CACHE = `${CACHE_PREFIX}v2`;
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', event => {
@@ -22,6 +22,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
+  if (sameOrigin && url.pathname.startsWith('/admin/')) return;
   const isBlogImage = url.origin === 'https://cinesigil-notes-media.pages.dev' && url.pathname.startsWith('/images/');
   if (!sameOrigin && !isBlogImage) return;
 
