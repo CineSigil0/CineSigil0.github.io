@@ -17,7 +17,7 @@ hexo.extend.filter.register('after_render:html', (html, locals) => {
 
   let editLink = '';
   return html
-    .replace('</head>', `<link rel="stylesheet" href="${root}css/notebook-post.css"></head>`)
+    .replace('</head>', `<link rel="stylesheet" href="${root}css/notebook-post.css?v=2"></head>`)
     .replace(/<a class="post-edit-link"[^>]*>.*?<\/a>(?=<\/h1>)/, link => {
       editLink = link;
       return '';

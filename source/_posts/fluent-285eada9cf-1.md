@@ -68,7 +68,7 @@ Python 最优秀的特质之一就是它的<a href="/notes/start-here/#python-no
 - 在第 15 页的“特殊方法概览”表格中，加入了支持异步编程及其他新特性的特殊方法。
 - 在第 14 页的“Collection API”中新增了图 1-2，用来展示特殊方法的用法，其中包括 Python 3.6 中引入的抽象基类 `collections.abc.Collection`。
 
-此外，在本章以及第二版全书中，我都采用了 Python 3.6 引入的 f-字符串语法。与较早的字符串格式化方式——`str.format()` 方法和 `%` 运算符——相比，f-字符串通常更加易读，也往往更为方便。
+此外，本系列示例采用 Python 3.6 引入的 f-字符串语法。与较早的字符串格式化方式——`str.format()` 方法和 `%` 运算符——相比，f-字符串通常更加易读，也往往更为方便。
 
 
 <aside class="fluent-callout" data-kind="tip"><strong>什么时候继续用 str.format()</strong>

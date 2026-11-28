@@ -43,13 +43,18 @@ hexo.extend.filter.register('after_render:html', (html, locals) => {
 
   const routes = new Set(posts.map(post => '/' + post.path.replace(/index\.html$/, '')));
   const pokemon = locals.site.data.fluent_pokemon || {};
-  const page = html.replace('</head>', '<link rel="stylesheet" href="/css/notebook-fluent.css?v=3"></head>')
+  const page = html.replace('</head>', '<link rel="stylesheet" href="/css/notebook-fluent.css?v=4"></head>')
     .replace(/(<nav class="fluent-evolution"[^>]*>[\s\S]*?<ol>)([\s\S]*?)(<\/ol><\/nav>)/, (_, start, chain, end) => {
-      const items = chain.replace(/<li>([^<]+)<\/li>/g, (item, label) => {
-        const id = pokemon[label.split(/[（(]/)[0].trim()];
-        if (!Number.isInteger(id) || id < 1) return item;
-        return '<li><img class="no-lightbox fluent-evolution-art" src="/images/fluent-pokemon/' + id +
-          '.webp" alt="" width="64" height="64" decoding="async" loading="lazy"><span>' + label + '</span></li>';
+      const items = chain.replace(/<li>([^<]+)<\/li>/g, (_, label) => {
+        const generation = label.match(/[（(]第[^（）()]+世代[）)]$/)?.[0] || '';
+        const name = (generation ? label.slice(0, -generation.length) : label).trim();
+        const id = pokemon[name];
+        const art = Number.isInteger(id) && id > 0
+          ? '<img class="no-lightbox fluent-evolution-art" src="/images/fluent-pokemon/' + id +
+            '.webp" alt="" width="64" height="64" decoding="async" loading="lazy">'
+          : '';
+        const suffix = generation ? '<small class="fluent-evolution-generation">' + generation.slice(1, -1) + '</small>' : '';
+        return '<li>' + art + '<span class="fluent-evolution-label">' + name + suffix + '</span></li>';
       });
       return start + items + end;
     });

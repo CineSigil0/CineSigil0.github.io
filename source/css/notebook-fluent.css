@@ -71,3 +71,82 @@
 [data-theme="dark"] .fluent-terminal .terminal-error { color: #f0a69d; }
 #post #article-container mark { background: #f1dfad; color: #364535; border-radius: 3px; padding-inline: .15em; }
 #post #article-container .fluent-footnote { scroll-margin-top: 5rem; }
+
+#post #article-container .fluent-evolution-generation { font-size: inherit; }
+#post #article-container .fluent-evolution-generation::before { content: "（"; }
+#post #article-container .fluent-evolution-generation::after { content: "）"; }
+
+@media (max-width: 760px) {
+  #post #article-container .fluent-evolution {
+    flex-wrap: nowrap;
+    gap: clamp(.32rem, 1.8vw, .85rem);
+    padding: .55rem clamp(.4rem, 2vw, .8rem);
+    margin-bottom: 1.15rem;
+  }
+
+  #post #article-container .fluent-evolution > strong {
+    flex: none;
+    font-size: .75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  #post #article-container .fluent-evolution ol {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    min-width: 0;
+    gap: clamp(.7rem, 3.1vw, 1.1rem);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  #post #article-container .fluent-evolution li {
+    flex: 1 0 auto;
+    gap: .14rem;
+    width: clamp(3.25rem, 15.5vw, 5rem);
+    min-width: max-content;
+    max-width: 6rem;
+    padding: .28rem clamp(.18rem, 1.2vw, .5rem);
+    border-radius: 8px;
+    font-size: clamp(.72rem, 3.15vw, .85rem);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  #post #article-container .fluent-evolution-art {
+    display: block;
+    width: clamp(1.8rem, 9.5vw, 2.75rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  #post #article-container .fluent-evolution-label {
+    display: block;
+    color: var(--notebook-ink);
+    font-weight: 650;
+  }
+
+  #post #article-container .fluent-evolution-generation {
+    display: block;
+    color: var(--notebook-muted);
+    font-size: .68rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  #post #article-container .fluent-evolution-generation::before,
+  #post #article-container .fluent-evolution-generation::after { content: none; }
+
+  #post #article-container .fluent-evolution li + li::before {
+    inset: 50% auto auto 0;
+    transform: translate(calc(-50% - clamp(.35rem, 1.55vw, .55rem)), -50%);
+    color: var(--notebook-accent);
+    font-size: .72rem;
+  }
+
+  #post #article-container .fluent-callout {
+    margin-block: .95rem;
+    padding-inline: .75rem;
+  }
+}
