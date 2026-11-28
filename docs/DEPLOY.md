@@ -27,9 +27,15 @@
 
 ## Cloudflare 图片 CDN
 
-在 Cloudflare Pages 建立一个 Git 集成项目，选择博客仓库及 `main`，框架选 **None**，构建命令填 `npm run build:media`，输出目录填 `media-build`。
+图床使用 Cloudflare Pages 的 Direct Upload，项目为 `cinesigil-notes-media`。线上博客的 GitHub 变量已设为 `IMAGE_CDN_BASE=https://cinesigil-notes-media.pages.dev/images`。
 
-项目给出的地址若为 `https://<project>.pages.dev`，设置 GitHub 变量 `IMAGE_CDN_BASE=https://<project>.pages.dev/images` 并重新发布。今后的笔记图片放在 `source/images/`，可以用 CDN 完整 URL，也可以用 GitHub Pages 的本地路径 `/images/文件名`。图片替换建议使用新文件名。
+更新图床时，把新图片放到 `source/images/` 再生成上传目录：
+
+```bash
+npm run build:media
+```
+
+在 Cloudflare Pages 项目的 **Create deployment** 选择生产环境，将 `media-build/` 的内容打包上传。保留压缩包根目录的 `_headers` 和 `images/` 结构。发布后可在笔记中引用 `https://cinesigil-notes-media.pages.dev/images/文件名`，GitHub Pages 同时保留 `/images/文件名`。图片替换建议使用新文件名，已发布的图片缓存一天。
 
 ## 主题选项
 
