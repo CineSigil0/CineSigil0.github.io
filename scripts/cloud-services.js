@@ -18,7 +18,6 @@ hexo.extend.filter.register('before_generate', () => {
     const cover = `${imageCdn}/daybreak.webp`;
     theme.index_img = cover;
     theme.default_top_img = cover;
-    theme.cover.default_cover = [`${imageCdn}/daybreak-card.webp`];
   }
 
   const analytics = process.env.CLOUDFLARE_ANALYTICS_TOKEN?.trim();

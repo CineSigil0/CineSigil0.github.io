@@ -1,6 +1,7 @@
 menu:
   首页: / || fas fa-house
   笔记导航: /notes/start-here/ || fas fa-compass
+  Fluent Python: /fluent-python/ || fab fa-python
   归档: /archives/ || fas fa-box-archive
   分类: /categories/ || fas fa-layer-group
   标签: /tags/ || fas fa-hashtag
@@ -49,7 +50,7 @@ cover:
   aside_enable: false
   archives_enable: false
   default_cover:
-    - /images/daybreak-card.webp
+    - /images/covers/notebook-map.webp
 
 post_meta:
   page:

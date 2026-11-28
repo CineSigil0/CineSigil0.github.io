@@ -7,6 +7,7 @@ tags: [笔记索引]
 sticky: 100
 comments: false
 noticeOutdate: false
+cover: /images/covers/notebook-map.webp
 ---
 
 ## Java 后端

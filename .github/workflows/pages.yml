@@ -45,6 +45,7 @@ jobs:
           test -s public/music/index.html
           test -s public/bangumi/index.html
           test -s public/css/notebook-community.css
+          node tools/verify-fluent.cjs
           if [ -n "$BLOG_COMMENTS_URL" ]; then
             python3 - <<'PY_CHECK'
           from html.parser import HTMLParser

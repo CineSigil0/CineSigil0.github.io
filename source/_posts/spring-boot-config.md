@@ -5,6 +5,7 @@ description: 从启动日志、活动 Profile 到环境变量，记录一套可�
 categories: [Java 后端]
 series: Java 后端实践
 tags: [Spring Boot, 部署]
+cover: /images/covers/spring-terminal.webp
 ---
 
 ## 先确认活动 Profile

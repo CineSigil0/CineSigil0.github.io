@@ -4,6 +4,7 @@ date: 2026-11-27 18:00:00
 description: 记录从新建笔记、本地预览到 GitHub Pages 发布的完整流程。
 categories: [博客维护]
 tags: [Hexo, GitHub Pages, 部署]
+cover: /images/covers/hexo-workshop.webp
 ---
 
 ## 新建笔记

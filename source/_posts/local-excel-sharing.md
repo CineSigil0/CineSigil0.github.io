@@ -5,6 +5,7 @@ description: 结合三张架构与流程图，拆解 WPS 局域网进销存的�
 categories: [Java 后端]
 tags: [WPS, VBA, Spring Boot, MySQL, 局域网]
 series: Java 后端实践
+cover: /images/covers/excel-fieldwork.webp
 ---
 
 几名员工仍在 Windows 上用熟悉的 WPS 宏工作簿录入进销存。每人打开自己的本地副本，点「提交」时才把单据送给局域网主机。主机上的 Spring Boot 服务把数据写进 MySQL。其他人点「查询」或「刷新」，才能看到中心库里的最新记录。
