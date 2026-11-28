@@ -3,6 +3,7 @@ title: Spring Boot 配置排查清单
 date: 2026-11-28 08:00:00
 description: 从启动日志、活动 Profile 到环境变量，记录一套可复用的配置排查顺序。
 categories: [Java 后端]
+series: Java 后端实践
 tags: [Spring Boot, 部署]
 ---
 
@@ -32,3 +33,7 @@ server:
 ## 最后做一次验证
 
 用与部署一致的方式重启，确认监听端口，并访问一个已知可用的接口，检查响应状态和内容。
+
+## 系列笔记
+
+{% series "Java 后端实践" %}

@@ -26,9 +26,10 @@ npm run build
 
 - `_config.yml` 管理站点信息、文章路径、搜索索引、订阅与站点地图。
 - `_config.butterfly.yml` 管理导航、首页、代码工具栏、目录、暗色和扩展功能。
-- `source/css/notebook.css` 管理极光封面布局、卡片样式以及明暗配色。
+- `source/css/notebook.css` 管理晨雾封面布局、卡片样式以及明暗配色。
 - `source/_data/link.yml` 管理链接页内容。
-- `source/images/aurora.webp` 是使用内置 ImageGen 生成的封面。提示词要点为电影感的黄昏高山湖泊、松林、翡翠色极光和暖色水面反光，左侧预留标题空间，不在图中生成字样。
+- `source/images/daybreak.webp` 是使用内置 ImageGen 生成的现用封面，采用晨雾湖景、浅鼠尾草绿、米白天空与左侧留白。
+- `source/images/aurora.webp` 是使用内置 ImageGen 生成的旧版封面。提示词要点为电影感的黄昏高山湖泊、松林、翡翠色极光和暖色水面反光，左侧预留标题空间，不在图中生成字样。
 - GitHub 公开仓库中的源码和站点均可访问。私人笔记保存在发布目录以外。
 
 ## 验收

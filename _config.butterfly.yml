@@ -1,9 +1,12 @@
 menu:
   首页: / || fas fa-house
+  笔记导航: /notes/start-here/ || fas fa-compass
   归档: /archives/ || fas fa-box-archive
   分类: /categories/ || fas fa-layer-group
   标签: /tags/ || fas fa-hashtag
   更多||fas fa-ellipsis:
+    说说: /shuoshuo/ || fas fa-message
+    音乐: /music/ || fas fa-music
     图集: /gallery/ || fas fa-image
     链接: /links/ || fas fa-link
     RSS: /atom.xml || fas fa-rss
@@ -15,13 +18,18 @@ nav:
 favicon: /images/avatar.webp
 avatar:
   img: /images/avatar.webp
-  effect: false
-index_img: /images/aurora.webp
-default_top_img: /images/aurora.webp
+  effect: true
+index_img: /images/daybreak.webp
+default_top_img: /images/daybreak.webp
 index_top_img_height: 560px
 subtitle:
   enable: true
-  effect: false
+  effect: true
+  typed_option:
+    startDelay: 180
+    typeSpeed: 36
+    loop: false
+    showCursor: false
   sub:
     - 技术笔记 · Java / MySQL / 部署
 
@@ -38,16 +46,16 @@ cover:
   aside_enable: false
   archives_enable: false
   default_cover:
-    - /images/aurora.webp
+    - /images/daybreak-card.webp
 
 post_meta:
   page:
     tags: true
   post:
-    date_type: created
+    date_type: both
 
 code_blocks:
-  theme: ocean
+  theme: light
   macStyle: true
   copy: true
   language: true
@@ -74,7 +82,8 @@ toc:
 darkmode:
   enable: true
   button: true
-  autoChangeMode: 1
+  autoChangeMode: false
+display_mode: light
 
 readmode: true
 rightside_item_order:
@@ -91,6 +100,13 @@ post_edit:
   url: https://github.com/CineSigil0/CineSigil0.github.io/edit/main/source/
 related_post:
   enable: true
+noticeOutdate:
+  enable: true
+  style: flat
+  limit_day: 365
+  position: top
+  message_prev: 距上次更新已过
+  message_next: 天，使用前请核对工具和依赖版本。
 
 aside:
   card_author:
@@ -102,7 +118,8 @@ aside:
       text: GitHub
       link: https://github.com/CineSigil0
   card_announcement:
-    enable: false
+    enable: true
+    content: '初次来访可以从 <a href="/notes/start-here/">笔记导航</a> 开始。'
   card_recent_post:
     enable: true
   card_categories:
@@ -117,6 +134,19 @@ aside:
     enable: true
 
 footer:
+  nav:
+    - content:
+        - title: 笔记
+          item:
+            - { title: 笔记导航, url: /notes/start-here/ }
+            - { title: 分类, url: /categories/ }
+            - { title: 归档, url: /archives/ }
+        - title: 站点
+          item:
+            - { title: 说说, url: /shuoshuo/ }
+            - { title: 图集, url: /gallery/ }
+            - { title: 关于, url: /about/ }
+            - { title: RSS, url: /atom.xml }
   owner:
     enable: true
     since: 2026
@@ -127,7 +157,7 @@ footer:
 error_404:
   enable: true
   subtitle: 页面暂未找到
-  background: /images/aurora.webp
+  background: /images/daybreak.webp
 
 wordcount:
   enable: true
@@ -166,6 +196,25 @@ share:
     sites: wechat,weibo,qq
 structured_data:
   enable: true
+theme_color:
+  enable: true
+  main: "#426b58"
+  paginator: "#527c66"
+  button_hover: "#2d5746"
+  text_selection: "#dcecdf"
+  link_color: "#365f4b"
+  toc_color: "#527c66"
+  blockquote_padding_color: "#729582"
+  blockquote_background_color: "#e9f0e9"
+  scrollbar_color: "#83a292"
+  meta_theme_color_light: "#f7f7ee"
+  meta_theme_color_dark: "#182522"
+pwa:
+  enable: true
+  manifest: /manifest.webmanifest
+  apple_touch_icon: /icons/notebook-192.png
 inject:
   head:
     - <link rel="stylesheet" href="/css/notebook.css">
+  bottom:
+    - <script defer src="/js/notebook.js"></script>

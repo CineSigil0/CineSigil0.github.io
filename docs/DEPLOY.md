@@ -11,8 +11,10 @@
 | `WALINE_SERVER_URL` | Waline 的公开 HTTPS 地址。为空时站点不加载评论 |
 | `WALINE_TURNSTILE_SITE_KEY` | Cloudflare Turnstile 公开 Site Key |
 | `IMAGE_CDN_BASE` | 图片 CDN 上 `images` 目录的 HTTPS 地址，不含文件名 |
+| `CLOUDFLARE_ANALYTICS_TOKEN` | Cloudflare Web Analytics 的公开站点令牌 |
+| `GOOGLE_SITE_VERIFICATION` | Search Console 网址前缀验证标签的公开 content 值 |
 
-未覆盖图片 CDN 地址时，线上首页和文章卡片采用 jsDelivr 上已固定 Git 提交的封面。本地开发使用 `source/images/` 下的同份素材。图片原件随 GitHub Pages 发布。
+配置 CDN 时，首页横幅和文章卡片从 CDN 加载。变量为空时使用 `source/images/` 下的同份素材。图片原件随 GitHub Pages 发布。
 
 ## Waline、Vercel 和 Supabase
 
@@ -42,3 +44,9 @@ npm run build:media
 当前主题启用了本地搜索、目录和滚动进度、代码工具栏、系统明暗联动、阅读模式、图片灯箱、代码与浮层提示、分享、阅读时长、标签与分类归档、相关文章、系列、MathJax、Mermaid、Chart.js、ABC 记谱、Open Graph 和结构化数据。MathJax 与 ABC 记谱按页启用，可分别在文章头部添加 `mathjax: true` 或 `abcjs: true`。Hexo 同时生成 Atom 和 sitemap。
 
 搜索、评论、数学渲染和灯箱等选项各有不同实现。替换供应商前参阅 [Butterfly 配置文档](https://butterfly.js.org/posts/4aa8abbe/)。
+
+## 浅色、音乐与离线阅读
+
+全站默认浅色，手动切换保留浏览器中的选择。首页的打字效果和封面图片在主题配置里设置，曲线和鼠标点击效果在 `source/css/notebook.css` 与 `source/js/notebook.js`。点击效果遵循系统的减少动态效果偏好。
+
+`source/music/` 使用 HTML 音频控件播放原创短音频，访问页面不会自动播放。PWA 的 manifest 和 Service Worker 位于 `source/`，支持在浏览器允许时安装，以及离线访问缓存中的页面。离线阅读的范围取决于已访问和缓存的内容，评论与访问统计需要联网。

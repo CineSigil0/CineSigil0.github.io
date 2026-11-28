@@ -1,0 +1,6 @@
+- date: 2026-11-28 09:00:00
+  key: notebook-light-theme
+  content: |
+    笔记站换上了晨雾湖景和浅色主题，也整理了一篇 [局域网共享 Excel 的实现笔记](/notes/local-excel-sharing/)。
+  tags:
+    - 博客维护

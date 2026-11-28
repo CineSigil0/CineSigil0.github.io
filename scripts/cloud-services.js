@@ -15,10 +15,21 @@ hexo.extend.filter.register('before_generate', () => {
   const theme = hexo.theme.config;
   const imageCdn = optionalHttpsUrl('IMAGE_CDN_BASE');
   if (imageCdn) {
-    const cover = `${imageCdn}/aurora.webp`;
+    const cover = `${imageCdn}/daybreak.webp`;
     theme.index_img = cover;
     theme.default_top_img = cover;
-    theme.cover.default_cover = [cover];
+    theme.cover.default_cover = [`${imageCdn}/daybreak-card.webp`];
+  }
+
+  const analytics = process.env.CLOUDFLARE_ANALYTICS_TOKEN?.trim();
+  if (/^[a-f0-9]{32}$/i.test(analytics ?? '')) theme.cloudflare_analytics = analytics;
+
+  const ownership = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  if (/^[A-Za-z0-9_-]+$/.test(ownership ?? '')) {
+    theme.site_verification = [
+      ...(theme.site_verification || []),
+      { name: 'google-site-verification', content: ownership }
+    ];
   }
 
   const serverURL = optionalHttpsUrl('WALINE_SERVER_URL');

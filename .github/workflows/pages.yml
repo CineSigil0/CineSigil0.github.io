@@ -26,9 +26,17 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          IMAGE_CDN_BASE: ${{ vars.IMAGE_CDN_BASE || 'https://cdn.jsdelivr.net/gh/CineSigil0/CineSigil0.github.io@2b82a75fecffeda4d62944b893bca0697fce8309/source/images' }}
+          IMAGE_CDN_BASE: ${{ vars.IMAGE_CDN_BASE }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_ANALYTICS_TOKEN }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           WALINE_SERVER_URL: ${{ vars.WALINE_SERVER_URL }}
           WALINE_TURNSTILE_SITE_KEY: ${{ vars.WALINE_TURNSTILE_SITE_KEY }}
+      - name: Verify generated pages
+        run: |
+          test -s public/index.html
+          test -s public/search.xml
+          test -s public/notes/local-excel-sharing/index.html
+          test -s public/service-worker.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

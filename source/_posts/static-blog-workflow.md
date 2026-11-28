@@ -28,3 +28,15 @@ npm run dev
 ## 发布到 GitHub Pages
 
 将源码推送到 `main` 后，GitHub Actions 会重新构建站点。部署完成后，用线上链接检查新文章和本地搜索。
+
+{% timeline 发布顺序,green %}
+<!-- timeline 编辑 -->
+写入标题、分类和正文，并检查图片链接。
+<!-- endtimeline -->
+<!-- timeline 预览 -->
+访问本地站点，检查目录、代码块和正文。
+<!-- endtimeline -->
+<!-- timeline 发布 -->
+等待 GitHub Actions 完成后，打开文章的线上地址复核。
+<!-- endtimeline -->
+{% endtimeline %}
