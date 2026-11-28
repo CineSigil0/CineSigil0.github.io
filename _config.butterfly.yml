@@ -216,5 +216,17 @@ pwa:
 inject:
   head:
     - <link rel="stylesheet" href="/css/notebook.css">
+    - |
+      <script>
+      // Apply the site's new light default once, then remember manual changes.
+      try {
+        const revision = 'cinesigil-light-default-v1';
+        if (!localStorage.getItem(revision)) {
+          localStorage.removeItem('theme');
+          localStorage.setItem(revision, '1');
+          window.btf?.activateLightMode?.();
+        }
+      } catch {}
+      </script>
   bottom:
     - <script defer src="/js/notebook.js"></script>
