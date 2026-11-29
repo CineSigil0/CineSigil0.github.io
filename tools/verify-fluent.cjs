@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
+const yaml = require('js-yaml');
 
 const posts = path.resolve(__dirname, '../source/_posts');
 const publicDir = path.resolve(__dirname, '../public');
@@ -10,9 +11,12 @@ const coverHashes = new Set();
 let longest = 0;
 for (const entry of entries) {
   const slug = path.basename(entry, '.md');
+  const source = fs.readFileSync(path.join(posts, entry), 'utf8');
+  const meta = yaml.load(source.split('---', 2)[1]);
+  assert(!/ · \d+\/\d+$/.test(meta.title), `${slug}: 标题仍为分篇`);
   const output = fs.readFileSync(path.join(publicDir, 'notes', slug, 'index.html'), 'utf8');
   const readTime = Number(output.match(/<span>(\d+) 分钟<\/span>/)?.[1]);
-  assert(readTime >= 1 && readTime <= 10, `${slug}: 预计阅读时间必须在 1–10 分钟内，实际 ${readTime}`);
+  assert(Number.isInteger(readTime) && readTime >= 1, `${slug}: 缺少预计阅读时间`);
   const coverURL = `/images/covers/${slug}.webp`;
   assert(output.includes(coverURL), `${slug}: 未使用本篇独立封面`);
   const cover = fs.readFileSync(path.join(publicDir, coverURL.slice(1)));
@@ -29,6 +33,20 @@ for (const entry of entries) {
   assert(/下一篇预告|本系列已更新完毕/.test(output), `${slug}: 缺少下一篇预告`);
   const article = output.match(/<article\b[^>]*id="article-container"[^>]*>([\s\S]*?)<\/article>/)?.[1];
   assert(article, `${slug}: 缺少文章正文`);
+  const ids = new Set([...article.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+  const contents = article.match(/<details[^>]*fluent-chapter-contents[^>]*>([\s\S]*?)<\/details>/)?.[1];
+  if (meta.obsidian_layout === 'complete' && (article.match(/<h2\b/g) || []).length >= 2) {
+    assert(contents, `${slug}: 缺少章内目录`);
+    for (const [, target] of contents.matchAll(/href="#([^"]+)"/g)) {
+      assert(ids.has(decodeURIComponent(target)), `${slug}: 章内目录锚点不存在 ${target}`);
+    }
+  }
+  for (const [oldSlug, section] of Object.entries(meta.obsidian_redirects || {})) {
+    const redirect = fs.readFileSync(path.join(publicDir, 'notes', oldSlug, 'index.html'), 'utf8');
+    const target = `/notes/${slug}/` + (section ? '#' + encodeURIComponent(section) : '');
+    assert(redirect.includes(`content="0;url=${target}"`), `${oldSlug}: 旧地址跳转目标错误`);
+    assert(!section || ids.has(section), `${oldSlug}: 旧地址对应的小节不存在 ${section}`);
+  }
   const prose = article.replace(/<(?:pre|figure|code)\b[\s\S]*?<\/(?:pre|figure|code)>/g, '');
   assert(!/\[\[[^\]\n]+\]\]/.test(prose), `${slug}: 有未转换的 wiki 链接`);
   assert(!/\bFluent Python\b|fluent-pending|尚未发布|回译文\s*·/i.test(prose), `${slug}: 仍有旧书名或导览占位`);
@@ -36,4 +54,4 @@ for (const entry of entries) {
 }
 const navigation = fs.readFileSync(path.join(publicDir, 'notes/start-here/index.html'), 'utf8');
 assert(navigation.includes('id="python-notes"') && navigation.includes('python-notes-index'), '缺少合并后的 Python 学习笔记入口');
-console.log(`Fluent Python：已验证 ${entries.length} 篇，最长 ${longest} 分钟`);
+console.log(`Python 学习笔记：已验证 ${entries.length} 篇，最长 ${longest} 分钟`);

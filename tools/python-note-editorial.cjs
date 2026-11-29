@@ -21,6 +21,10 @@ function cleanPythonProse(value) {
     .replace(/原书把省略数量写在输出中，本笔记移到图文说明/g, '省略数量写在图文说明里')
     .replace(/原书以 /g, '以 ')
     .replace(/原书示例/g, '示例')
+    .replace(/(?:原书|书内)第\s*\d+\s*页(?:的)?/g, '')
+    .replace(/（原书输出）/g, '（运行示例）')
+    .replace(/本书写作时，/g, '当时，')
+    .replace(/本书|本译文/g, '本笔记')
     .replace(/^(?:#+\s*)?(?:原书|译稿)?(?:阅读|定位)[：:]\s*(?:PDF|书内)[^\n]*$/g, '');
 }
 

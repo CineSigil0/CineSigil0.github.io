@@ -12,7 +12,8 @@ const assetDir = path.join(repository, 'source/images/fluent-python');
 const coverDir = path.join(repository, 'source/images/covers');
 const vault = fs.realpathSync(process.argv[2] || '/Users/mac/Desktop/笔记/Fluent python');
 const apply = process.argv.includes('--write');
-const budget = 9.2;
+const migrate = process.argv.includes('--migrate-published');
+const budget = 9.2; // Only used to recover the positions of legacy links.
 const dailyLimit = 10;
 const fence = /^[ \t]{0,3}(`{3,}|~{3,})(.*)$/;
 const imageTypes = /\.(?:avif|gif|jpe?g|png|webp)$/i;
@@ -69,7 +70,7 @@ function blocks(body, separator) {
   return result.map(segment => segment.trim()).filter(Boolean);
 }
 
-function splitNote(note) {
+function legacyParts(note) {
   const sections = blocks(note.body, line => /^##\s/.test(line));
   const pieces = [];
   let current = [];
@@ -90,10 +91,7 @@ function splitNote(note) {
     }
   }
   push();
-  return pieces.map((body, index) => ({
-    note, body, slug: `fluent-${digest(note.relative).slice(0, 10)}-${index + 1}`,
-    title: pieces.length === 1 ? note.title : `${note.title} · ${index + 1}/${pieces.length}`
-  }));
+  return pieces;
 }
 
 function key(value) {
@@ -105,7 +103,7 @@ function existingPosts() {
     const raw = fs.readFileSync(path.join(postDir, name), 'utf8');
     const entry = raw.match(/^---\n([\s\S]*?)\n---\n/);
     if (!entry) throw new Error(`缺少导入元数据：${name}`);
-    return [path.basename(name, '.md'), yaml.load(entry[1])];
+    return [path.basename(name, '.md'), yaml.load(entry[1], { schema: yaml.JSON_SCHEMA })];
   }));
 }
 
@@ -114,7 +112,12 @@ const conceptNames = listNotes('概念解释').filter(name => !preferred.include
 const ordered = [...preferred, ...chapterNames.filter(name => name !== '后记.md'), ...conceptNames,
   ...chapterNames.filter(name => name === '后记.md')];
 const notes = ordered.map(readNote);
-const planned = notes.flatMap(splitNote);
+const planned = notes.map(note => ({
+  note,
+  body: note.body,
+  slug: `fluent-${digest(note.relative).slice(0, 10)}-1`,
+  title: note.title
+}));
 const queue = planned.filter(part => !mergedNotes.has(part.note.relative));
 const lookup = new Map();
 for (const part of planned) {
@@ -125,23 +128,40 @@ for (const part of planned) {
   }
 }
 const imported = existingPosts();
+const sources = new Map(queue.map(part => [part.slug, part]));
+const legacyGroups = new Map();
 for (const [slug, meta] of imported) {
-  const part = queue.find(entry => entry.slug === slug);
+  const first = slug.replace(/-\d+$/, '-1');
+  const part = sources.get(first);
   if (!part || part.note.signature !== meta.obsidian_revision) {
-    throw new Error(`已发布笔记的源内容有变动：${meta.title || slug}。请先核对已发布分篇再继续。`);
+    throw new Error(`已发布笔记的源内容有变动：${meta.title || slug}。请先核对来源再继续。`);
   }
+  if (slug !== first || / · \d+\/\d+$/.test(meta.title)) {
+    const group = legacyGroups.get(first) || [];
+    group.push(slug);
+    legacyGroups.set(first, group);
+  }
+}
+if (migrate && (apply || process.argv.includes('--audit') || process.argv.includes('--preview-next'))) {
+  throw new Error('--migrate-published 必须单独执行');
+}
+if (legacyGroups.size && !migrate) {
+  throw new Error('已发布分篇需要先用 --migrate-published 合并为完整章节');
 }
 const quota = Math.max(0, dailyLimit - [...imported.values()].filter(meta => meta.obsidian_day === day).length);
 const previewNext = process.argv.includes('--preview-next');
 if (apply && previewNext) throw new Error('无法在预览时写入文章');
-const next = queue.filter(part => !imported.has(part.slug)).slice(0, previewNext ? dailyLimit : quota);
+const next = migrate
+  ? queue.filter(part => legacyGroups.has(part.slug))
+  : queue.filter(part => !imported.has(part.slug)).slice(0, previewNext ? dailyLimit : quota);
 const assets = new Map();
 
+const headingId = name => slugize(cleanPythonProse(name).replace(/`([^`]+)`/g, '$1'));
 const labelMarkup = label => html(cleanPythonProse(label)).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 function publicLink(part, name, label) {
   if (mergedNotes.has(part.note.relative)) return `<a href="${navigation}">Python 学习笔记</a>`;
-  const target = `/notes/${part.slug}/` + (name ? '#' + encodeURIComponent(slugize(cleanPythonProse(name))) : '');
+  const target = `/notes/${part.slug}/` + (name ? '#' + encodeURIComponent(headingId(name)) : '');
   return `<a href="${navigation}" data-fluent-target="${html(target)}">${labelMarkup(label)}</a>`;
 }
 
@@ -179,6 +199,7 @@ function inline(line, part) {
         return tag;
       }
       const [file, anchor] = target.split('#', 2);
+      if (/^BOOK\//i.test(file)) return '';
       const matches = file ? lookup.get(key(file)) : lookup.get(key(part.note.relative));
       const heading = anchor && matches?.find(entry => entry.body.split('\n').some(
         headingLine => /^#+\s/.test(headingLine) && headingLine.replace(/^#+\s*/, '') === anchor
@@ -233,8 +254,11 @@ function render(body, part) {
       else output.push('', `<aside class="fluent-callout" data-kind="${type}"><strong>${label}</strong>`, '', content, '', '</aside>', '');
       continue;
     }
-    output.push(inline(line, part).split(/(<code\b[^>]*>[\s\S]*?<\/code>|`+[^`]*`+)/)
-      .map((segment, position) => position % 2 ? segment : cleanPythonProse(segment)).join(''));
+    const cleanedLine = /^\s*\[\[BOOK\//i.test(line) ? line.replace(/^\s*\[\[BOOK\/[^\]]+\]\][ \t]*(?:·[ \t]*)?/, '') : line;
+    const hardBreak = / {2,}$/.test(cleanedLine) && cleanedLine.trim() ? '<br>' : '';
+    const converted = inline(cleanedLine.trimEnd(), part).replace(/[ \t]+·[ \t]*$/, '');
+    output.push(converted.split(/(<code\b[^>]*>[\s\S]*?<\/code>|`+[^`]*`+)/)
+      .map((segment, position) => position % 2 ? segment : cleanPythonProse(segment)).join('') + hardBreak);
   }
   return output.join('\n');
 }
@@ -254,8 +278,32 @@ function renderPost(part) {
     series: 'Python 学习笔记', mathjax: true,
     obsidian_revision: note.signature, obsidian_day: day, obsidian_order: order + 1
   };
-  const refs = [...note.notes].filter(([id]) => part.body.includes(`[^${id}]`) ||
-    (queue[position + 1]?.note !== note && !note.body.includes(`[^${id}]`)));
+  meta.obsidian_layout = 'complete';
+  if (migrate) {
+    const previous = imported.get(part.slug);
+    if (!previous) throw new Error(`缺少原入口：${part.slug}`);
+    meta.date = previous.date;
+    meta.obsidian_day = previous.obsidian_day;
+    const legacy = legacyParts(note);
+    const redirects = { ...previous.obsidian_redirects };
+    for (const slug of legacyGroups.get(part.slug)) {
+      if (slug === part.slug) continue;
+      const index = Number(slug.split('-').at(-1)) - 1;
+      let section = '';
+      for (const [position, chunk] of legacy.slice(0, index + 1).entries()) {
+        const headings = [...chunk.matchAll(/^#{2,6} (.+)$/gm)];
+        const first = /^#{2,6} (.+)/.exec(chunk);
+        if (position === index) {
+          if (first) section = first[1];
+          break;
+        }
+        if (headings.length) section = headings.at(-1)[1];
+      }
+      redirects[slug] = section ? headingId(section) : '';
+    }
+    if (Object.keys(redirects).length) meta.obsidian_redirects = redirects;
+  }
+  const refs = [...note.notes];
   const endnotes = refs.length ? '\n\n## 脚注\n\n' + refs.map(([id, value]) =>
     `<div class="fluent-footnote" id="fn-${digest(id).slice(0, 10)}">\n\n${[...note.notes.keys()].indexOf(id) + 1}. ${render(value, part)}\n\n</div>`
   ).join('\n\n') : '';
@@ -268,7 +316,8 @@ if (process.argv.includes('--audit')) {
   for (const part of queue) renderPost(part);
 }
 const staged = next.map(part => ({ part, text: renderPost(part) }));
-console.log(JSON.stringify({ sources: notes.length, articles: queue.length, alreadyPublished: imported.size,
+const alreadyPublished = queue.filter(part => imported.has(part.slug)).length;
+console.log(JSON.stringify({ sources: notes.length, articles: queue.length, alreadyPublished,
   batch: staged.map(({ part }) => ({
     slug: part.slug,
     title: cleanPythonProse(part.title),
@@ -277,8 +326,8 @@ console.log(JSON.stringify({ sources: notes.length, articles: queue.length, alre
     focus: part.body.slice(0, 600),
     evolution: part.note.meta?.进化链 || []
   })),
-  remaining: queue.length - imported.size - staged.length, write: apply }, null, 2));
-if (apply && staged.length) {
+  remaining: queue.length - alreadyPublished - (migrate ? 0 : staged.length), write: apply || migrate }, null, 2));
+if ((apply || migrate) && staged.length) {
   const required = staged.map(({ part }) => part.slug + '.webp');
   const missing = required.filter(name => {
     const file = path.join(coverDir, name);
@@ -295,5 +344,24 @@ if (apply && staged.length) {
       fs.copyFileSync(file, destination);
     }
   }
-  for (const { part, text } of staged) fs.writeFileSync(path.join(postDir, part.slug + '.md'), text, { flag: 'wx' });
+  for (const { part, text } of staged) {
+    fs.writeFileSync(path.join(postDir, part.slug + '.md'), text, { flag: migrate ? 'w' : 'wx' });
+    if (migrate) {
+      for (const slug of legacyGroups.get(part.slug)) {
+        if (slug !== part.slug) fs.unlinkSync(path.join(postDir, slug + '.md'));
+      }
+    }
+  }
+}
+
+if (migrate) {
+  for (const part of queue) {
+    const existing = imported.get(part.slug);
+    if (!existing || legacyGroups.has(part.slug)) continue;
+    const order = planned.indexOf(part) + 1;
+    if (existing.obsidian_order === order) continue;
+    const file = path.join(postDir, part.slug + '.md');
+    const markdown = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, markdown.replace(/^obsidian_order: \d+$/m, `obsidian_order: ${order}`));
+  }
 }

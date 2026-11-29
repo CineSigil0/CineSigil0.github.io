@@ -1,3 +1,4 @@
+const { stripHTML, unescapeHTML } = require('hexo-util');
 const { navigation } = require('../tools/python-note-editorial.cjs');
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
@@ -7,25 +8,71 @@ const legacyRoutes = [
   'notes/fluent-8ffedf248f-1/index.html'
 ];
 
-hexo.extend.generator.register('python-notes-navigation', () => legacyRoutes.map(path => ({
-  path,
-  data: '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
-    '<title>Python 学习笔记</title><meta name="robots" content="noindex">' +
-    '<meta http-equiv="refresh" content="0;url=' + navigation + '">' +
-    '<body><a href="' + navigation + '">前往 Python 学习笔记</a></body></html>'
-})));
+const notePath = post => '/' + post.path.replace(/index\.html$/, '');
+function redirectMap(posts) {
+  const entries = legacyRoutes.map(route => ['/' + route.replace(/index\.html$/, ''), navigation]);
+  for (const post of posts) {
+    for (const [slug, section] of Object.entries(post.obsidian_redirects || {})) {
+      entries.push([`/notes/${slug}/`, notePath(post) + (section ? '#' + encodeURIComponent(section) : '')]);
+    }
+  }
+  return new Map(entries);
+}
 
-function resolveNoteLinks(html, routes) {
-  const wikiLink = /<a href="(?:\/fluent-python\/|\/notes\/start-here\/#python-notes)" data-fluent-target="([^"]+)">([\s\S]*?)<\/a>/g;
-  const available = target => routes.has(target.split('#')[0]);
-  html = html.replace(/<(p|li)>([\s\S]*?)<\/\1>/g, (block, tag, content) => {
-    const links = [...content.matchAll(wikiLink)];
-    if (!links.length || content.replace(wikiLink, '').replace(/[\s·、，；|]+/g, '')) return block;
-    const published = links.filter(([, target]) => available(target));
-    if (!published.length) return '';
-    return '<' + tag + '>' + published.map(([, target, label]) => '<a href="' + target + '">' + label + '</a>').join(' · ') + '</' + tag + '>';
+hexo.extend.generator.register('python-notes-navigation', locals =>
+  [...redirectMap(locals.posts.toArray())].map(([from, target]) => {
+    const [page] = target.split('#');
+    return {
+      path: from.slice(1) + 'index.html',
+      data: '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+        '<title>Python 学习笔记</title><meta name="robots" content="noindex">' +
+        '<meta http-equiv="refresh" content="0;url=' + escape(target) + '">' +
+        '<script>if(location.hash)location.replace(' + JSON.stringify(page) + '+location.hash)</script>' +
+        '<body><a href="' + escape(target) + '">继续阅读 Python 学习笔记</a></body></html>'
+    };
+  })
+);
+
+function addChapterContents(html) {
+  return html.replace(/(<article\b[^>]*id="article-container"[^>]*>)([\s\S]*?)(<\/article>)/, (article, start, content, end) => {
+    const sections = [...content.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)];
+    if (sections.length < 2) return article;
+    const items = sections.map(([, id, title]) =>
+      `<li><a href="#${escape(encodeURIComponent(unescapeHTML(id)))}">${escape(unescapeHTML(stripHTML(title)))}</a></li>`
+    ).join('');
+    const contents = '<details class="fluent-callout fluent-chapter-contents"><summary>本章目录</summary>' +
+      '<nav aria-label="本章目录"><ol>' + items + '</ol></nav></details>';
+    const chainEnd = content.indexOf('</nav>');
+    const position = chainEnd < 0 ? 0 : chainEnd + '</nav>'.length;
+    return start + content.slice(0, position) + contents + content.slice(position) + end;
   });
-  return html.replace(wikiLink, (_, target, label) => available(target) ? '<a href="' + target + '">' + label + '</a>' : label);
+}
+
+function resolveNoteLinks(html, routes, redirects) {
+  const wikiLink = /<a href="(?:\/fluent-python\/|\/notes\/start-here\/#python-notes)" data-fluent-target="([^"]+)">([\s\S]*?)<\/a>/g;
+  const resolve = target => {
+    const [path, anchor] = target.split('#');
+    if (routes.has(path)) return target;
+    if (!redirects.has(path)) return '';
+    const redirect = redirects.get(path);
+    return anchor ? redirect.split('#')[0] + '#' + anchor : redirect;
+  };
+  html = html.replace(/<(p|li)>([\s\S]*?)<\/\1>/g, (block, tag, content) => {
+    const links = /<a href="([^"]+)"(?: data-fluent-target="([^"]+)")?>([\s\S]*?)<\/a>/g;
+    const items = [...content.matchAll(links)];
+    if (!items.some(([, , target]) => target) ||
+        content.replace(links, '').replace(/[\s·、，；|]+/g, '')) return block;
+    const published = items.flatMap(([link, , target, label]) => {
+      if (!target) return [link];
+      const dest = resolve(target);
+      return dest ? ['<a href="' + escape(dest) + '">' + label + '</a>'] : [];
+    });
+    return published.length ? '<' + tag + '>' + published.join(' · ') + '</' + tag + '>' : '';
+  });
+  return html.replace(wikiLink, (_, target, label) => {
+    const dest = resolve(target);
+    return dest ? '<a href="' + escape(dest) + '">' + label + '</a>' : label;
+  });
 }
 
 hexo.extend.filter.register('after_render:html', (html, locals) => {
@@ -58,5 +105,6 @@ hexo.extend.filter.register('after_render:html', (html, locals) => {
       });
       return start + items + end;
     });
-  return resolveNoteLinks(page, routes);
+  const organized = locals.page.obsidian_layout === 'complete' ? addChapterContents(page) : page;
+  return resolveNoteLinks(organized, routes, redirectMap(posts));
 });

@@ -80,7 +80,9 @@ npm run build
 node tools/verify-fluent.cjs
 ```
 
-预检会核对整批可拆分性及附件。写入按北京时间每天最多十篇，复制内容寻址的附件，并用 ImageMagick 将较大的 PNG/JPEG 转换为 WebP。Hexo 构建后检查每篇展示的阅读时间和预告。已发布来源发生修改时，先核对分篇再继续，以免错过内容或改变现有网址。自动化在能读取笔记库的本机运行，GitHub Actions 负责部署并重复验收。
+每篇 Obsidian 笔记对应一个完整页面。代码、例题、脚注和小测按原章节顺序导入，页面提供可折叠目录。阅读时长用于参考。写入按北京时间每天最多十篇，附件按内容去重，PNG/JPEG 会转成 WebP。Hexo 构建后检查目录锚点、旧链接、封面和预告。
+
+旧分篇可一次性运行 `node tools/import-fluent.cjs "/Users/mac/Desktop/笔记/Fluent python" --migrate-published` 合并。每章保留首篇的网址，其他旧地址跳转到章内对应的小节。已发布的 Obsidian 来源发生修改时，导入器会要求先核对版本。自动化在能读取笔记库的本机运行，GitHub Actions 负责部署并重复验收。
 
 进化链的名称取自 Obsidian 笔记，图鉴图通过 [PokéAPI 素材库](https://github.com/PokeAPI/sprites) 获取并存为站内小图。读者打开文章时加载站内资源。
 

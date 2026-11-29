@@ -12,7 +12,7 @@ series: Python 学习笔记
 mathjax: true
 obsidian_revision: c512589440704330
 obsidian_day: '2026-11-28'
-obsidian_order: 6
+obsidian_order: 3
 ---
 
 <nav class="fluent-evolution" aria-label="宝可梦进化链"><strong>进化链</strong><ol><li>噗隆隆（第九世代）</li><li>普隆隆姆（第九世代）</li></ol></nav>
