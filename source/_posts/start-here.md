@@ -20,6 +20,9 @@ cover: /images/covers/notebook-map.webp
 
 1. [集合的概念与表示](/notes/engineering-math-journey-02-01/)
 2. [集合的数系与运算](/notes/engineering-math-journey-02-02/)
+3. [集合运算与有限集计数](/notes/engineering-math-journey-02-03/)
+4. [映射与逻辑用语](/notes/engineering-math-journey-02-04/)
+5. [势与对角线法](/notes/engineering-math-journey-02-05/)
 
 ## Java 后端
 

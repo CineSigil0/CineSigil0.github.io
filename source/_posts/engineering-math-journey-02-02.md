@@ -103,4 +103,4 @@ A\subseteq B
 
 </details>
 
-[上一篇：集合的概念与表示](/notes/engineering-math-journey-02-01/)
+[上一篇：集合的概念与表示](/notes/engineering-math-journey-02-01/) · [下一篇：集合运算与有限集计数](/notes/engineering-math-journey-02-03/)
