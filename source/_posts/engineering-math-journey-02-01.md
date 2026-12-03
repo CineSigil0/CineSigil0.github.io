@@ -15,7 +15,9 @@ cover: /images/engineering-math/venn-three-sets.webp
 
 ![三个集合及其重叠区域](/images/engineering-math/venn-three-sets.webp)
 
-## 怎样判断一个对象在集合里
+## 集合的成员与表示方法
+
+### 怎样判断一个对象在集合里
 
 对候选对象逐个判断。写 <script type="math/tex">x\in A</script> 表示 <script type="math/tex">x</script> 属于 <script type="math/tex">A</script>，写 <script type="math/tex">x\notin A</script> 表示它在外面。例如 <script type="math/tex">A=\lbrace 2,4,6\rbrace </script>，那么 <script type="math/tex">4\in A</script> 且 <script type="math/tex">5\notin A</script>。集合只记录成员，顺序和重复出现的次数不改变结果。
 
@@ -25,7 +27,7 @@ cover: /images/engineering-math/venn-three-sets.webp
 
 空集 <script type="math/tex">\varnothing</script> 没有元素。<script type="math/tex">\lbrace 0\rbrace </script> 有一个元素，即数 <script type="math/tex">0</script>。<script type="math/tex">\lbrace \varnothing\rbrace </script> 也有一个元素，这次元素本身是空集。
 
-## 列举法、描述法和区间
+### 列举法、描述法和区间
 
 | 表示法 | 例子 | 读法 |
 | --- | --- | --- |
@@ -35,7 +37,9 @@ cover: /images/engineering-math/venn-three-sets.webp
 
 读描述法时，先看竖线左边，确认收集的是谁，再读右边的全部条件。判断区间端点可直接代入。<script type="math/tex">2\in(-1,2]</script>，而 <script type="math/tex">-1\notin(-1,2]</script>。
 
-## 例题一：从分母筛选正整数
+## 用集合条件求解与检验
+
+### 例题一：从分母筛选正整数
 
 写出集合 <script type="math/tex">A</script> 的全部元素。这里 <script type="math/tex">\mathbb N^*=\lbrace 1,2,3,\ldots\rbrace</script> 表示正整数集。
 
@@ -65,7 +69,7 @@ A=\{1,2,3,6\}.
 
 </details>
 
-## 例题二：先求值域，再挑整数
+### 例题二：先求值域，再挑整数
 
 已知 <script type="math/tex">y=x^2</script> 且 <script type="math/tex">-1\lt x\lt 2</script>。如果只收集整数 <script type="math/tex">y</script>，能得到哪些值？
 
@@ -93,7 +97,7 @@ S=[0,4)\cap\mathbb Z=\{0,1,2,3\}.
 
 </details>
 
-## 自测
+### 自测
 
 把 <script type="math/tex">\lbrace x\in\mathbb Z\mid -2\lt x\le 2\rbrace </script> 写成列举式，再用一句话解释为什么 <script type="math/tex">-2</script> 不在集合里。
 

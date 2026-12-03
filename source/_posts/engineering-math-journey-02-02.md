@@ -13,7 +13,9 @@ cover: /images/engineering-math/rational-cut.webp
 
 本篇用两个问题连接数系和集合关系。计算结果是否还属于原数集？一个集合的每个元素是否也属于另一个集合？
 
-## 从自然数到实数
+## 数系扩张与实数完备性
+
+### 从自然数到实数
 
 本文约定 <script type="math/tex">\mathbb N=\lbrace 0,1,2,\ldots\rbrace </script>，<script type="math/tex">\mathbb N^*</script> 表示从 1 开始的正整数集。如果两个元素在某个集合里，做指定运算得到的结果也总在里面，就称这个集合对该运算封闭。
 
@@ -30,7 +32,7 @@ cover: /images/engineering-math/rational-cut.webp
 
 两个不同有理数之间可以取它们的平均数，仍然是有理数。这说明有理数稠密。实数的完备性关心另一个问题，即一个非空、有上界的实数集合是否拥有实数上确界。
 
-## 上界、最大值和上确界
+### 上界、最大值和上确界
 
 如果每个 <script type="math/tex">x\in S</script> 都满足 <script type="math/tex">x\le M</script>，那么 <script type="math/tex">M</script> 是 <script type="math/tex">S</script> 的一个上界。所有上界中最小的一个叫上确界，记为 <script type="math/tex">\sup S</script>。最大值还要求这个上界本身属于 <script type="math/tex">S</script>。
 
@@ -41,7 +43,7 @@ cover: /images/engineering-math/rational-cut.webp
 1. 证明所有 <script type="math/tex">x\in S</script> 都满足 <script type="math/tex">x\le\alpha</script>。
 2. 对每个 <script type="math/tex">\varepsilon\gt0</script>，找一个成员满足 <script type="math/tex">\alpha-\varepsilon\lt x\le\alpha</script>，从而排除更小的上界。
 
-## 用有理数分割定位一个边界
+### 用有理数分割定位一个边界
 
 把有理数分到 <script type="math/tex">\sqrt2</script> 两侧。只用有理数的条件就能描述左边这一组：
 
@@ -65,7 +67,9 @@ R &= \{x\in\mathbb Q\mid x\gt0\text{ 且 }x^2\gt2\}.
 
 </details>
 
-## 判断包含关系
+## 集合包含关系与综合练习
+
+### 判断包含关系
 
 <script type="math/tex; mode=display">
 A\subseteq B
@@ -81,7 +85,7 @@ A\subseteq B
 
 真子集 <script type="math/tex">A\subsetneq B</script> 还需要在 <script type="math/tex">B</script> 中找出一个不属于 <script type="math/tex">A</script> 的元素。例如 <script type="math/tex">[1,3]\subsetneq[1,4]</script>，右边的 <script type="math/tex">4</script> 就是见证。
 
-## 自测：边界会不会被取到？
+### 自测：边界会不会被取到？
 
 设 <script type="math/tex">S=\lbrace 2-\dfrac{1}{n}\mid n\in\mathbb N,\ n\ge1\rbrace </script>。求 <script type="math/tex">\sup S</script>，再判断集合有没有最大值。
 
