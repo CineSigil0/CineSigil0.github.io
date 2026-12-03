@@ -1,7 +1,7 @@
 ---
 title: 笔记导航
 date: 2026-11-28 09:05:00
-description: 按 Python、Java 后端、项目实战和站点维护查找笔记。
+description: 按 Python、工科数学分析、Java 后端、项目实战和站点维护查找笔记。
 categories: [博客维护]
 tags: [笔记索引]
 sticky: 100
@@ -13,6 +13,13 @@ cover: /images/covers/notebook-map.webp
 <h2 id="python-notes">Python 学习笔记</h2>
 
 <!-- python-notes-index -->
+
+<h2 id="engineering-math-notes">工科数学分析</h2>
+
+### 中学数学之旅
+
+1. [集合的概念与表示](/notes/engineering-math-journey-02-01/)
+2. [集合的数系与运算](/notes/engineering-math-journey-02-02/)
 
 ## Java 后端
 
