@@ -26,7 +26,9 @@ obsidian_redirects:
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-71859e2a3c-1/">下一章</a>
 
-## 本章重点线索
+## 数据模型与纸牌序列
+
+### 本章重点线索
 
 - 从 `len(deck)` 和 `deck[i]` 入手，看内置函数与语法如何调用特殊方法。
 - 追踪 `FrenchDeck` 如何组合一个列表，并委托它完成长度和下标操作。
@@ -68,7 +70,7 @@ Python 最优秀的特质之一就是它的<a href="/notes/start-here/#python-no
 </aside>
 
 
-## What’s New in This Chapter
+### What’s New in This Chapter
 
 本章相较于第一版改动不大，因为它是对 Python 数据模型的入门介绍，而这一部分本身相当稳定。主要的变动有：
 
@@ -85,7 +87,7 @@ Python 最优秀的特质之一就是它的<a href="/notes/start-here/#python-no
 </aside>
 
 
-## A Pythonic Card Deck
+### A Pythonic Card Deck
 
 
 <aside class="fluent-callout" data-kind="tip"><strong>学习旁注</strong>
@@ -257,7 +259,9 @@ def spades_high(card):
 </aside>
 
 
-## How Special Methods Are Used
+## 特殊方法与内置运算
+
+### How Special Methods Are Used
 
 关于特殊方法，首先要知道的一点是：它们是给 Python 解释器调用的，而不是给你直接调用的。你不会写 `my_object.__len__()`，而是写 `len(my_object)`；如果 `my_object` 是你自定义类的实例，那么 Python 就会去调用你实现的 `__len__` 方法。
 
@@ -284,7 +288,7 @@ def spades_high(card):
 - 对象的布尔值
 - 容器类型的实现
 
-### 模拟数值类型（Emulating Numeric Types）
+#### 模拟数值类型（Emulating Numeric Types）
 
 有若干特殊方法可以让用户自定义的对象对 `+` 等运算符做出响应。我们会在第 16 章中更详细地讨论这些内容，不过这里的目标是通过另一个简单的例子，进一步说明如何使用特殊方法。
 
@@ -403,7 +407,9 @@ class Vector:
 
 在接下来的小节中，我们会讨论 `Vector` 中其他特殊方法的用法。
 
-## String Representation
+## 对象表示、真值与集合接口
+
+### String Representation
 
 `__repr__` 这个特殊方法会被内建函数 `repr` 调用，用来获取对象的字符串表示，以便查看。如果没有自定义的 `__repr__`，Python 控制台会把一个 `Vector` 实例显示成 `<Vector object at 0x10e100070>` 这样的形式。
 
@@ -425,7 +431,7 @@ class Vector:
 </aside>
 
 
-## Boolean Value of a Custom Type
+### Boolean Value of a Custom Type
 
 虽然 Python 有一个 `bool` 类型，但它会在布尔环境（Boolean context）中接受任何对象，例如 `if` 或 `while` 语句的条件，或作为 `and`、`or`、`not` 的操作数。为了判断某个值 `x` 是 *truthy*（真值为真）还是 *falsy*（真值为假），Python 会对其应用 `bool(x)`，得到 `True` 或 `False`。
 
@@ -448,7 +454,7 @@ def __bool__(self):
 </aside>
 
 
-## Collection API
+### Collection API
 
 **图 1-2** 展示了语言中几类核心集合类型的接口。图中的所有类都是 ABC（抽象基类，abstract base classes）。ABC 以及 `collections.abc` 模块会在第 13 章详细介绍。本节的目标是从全局角度展示 Python 最重要的集合接口，并说明它们是如何由特殊方法构建起来的。
 
@@ -506,7 +512,9 @@ def __bool__(self):
 
 下面我们将进入 Python 数据模型中关于特殊方法的主要分类。
 
-## Overview of Special Methods
+## 特殊方法速查与综合练习
+
+### Overview of Special Methods
 
 《Python 语言参考》的 **“数据模型（Data Model）”** 章节列出了 80 多个特殊方法名称，其中超过一半用于实现算术、按位运算以及比较运算符。为了概览这些可用的特殊方法，请查看后面的表格。
 
@@ -562,7 +570,7 @@ def __bool__(self):
 </aside>
 
 
-## Why len Is Not a Method
+### Why len Is Not a Method
 
 我在 2013 年向核心开发者 Raymond Hettinger 提过这个问题，他的回答引用了《Python 之禅》中的一句话：**“实用性胜过纯粹性（practicality beats purity）。”**
 
@@ -578,7 +586,7 @@ def __bool__(self):
 </aside>
 
 
-## 本章总结
+### 本章总结
 
 通过实现特殊方法，你的对象就能像内建类型一样表现，从而使 Python 社区所推崇的“Pythonic” 代码风格成为可能。
 
@@ -595,7 +603,7 @@ def __bool__(self):
 
 本笔记后续章节将陆续介绍 Python 数据模型中的大多数剩余特殊方法。
 
-## 延伸阅读
+### 延伸阅读
 
 《Python 语言参考》的「数据模型」一章，是本章和全书许多主题的权威资料。 [Python 语言参考 · 数据模型](https://docs.python.org/3.10/reference/datamodel.html)
 
@@ -605,13 +613,13 @@ David Beazley 有两本笔记详细讲解 Python 3 的数据模型。《Python E
 
 Gregor Kiczales、Jim des Rivières、Daniel G. Bobrow 合著的《The Art of the Metaobject Protocol》（MIT Press）解释了元对象协议的概念。Python 数据模型就是一种元对象协议。
 
-## Soapbox（作者的题外话）
+### Soapbox（作者的题外话）
 
-### 数据模型还是对象模型
+#### 数据模型还是对象模型
 
 Python 文档称它为「Python 数据模型」，多数作者可能会叫它「Python 对象模型」。《Python in a Nutshell》第三版和 David Beazley 的《Python Essential Reference》第四版都是讲这个主题的好书，用的都是「对象模型」。维基百科给出的第一种定义，大意是某门编程语言中对象通常具备的性质。这正是 Python 数据模型所描述的内容。本笔记沿用「数据模型」，因为 Python 文档习惯用它指称 Python 的对象模型，也是语言参考中和本笔记最相关的一章的标题。
 
-### 麻瓜的方法
+#### 麻瓜的方法
 
 《The Original Hacker’s Dictionary》对 *magic* 的定义包括两类情况。一类是还未解释、或过于复杂而难以解释的事。另一类是鲜为人知，却能使原本不可能之事成为可能的特性。
 
@@ -627,13 +635,13 @@ Go 1.22 为 `range` 增加了整数，1.23 又让符合签名约定的迭代函�
 </aside>
 
 
-### 元对象
+#### 元对象
 
 《The Art of the Metaobject Protocol》（简称 AMOP）是我最喜欢的计算机书名。这里提它，是因为「元对象协议」这个词有助于理解 Python 数据模型和其他语言中的类似机制。「元对象」指语言本身的构建块，「协议」在这里和接口同义。因此，元对象协议可以看作是「对象模型」的另一种说法，也就是核心语言构造的 API。
 
 丰富的元对象协议让一门语言可以扩展到新的编程范式。AMOP 的第一作者 Gregor Kiczales 后来成为面向切面编程的先驱，也是 Java 扩展 AspectJ 的最初作者。面向切面编程在 Python 这样的动态语言中较容易实现，也已有框架采用它。原书着重举出 `zope.interface`，它是构建 Plone 内容管理系统所用框架的一部分。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 只实现 `__len__` 和整数下标时，`len`、反向迭代、切片各有什么前提？
 2. 为什么 `FrenchDeck` 能复用列表的行为？修改内部数据结构时要保留什么？
@@ -657,7 +665,7 @@ Go 1.22 为 `range` 增加了整数，1.23 又让符合签名约定的迭代函�
 </details>
 
 
-## 脚注
+### 脚注
 
 <div class="fluent-footnote" id="fn-0f994e9b3c">
 

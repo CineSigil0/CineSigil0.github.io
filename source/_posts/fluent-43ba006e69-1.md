@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-18296e1b66-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-6e69ca9c36-1/">下一章</a>
 
-## 本章重点线索
+## 单目运算与向量加法
+
+### 本章重点线索
 
 - 从 `-v`、`+v` 和 `abs(v)` 看特殊方法怎样描述数值行为。
 - 追踪异类型的 `a + b`，理解前向方法、反向方法和 `NotImplemented`。
@@ -55,11 +57,11 @@ BigDecimal interest = principal.multiply(BigDecimal.ONE.add(rate)
 
 第 11 章的二维向量也会回来作对照。例如最初版本的 `Vector2d(3, 4)` 可以与 `[3, 4]` 比较相等。本章会讨论何时应该给跨类型比较这样的含义。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第二版的标量乘法尝试 `float()`，替代第一版的 `numbers.Real` 检查。Python 3.5 新增的矩阵乘法运算符 `@` 现已纳入主线，其中的点积例子按 `Sized` 和 `Iterable` 识别能力。延伸阅读新增了 Guido van Rossum 的文章，并举出文件路径和 Scapy 组合网络协议层等非数学例子。
 
-## 运算符重载入门
+### 运算符重载入门
 
 运算符重载指类可以通过数据模型指定的特殊方法支持已有语法。诸如 `+`、`|` 是中缀运算符，`-` 作为前缀时是单目运算符。调用、属性访问和下标也有相应的数据模型入口，本章重点是算术和比较。运算符用得合适，可以让 API 和表达式更易读。滥用时会让调用者误解含义，甚至掩盖错误或性能瓶颈。可以在自定义类中实现特殊方法，不能直接改写内置类型自身的运算规则，也不能发明新运算符。`is`、`and`、`or`、`not` 的规则由解释器定义；布尔上下文可调用 `__bool__` 或 `__len__`，按位运算 `&`、`|`、`~` 则有自己的重载方法。
 
@@ -73,7 +75,7 @@ BigDecimal interest = principal.multiply(BigDecimal.ONE.add(rate)
 </aside>
 
 
-## 单目运算符
+### 单目运算符
 
 | 写法 | 特殊方法 | 例子 |
 | --- | --- | --- |
@@ -113,7 +115,7 @@ def __pos__(self):
 <span class="terminal-error">TypeError: bad operand type for unary ~: &#39;Vector&#39;</span></code></pre>
 
 
-### x 与 +x 何时不相等
+#### x 与 +x 何时不相等
 
 `Decimal` 的一元正号把当前上下文的精度与舍入规则应用到该数。运算前后更换精度时，`+x` 可能改变数值。
 
@@ -156,7 +158,7 @@ def __pos__(self):
 
 输出的键顺序与计数及原容器的迭代顺序相关。本例保留大于零的三个键，原计数器仍保有零计数和负计数。
 
-## 为向量加法重载 +
+### 为向量加法重载 +
 
 一般序列常用 `+` 拼接、用 `*` 重复。这里的 `Vector` 选择数学习惯，`+` 表示各对应分量相加。如果需要序列拼接或重复，可先用向量的迭代能力转成内置序列，再把结果交回向量构造器。原书给出这两种写法。
 
@@ -224,7 +226,7 @@ def __add__(self, other):
 <span class="terminal-error">TypeError: unsupported operand type(s) for +: &#39;Vector2d&#39; and &#39;Vector&#39;</span></code></pre>
 
 
-### 前向与反向分派
+#### 前向与反向分派
 
 原书说明，数据模型文档把 `__radd__` 一类方法称为 reflected，数值库文档也使用 reverse。作者偏爱后一种说法，因为它和 forward 正好描述运算的两个方向。
 
@@ -330,7 +332,9 @@ def __radd__(self, other):
 </aside>
 
 
-## 为标量乘法重载 *
+## 标量乘法与矩阵运算符
+
+### 为标量乘法重载 *
 
 `Vector([1, 2, 3]) * 10` 表示每个分量分别乘 10，结果为 `Vector([10.0, 20.0, 30.0])`。也可以写 `11 * v`，由反向方法处理。乘一个数和两个向量的点积是不同的操作。本笔记将后者交给 `@`。
 
@@ -384,7 +388,7 @@ class Vector:
 <span class="terminal-output">Vector([0.3333333333333333, 0.6666666666666666, 1.0])</span></code></pre>
 
 
-## 让 @ 成为中缀运算符
+### 让 @ 成为中缀运算符
 
 `@` 一直用在装饰器之前。PEP 465 从 Python 3.5 起允许它作中缀矩阵乘法，数据模型的入口为 `__matmul__`、`__rmatmul__` 和 `__imatmul__`。它让矩阵公式可以沿用熟悉的中缀表示。NumPy 能用 `@` 处理符合其维度规则的数组。对于本章的一维实数向量，`@` 定义为点积。 [PEP 465](https://peps.python.org/pep-0465/)
 
@@ -444,7 +448,7 @@ Python 3.10 起，`zip(a, b, strict=True)` 在消费时遇到两侧产出数量�
 </aside>
 
 
-### 算术运算符回顾
+#### 算术运算符回顾
 
 常见中缀运算符和相应的三个入口如下。普通运算一般建立结果，增强赋值还要把返回值写回左侧目标。
 
@@ -475,7 +479,9 @@ Python 3.10 起，`zip(a, b, strict=True)` 在消费时遇到两侧产出数量�
 </aside>
 
 
-## 丰富比较运算符
+## 丰富比较与增强赋值
+
+### 丰富比较运算符
 
 比较运算符没有单独的 `__rlt__` 或 `__req__`。正向和反向使用同一组方法，换边时根据运算含义选择对称方法。对 `a > b` 而言，换边后尝试的是 `b < a`。右侧类型是真子类时，优先给它的对应方法机会。
 
@@ -587,7 +593,7 @@ def __eq__(self, other):
 </aside>
 
 
-## 增强赋值运算符
+### 增强赋值运算符
 
 执行 `a += b` 时，如果存在原地方法 `__iadd__`，解释器优先尝试它。缺少原地方法或该方法返回 `NotImplemented` 时，再采用普通加法的协议。随后总要把运算结果写回左侧目标。对于一个简单变量，这可能只是重新绑定变量。属性或下标目标也会执行写回，且定位左侧目标时只求值一次。 [Python 语言参考 · 增强赋值](https://docs.python.org/3.10/reference/simple_stmts.html#augmented-assignment-statements)
 
@@ -627,7 +633,7 @@ def __eq__(self, other):
 </aside>
 
 
-### 给可变抽奖箱增加 + 和 +=
+#### 给可变抽奖箱增加 + 和 +=
 
 第 13 章的 `BingoCage` 掌管可变的抽签池。现在设计一个派生类：`+` 返回合并出的新抽奖箱，`+=` 装入现有抽奖箱。下面两段会话共用变量。先看将两个抽奖箱合成新实例的结果。
 
@@ -711,7 +717,7 @@ class AddableBingoCage(BingoCage):
 
 脚注 7 还说明，`tuple(other)` 也能判断该输入是否可遍历，但会立即建立整个元组。`load()` 只需要遍历输入，因此通过 `iter(other)` 取得迭代器就足够。第 17 章会系统讲解 `iter()`。
 
-## 本章小结
+### 本章小结
 
 本章先回顾重载的范围。用户定义的类型可以为 Python 已有的运算符提供方法。内置类型本身的运算含义由语言及其实现决定，用户也不能用特殊方法自定义 `is`、`and`、`or` 或 `not` 这些运算符的执行规则。
 
@@ -723,7 +729,7 @@ class AddableBingoCage(BingoCage):
 
 最后讨论增强赋值。`a += b` 会尝试 `__iadd__`。该方法缺失或返回 `NotImplemented` 时，才按普通加法的方式计算，结果随后写回原目标。对于可变抽奖箱，本章加入原地添球的能力，类似列表用 `+=` 扩展。序列的 `+` 通常要求类型匹配，而列表的 `+=` 可以接收任意可迭代对象。设计这类接口时，还要说明结果类型及别名可以观察到的变化。
 
-## 延伸阅读
+### 延伸阅读
 
 - Python 的数据模型列出运算符方法、右侧子类优先与比较回退。数值塔文档还说明异类型算术如何协作。 [数据模型](https://docs.python.org/3.10/reference/datamodel.html#emulating-numeric-types) · [numbers 算术说明](https://docs.python.org/3.10/library/numbers.html#implementing-the-arithmetic-operations)
 - `functools.total_ordering` 可从 `__eq__` 和至少一个排序方法补全比较。原书另推荐 Guido van Rossum 的《Why operators are useful》及 Trey Hunner 的元组比较文章。 [functools.total_ordering](https://docs.python.org/3.10/library/functools.html#functools.total_ordering)
@@ -742,15 +748,15 @@ class AddableBingoCage(BingoCage):
 <span class="terminal-output">PosixPath(&#39;/etc/init.d/reboot&#39;)</span></code></pre>
 
 
-## 题外话
+### 题外话
 
-### 运算符重载的利与弊
+#### 运算符重载的利与弊
 
 Gosling 认为，可用的符号有限，想表达的操作却很多。如果一个库用 `+` 表示往列表中间插入元素，读者就得重新查清这个符号在此处的含义。访谈中他估计，一部分人因遇到过此类反直觉用法，强烈反对运算符重载。他也估计约一成使用者确实在正确使用这一特性，多是重视表达式写法的数值计算人员。复数、向量和矩阵的使用者已经熟悉 `a + b` 的含义，沿用它能帮助读者理解公式。
 
 Python 允许用户类型实现已有运算符，也维持固定的符号和语法规则。作者认为，不让使用者自行定义 `<=>`、`:-)` 等符号，既让语法分析更简单，也免得读者为每个库另学一套记号。原书还提到，重载可能使昂贵操作看起来很轻。例如在系统编程中，一次简单的运算符调用背后可能有分配和复制。Go 和 Rust 对是否提供运算符重载做了不同选择。为自己的类型设计运算时，应让读者能从熟悉的符号推断大致语义，再用文档说明必要的输入限制与成本。
 
-### 瞥一眼惰性求值
+#### 瞥一眼惰性求值
 
 示例 16-9 的异常栈还说明了生成器表达式的时机。下面重复同一失败会话，保留关键调用层。它仍运行第一版向量加法，尚未加入返回 `NotImplemented` 的异常处理。
 
@@ -775,7 +781,7 @@ Python 允许用户类型实现已有运算符，也维持固定的符号和语�
 
 调用 `Vector(a + b for a, b in pairs)` 时，生成器对象已建好，最外层可迭代的取得也在这个阶段发生。计算每个 `a + b` 的表达式体仍然等待消费。 `Vector.__init__` 把生成器交给 `array`，它索取分量，才在 `<genexpr>` 帧里触发异常。若把生成器表达式换成列表推导式，则会尝试先构建完整的列表，因而在进入 `Vector.__init__` 前就失败。下一章会继续讨论迭代器和生成器。
 
-## 本章自测
+### 本章自测
 
 1. 只给某个实例赋值 `v.__add__ = ...`，表达式 `v + x` 会采用它吗？
 

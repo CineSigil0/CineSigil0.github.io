@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a15a21414c-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-8d098414f4-1/">下一章</a>
 
-## 本章重点线索
+## 描述符协议与属性校验
+
+### 本章重点线索
 
 - 用 `Quantity` 替换第 22 章的特性工厂，分清类上共享的校验规则和每个实例自己的值。
 - 跟踪 `__set_name__()` 何时取得字段名，再用模板方法复用校验流程。
@@ -38,15 +40,15 @@ obsidian_layout: complete
 
 Python 自身也用描述符实现特性、方法绑定和槽位。用户定义的函数放进类里以后，从类读取可以得到函数，从实例读取会得到带有接收者的绑定方法。本章先改写第 22 章的散装食品订单，让多个类能共享属性校验，再用实验比较描述符的访问优先级，最后讨论方法绑定和工程用法。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 Python 3.6 加入 `__set_name__()`，让通用描述符能在类创建时知道自己绑定到哪个名字。第二版据此简化了 `Quantity`。第一版曾在这里对照特性工厂，还用类装饰器和元类处理自动命名。名称通知使这些示范变得多余，因此第二版删去了这一版特性工厂和第 5 版原用的 `AutoStorage` 基类。
 
-## 描述符示例 · 属性校验
+### 描述符示例 · 属性校验
 
 第 22 章利用函数式编程的方法去掉重复的读取与写入函数。特性工厂是高阶函数，它创建一组可配置的 getter 与 setter，把存储键保存在它们的闭包中，再用这组函数构造定制的 `property`。本章沿用这一目标，改用 `Quantity` 描述符类，让描述符实例保存存储名并处理访问。将字段规则放进独立模块后，可以从多个业务类导入；设计更多规则时，还可通过继承复用校验流程。
 
-### LineItem 第 3 版 · 简单描述符
+#### LineItem 第 3 版 · 简单描述符
 
 <img src="/images/fluent-python/26bd0451911e9a17.webp" alt="图23-1 Quantity 与 LineItem 的类图">
 
@@ -136,7 +138,7 @@ class LineItem:
 
 交互中的字段名按本版 23-1 代码输出。原书正文显示的是 `value must be > 0`。脚注 3 提到白松露每磅要卖几千美元，作者把拒绝一分钱的售价留作玩笑式练习。他还认识一位顾客，因为网店标价错误，以 18 美元买到原价 1,800 美元的统计学百科全书。那家店并非 Amazon。真实价格字段还须定义类型、单位和业务区间。
 
-### LineItem 第 4 版 · 自动取得存储名
+#### LineItem 第 4 版 · 自动取得存储名
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0f7eef0102-1/">实操 · 声明字段、校验和实例隔离</a>
 
@@ -205,7 +207,7 @@ class LineItem:
 
 保存 23-4 时，把 23-3 的 `Quantity` 类单独放入 `model_v4c.py`，供 `bulkfood_v4c.py` 导入。像这样把字段验证放入单独的模型工具模块，业务类只负责选择字段规则。作者指出，Django 的模型声明也能看到类似风格。 [示例目录](https://github.com/fluentpython/example-code-2e/tree/cf3161ca006b106bfc0ba698e9135e9cdfb51e55/23-descriptor/bulkfood)
 
-### LineItem 第 5 版 · 新的描述符类型
+#### LineItem 第 5 版 · 新的描述符类型
 
 这家假想的有机食品店遇到了新问题。一条商品描述为空，订单因此无法履行。为阻止这类写入，要增加 `NonBlank`。它和 `Quantity` 都需要获知字段名、校验输入、保存结果，差别在校验规则。于是原书提取抽象基类 `Validated`，在 `__set__()` 中统一流程，由两个子类各自实现 `validate()`。
 
@@ -277,7 +279,9 @@ class LineItem:
 
 把 23-5 和 23-6 保存为 `model_v5.py`。订单类通过普通的初始化赋值触发验证，后续修改复用同一规则。`__set__()` 保存 `validate()` 的返回值，因此子类可在校验时清理、转换或归一化数据。`NonBlank` 先删除两端空白，若结果为空就抛异常，否则保存清理后的字符串。使用模块的人只需在字段上声明 `Quantity()` 或 `NonBlank()`。
 
-## 覆盖型与非覆盖型描述符
+## 覆盖型描述符与实例属性优先级
+
+### 覆盖型与非覆盖型描述符
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-4a8a505590-1/">实操 · 实例字段、描述符与后备查找</a>
 
@@ -355,7 +359,7 @@ class Managed:
 
 辅助函数用稳定格式打印参数。几个 getter 只记录而没有显式返回值，因此在交互解释器里主要看到调用轨迹。依照 23-9 至 23-13 做实验时，先导入 `from descriptorkinds import Managed`。覆盖类成员的步骤会改变整个类，独立场景应重新加载模块或另开一次解释器。
 
-### 覆盖型描述符
+#### 覆盖型描述符
 
 **示例 23-9 · 实例字典中的同名项不会遮住 getter**
 
@@ -378,7 +382,7 @@ class Managed:
 
 实例读取把当前实例交给 getter，从类读取交给它 `None`。`obj.over = 7` 用 `7` 调用 setter。直接写 `obj.__dict__['over'] = 8` 可以越过 setter，所以 `vars(obj)` 显示了 `8`，但继续读 `obj.over` 仍走 getter。这是第 22 章计算型 property 能覆盖同名数据字段的机制。只给 property 配 getter 时，内置 `property.__set__()` 仍会处理实例赋值，并用 `AttributeError` 表示字段只读。
 
-### 没有 __get__ 的覆盖型描述符
+#### 没有 __get__ 的覆盖型描述符
 
 **示例 23-10 · 写入拦截与读取分开**
 
@@ -402,7 +406,7 @@ class Managed:
 
 本例的 setter 只打印，没有写值。还没有同名实例项时，读取拿到类上的描述符对象。直接在实例字典写入 `9` 后，读到的是 `9`；普通赋值仍触发 setter。示例 23-3 才把 setter 通过校验的值真正放进了实例字典。
 
-### 非覆盖型描述符
+#### 非覆盖型描述符
 
 **示例 23-11 · 实例值可遮住非数据描述符**
 
@@ -422,7 +426,7 @@ class Managed:
 
 第一次读取会执行 getter。普通赋值建立实例属性后，读取先找到该属性。类上的描述符仍在，从类访问会调用它。删去实例项后，下一次读取重新使用 getter。这也是 `cached_property` 可以在第一次计算后采用快速读取的原因。
 
-### 替换类上的描述符
+#### 替换类上的描述符
 
 **示例 23-12 · 在类自身替换描述符字段**
 
@@ -445,7 +449,9 @@ class Managed:
 </aside>
 
 
-## 方法也是描述符
+## 方法绑定、文档与描述符删除
+
+### 方法也是描述符
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2f596e444f-1/">实操 · 将方法交给回调表</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-6f698fe7a3-1/">先修 · 普通方法、类方法与静态方法</a>
 
@@ -521,7 +527,7 @@ class Text(collections.UserString):
 </aside>
 
 
-## 描述符使用建议
+### 描述符使用建议
 
 - 已知只有少量属性需要管理时，`property` 可以直接表达契约。即使定义时只给出 getter，`property` 对象仍有 `__set__()` 和 `__delete__()`；未配置对应函数的操作会报告 `AttributeError`。
 - 自定义只读描述符要保持读取优先级，可以同时实现 getter 和会抛 `AttributeError` 的 setter。若只实现 getter，普通实例字典能遮住它。
@@ -550,7 +556,7 @@ class Text(collections.UserString):
 
 第 22 章的 `FrozenJSON` 从类上调用 `build()`，`Event` 从类上取 `fetch()`。这两处访问避开了同名实例字段。用 `instance.build()` 或 `instance.fetch()` 访问普通类方法或静态方法时，实例同名字段仍可能遮住方法。
 
-## 描述符文档与自定义删除
+### 描述符文档与自定义删除
 
 描述符类的 docstring 可以描述共同约束。若 `weight` 和 `price` 都用同一个 `Quantity` 类，两者共享同一套约束说明。给每个 `property` 单独写「重量以千克计」很容易。脚注 10 提到，为每个描述符实例单独定制 `help()` 输出更麻烦，一种做法是为它动态构造包装类。字段的单位等单独信息也可放在托管类文档或明确的字段元数据里。
 
@@ -577,7 +583,7 @@ CPython 3.10.13 下，`help(LineItem.weight)` 只显示描述符实例的帮助�
 <span class="terminal-output">a number greater than zero</span></code></pre>
 
 
-## 本章小结
+### 本章小结
 
 本章从第 22 章的 `LineItem` 接着做。在示例 23-2 中，放到类上的描述符实例取代了特性。为了描述这套机制，本章区分托管类、托管实例与存储属性。描述符实例保存管理字段所需的配置，实际的重量等值则存进各个托管实例。
 
@@ -585,7 +591,7 @@ CPython 3.10.13 下，`help(LineItem.weight)` 只显示描述符实例的帮助�
 
 接下来比较不同描述符参与属性访问的方式。通过读取、赋值和替换类属性的交互，可以看出它什么时候接管访问，什么时候被实例同名项遮蔽，以及什么时候被类上的新值替换。本章还用普通方法展示了非数据描述符的一种常见用法。函数放在类上，从实例读取时由 `__get__()` 创建绑定方法。最后给出使用建议，并介绍字段文档和删除操作。
 
-## 延伸阅读
+### 延伸阅读
 
 - Raymond Hettinger 的描述符指南给出手工展开的属性查找，以及 property、函数、classmethod、staticmethod 的 Python 等价实现。PEP 487 补充了名称通知和类初始化钩子的设计背景。 [描述符指南](https://docs.python.org/3.10/howto/descriptor.html) · [PEP 487](https://peps.python.org/pep-0487/)
 - 原书推荐 Martelli、Ravenscroft 和 Holden 的《Python in a Nutshell》第三版作为严谨的对象模型参考。Alex Martelli 的《Python’s Object Model》演讲也深入解释了特性与描述符，原书指向配套的幻灯片和录像。
@@ -599,7 +605,7 @@ CPython 3.10.13 下，`help(LineItem.weight)` 只显示描述符实例的帮助�
 </aside>
 
 
-## 题外话 · self 的设计
+### 题外话 · self 的设计
 
 在方法定义中把 `self` 明写为第一个形参，一直是有争议的选择。作者写到，自己用了 23 年 Python，已习惯这一约定。他用计算机科学家 Richard P. Gabriel 的《The Rise of Worse is Better》理解这项取舍。Gabriel 强调实现和接口都要尽量简单，其中实现的简洁性优先。Python 可以沿用函数调用规则，由描述符补上接收者，但 `def zfill(self, width)` 和调用式 `label.zfill(8)` 并不一一对应。
 
@@ -609,7 +615,7 @@ Python 后来也改进了错误信息。若方法除 `self` 外还要求参数 `
 
 另一个受到批评的约定是访问实例字段要写 `self.field`。作者提到 A. M. Kuchling 的《Python Warts》转述过这种意见。他自己喜欢这种明确区分局部名字与实例字段的写法，更在意的是方法定义里的额外形参。作者打趣说，为显式 `self` 烦恼的读者，可以对照一下 JavaScript 隐式 `this` 那套令人困惑的规则，并推荐 Guido 对早期自定义类设计的回顾。 [The History of Python · 用户自定义类](https://python-history.blogspot.com/2009/02/adding-support-for-user-defined-classes.html)
 
-## 本章重点自测
+### 本章重点自测
 
 1. 描述符实例放在哪里？某个订单的重量实际放在哪里？
 2. `__set__(self, instance, value)` 中两个对象参数分别指什么？

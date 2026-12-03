@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-43ba006e69-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0e5cc75362-1/">下一章</a>
 
-## 本章重点线索
+## 迭代协议与 Sentence 实现
+
+### 本章重点线索
 
 - 顺着 `iter()` 和 `next()` 拆开 `for` 循环，辨认可重复遍历的来源和保存当前位置的游标。
 - 对照 `Sentence` 的五个版本，观察分词是预先完成还是按需执行。
@@ -33,11 +35,11 @@ obsidian_layout: complete
 
 这是第四篇「控制流」的第一章。从图像像素到核苷酸序列，数据处理经常要对一系列数据施加计算。数据放不进内存时，可以在需要下一项时再把它取出来。这正是迭代器承担的工作。Python 已把迭代器模式融入语言。标准集合都可迭代，`for` 循环、列表与字典及集合推导式、解包赋值和集合构造器都使用这套机制。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第二版把 `yield from` 从一页扩写到约六页，加入观察委托行为的小实验，逐步实现递归遍历树，并补上 `Iterable`、`Iterator` 和 `Generator` 的标注。经典协程在第一版有约四十页，是许多读者最难读的一章。Python 3.5 引入原生协程后，第二版保留约九页作为入门，第一版的整章经更新后移至伴随网站，第二版纸书这里只讲入门。第 21 章将讨论由 `async def` 声明的原生协程。
 
-## 一个单词序列
+### 一个单词序列
 
 给 `Sentence` 一段文本，期望能按词遍历。第一版用正则 `\w+` 找出连续的单词字符，`findall()` 把所有不重叠的匹配保存为列表。下标和长度再委托给这个列表。这里把正则匹配到的一段叫“词”；`__len__` 为对象提供长度，建立迭代并不依赖它。第 12 章的向量也用过 `reprlib.repr()`。对于这里的字符串，默认将过长的表示缩至 30 个字符。
 
@@ -94,7 +96,7 @@ class Sentence:
 
 后续四个版本保留逐词迭代，从第二版起移除下标接口。开始之前先看为什么这一版没有直接定义 `__iter__` 也能遍历。
 
-## 为什么序列可迭代 · iter 函数
+### 为什么序列可迭代 · iter 函数
 
 当解释器要迭代对象时，原则上先取得 `iter(obj)`。对象类型实现了 `__iter__` 时，调用它取得迭代器。若不存在该方法，Python 还支持旧式序列后备协议：包装 `__getitem__`，从整数索引 0 开始依次访问，直到 `IndexError`。如果这两种接口都无，`iter(obj)` 抛 `TypeError`。若 `__iter__` 存在但返回 `None` 等无法作为迭代器的值，错误同样会暴露，并不会改试下标。
 
@@ -138,7 +140,7 @@ class Sentence:
 
 如果需要保存输入、稍后才消费，在接收处取得迭代器有助于及早暴露接口错误。如果马上就要遍历，可以直接进入循环，或先取得游标再消费它。参见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-54809b18f2-1/">可迭代来源与一次性游标</a>。[Python 内置函数 `iter`](https://docs.python.org/3.10/library/functions.html#iter)
 
-### 带可调用对象的 iter
+#### 带可调用对象的 iter
 
 `iter(func, sentinel)` 让每次取项调用无参的 `func()`。返回值与哨兵比较相等时终止，该值不再产出。举例说，每次掷一颗六面骰，传入哨兵 `1` 后，循环会在第一次掷到 1 时停下，先前结果可能为空。下面用确定的输入模拟同一过程：
 
@@ -173,7 +175,7 @@ class Sentence:
 
 读取二进制文件时，可以用 `partial(f.read, 64)` 把读取大小绑定为 64，得到可无参调用的 `read64`。再用 `iter(read64, b'')` 在 `with` 内逐块读取。最后一个非空短块也会产出，直到返回空字节串才结束。见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-54809b18f2-1/#%E5%AE%9E%E6%93%8D-%C2%B7-%E4%BF%9D%E7%95%99%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%9A%84%E6%9C%80%E5%90%8E%E4%B8%80%E4%B8%AA%E7%9F%AD%E5%9D%97">按块读取实操</a>。
 
-## 可迭代对象与迭代器
+### 可迭代对象与迭代器
 
 **可迭代对象**是 `iter(obj)` 能取得迭代器的对象。**迭代器**保存遍历状态，每次 `next(it)` 返回下一项，结束时抛 `StopIteration`，而 `iter(it) is it`。容器通常能多次制造独立游标。文件和生成器对象也可迭代，却往往就是那个只走一次的游标。
 
@@ -244,9 +246,9 @@ class Iterator(Iterable):
 
 迭代器协议没有通用的探查剩余项或重置接口。合规的迭代器首次报告耗尽后，继续取项仍会报告耗尽。对 `it` 再调用 `iter()` 得到的还是它自己。如果来源是网络包，已经读过的包也不会因为重新调用 `iter()` 而重放。[Python 迭代器协议](https://docs.python.org/3.10/library/stdtypes.html#iterator-types)
 
-## 带 __iter__ 的 Sentence 类
+### 带 __iter__ 的 Sentence 类
 
-### 第 2 版 · 经典迭代器模式
+#### 第 2 版 · 经典迭代器模式
 
 现在用两个类区分源和游标：`Sentence` 持有文本与分词结果。每次遍历分配新的 `SentenceIterator`。后者保留单词列表的引用和当前下标。
 
@@ -292,13 +294,13 @@ class SentenceIterator:
 
 取项成功后才把下标加一，序列越界则转为 `StopIteration`。作为自身的迭代器，`SentenceIterator.__iter__` 返回 `self`。作为可重复读取的来源，`Sentence.__iter__` 分配新迭代器。`iter(s)` 各次得到的游标互不干扰，却可以共享同一份单词列表。如果共享数据可变，调用方还要约定迭代期间能否修改它。
 
-### 可重复遍历的容器应分配独立游标
+#### 可重复遍历的容器应分配独立游标
 
 《设计模式》列出迭代器模式的三种用途。调用方可以访问聚合对象的元素而无需了解内部表示，可以对同一对象开启多趟遍历，还可以用统一的接口遍历不同结构。第三点就是遍历上的多态，调用方可以用同一段循环消费列表、这个句子类或其他来源。
 
 把当前位置存到可重复读取的容器自身，会让嵌套循环和并行推进的两趟遍历共用游标。对文件之类的一次性流，直接提供自身作为迭代器符合它的生命周期。示例 17-4 的 `SentenceIterator.__iter__` 保证游标也能独立传给 `for`。若显式继承 `abc.Iterator`，可以直接继承这个返回 `self` 的实现。经典迭代器模式还有两项用途。调用方可以遍历聚合对象而不接触内部表示，同一套遍历接口也能用于不同的数据结构。手写版把状态管理摆在明面上。Python 的 `yield` 借鉴了 Barbara Liskov 的 CLU，后续版本用它把保存状态的工作交给解释器。
 
-### 第 3 版 · 生成器函数
+#### 第 3 版 · 生成器函数
 
 用 `yield` 让解释器替我们维护下一个取项位置。在这里，`Sentence` 仍在构造时准备好单词列表，只有遍历部分改为生成器。
 
@@ -330,7 +332,7 @@ class Sentence:
 
 `Sentence.__iter__()` 的函数体含 `yield`，每次调用都得到一个生成器对象。若只需要遍历现成列表，第一版审阅者 Alex Martelli 建议用普通函数写 `return iter(self.words)`。第二版审阅者 Leonardo Rochael 建议改写成 `yield from self.words`。作者在这里保留循环，是为了用显式 `yield` 介绍生成器函数。三种写法的结果都可逐项消费。
 
-### 生成器怎样工作
+#### 生成器怎样工作
 
 定义中出现 `yield` 的普通 `def` 是生成器函数，即使某次执行不会走进 `yield` 所在分支。调用它得到生成器对象。函数体通常在第一次取项时才进入。执行到 `yield`，把当前值交给调用方，并暂停于该点。
 
@@ -395,9 +397,9 @@ class Sentence:
 
 第一次取项先打印 `start`，再在 `yield 'A'` 暂停，循环体才能打印 `--> A`。第二次在上一条 `yield` 后继续，先打印 `continue`，再交出 `B`。第三次打印 `end.` 后结束。 `for` 消化结束信号，正常离开。实操见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-bbff5b027d-1/">yield 的控制流与流式管道</a>。
 
-## 惰性的 Sentence
+### 惰性的 Sentence
 
-### 第 4 版 · 惰性生成器
+#### 第 4 版 · 惰性生成器
 
 前几版先用 `findall` 保存所有匹配，即便只用第一个词。改用 `finditer`，正则引擎按需提供匹配对象，用 `match.group()` 提取匹配文本；这一版仍保存原字符串，只省去预先构造单词列表。如果源数据本身也装不下，就要按块或按行读取。
 
@@ -423,7 +425,7 @@ class Sentence:
             yield match.group()
 ```
 
-### 第 5 版 · 惰性的生成器表达式
+#### 第 5 版 · 惰性的生成器表达式
 
 生成器表达式与列表推导式语法相近，前者构造生成器，后者立刻收集所有结果。利用打印就能看见执行时机的不同。
 
@@ -484,7 +486,9 @@ class Sentence:
 
 此例的 `__iter__` 没有 `yield`，它是普通函数，执行时创建并返回生成器对象。这里在 `iter(s)` 时调用 `finditer` 取得匹配迭代器，在 `next()` 时才从中取匹配并调用 `match.group()`。示例 17-8 中的 `finditer` 位于生成器函数体内，第一次取项才会执行那一行。两版向调用方提供同样的逐词接口。
 
-## 什么时候使用生成器表达式
+## 惰性求值、生成器与数据归约
+
+### 什么时候使用生成器表达式
 
 书中的向量用生成器表达式做相等比较、散列、范数、角度、格式化以及后续版本的加法和乘法。这类简短的处理流程可以把生成器直接交给 `all`、`sum` 或构造器，省去中间列表。若主要逻辑展开需要多个语句、异常处理或日志，命名的生成器函数通常更便于阅读与调试。
 
@@ -496,7 +500,7 @@ class Sentence:
 </aside>
 
 
-### 迭代器与生成器
+#### 迭代器与生成器
 
 迭代器按统一协议提供下一项。同步生成器是 Python 自动构造的一类迭代器。可以调用带 `yield` 的生成器函数，也可以求值一个生成器表达式。Python 术语表在不同条目用了“生成器迭代器”和“迭代器”两种名称。观察实际类型可知，这两种写法都得到 `generator` 对象。
 
@@ -515,7 +519,7 @@ class Sentence:
 
 下文保留原书“标准库中的生成器函数”这一小节名，涵盖 `map` 和 `itertools.count` 等返回迭代器的工具。它们返回的对象各有自己的类型。在 `async def` 里用 `yield` 会定义异步生成器函数，产生的对象走 `__aiter__`、`__anext__` 协议。原书将异步生成器写成在 Python 3.5 引入，实际引入版本为 Python 3.6。[PEP 525](https://peps.python.org/pep-0525/)
 
-## 等差数列生成器
+### 等差数列生成器
 
 迭代接口也能用来逐项计算数值，例如等差数列。内置的 `range(start, stop[, step])` 给出有界整数序列，`step` 可以省略。这里想支持 `float`、`Fraction` 或 `Decimal`，于是选择 `ArithmeticProgression(begin, step[, end])`。作者换用 `begin` 和 `end`，提醒读者两者的参数顺序不同。这一版步长必传，`end` 可以省略，给出 `end` 时只产出严格小于它的项。
 
@@ -596,7 +600,7 @@ def aritprog_gen(begin, step, end=None):
 
 只需要一个游标时，函数版省去类及字段。如果希望能对同一数列多次发起彼此独立的遍历，可重新调用函数，或者保留前一个容器式接口。原书代码目录 `17-it-generator/` 的 `aritprog_runner.py` 用一组 doctest 对比各版，示例 17-11 可直接把构造入口换成 `aritprog_gen`。
 
-### 用 itertools 实现等差数列
+#### 用 itertools 实现等差数列
 
 `itertools.count(start, step)` 每次给出下一项，通常无限。 `takewhile(pred, iterable)` 在第一次检测到假时结束。组合起来就得到有上界的迭代器。第一个不符合条件的项已被检查并消费。
 
@@ -632,11 +636,11 @@ def aritprog_gen(begin, step, end=None):
 
 这一版没有 `yield`，调用时创建并返回已有的标准库迭代器。 `count` 使用重复加法，浮点结果可能与按索引重新计算的版本不同。检查无限迭代器的前几项可用 `islice`，不宜直接 `list(count())`。
 
-## 标准库中的生成器函数
+### 标准库中的生成器函数
 
 标准库支持逐行遍历文本文件，`os.walk` 也能逐层产出目录路径、子目录名和文件名，便于用一个循环检查整棵目录树。本节主要看从一般可迭代对象中筛选、计算或重排数据的工具，以及少数能自行生成输入的工具。选用前先确定输入是否有界、会不会因为筛选而取走未产出的项目、是否需要缓存。[Python 3.10 的 itertools](https://docs.python.org/3.10/library/itertools.html)
 
-### 筛选
+#### 筛选
 
 谓词是对一项输入返回真值的判断函数。每次向筛选器取项，可能要读过多条输入才找到一条满足条件的记录。
 
@@ -678,7 +682,7 @@ def aritprog_gen(begin, step, end=None):
 
 `dropwhile` 只检查前缀，所以它之后仍可产出元音。`filterfalse` 要对每一项检查。`islice` 也需要从源取出被跳过的位置。例如把 `islice(source, 1, 7, 2)` 读完时，从够长的源取过七项，产出的位置只有 1、3 和 5。若使用 `takewhile` 划定区段，还需要处理首个不匹配值，就要在判断分界时保留该值。
 
-### 映射与累计
+#### 映射与累计
 
 这里的“映射”指对输入求函数结果，与字典映射不同。`map` 的多路输入按位置并行，Python 3.10 的默认规则是最短一路结束时停止。
 
@@ -735,7 +739,7 @@ def aritprog_gen(begin, step, end=None):
 
 用 `map(lambda a, b: (a, b), ...)` 把两个输入位置相同的项组成元组，结果与默认的 `zip` 一样。示例中 `starmap(operator.mul, ...)` 收到的每项已经是一个二元组，例如 `(2, 'l')`，所以调用的是 `operator.mul(2, 'l')`，产出 `'ll'`。最后一组平均值的窗口从第一项开始不断扩大，固定长度的滑动平均还需要维护移出的值。
 
-### 合并多路来源
+#### 合并多路来源
 
 `chain` 消费完一路再接下一路； `zip` 和 `zip_longest` 同时推进多路。 `product` 表示的是嵌套循环的组合。
 
@@ -810,7 +814,7 @@ def aritprog_gen(begin, step, end=None):
 
 `product('ABC', range(2))` 共六种组合。第 2 章用两个 `for` 子句的列表推导式构造过同样的结果。把它改为生成器表达式，也能逐项产出。示例里的 `product('AK', suits)` 有两种牌面和四种花色，共八种组合。 `repeat=2` 复用同一组输入池两次，每个输入只需要从源收集一遍。结果元组可按需产生，输入池需要预先收集，所以不适用于无限输入。
 
-### 扩展来源与组合
+#### 扩展来源与组合
 
 一部分工具能由单项产生多个结果，或从参数合成数据。有些迭代器没有自然终点，使用时应给消费挂上上限。
 
@@ -873,7 +877,7 @@ def aritprog_gen(begin, step, end=None):
 
 `combinations('ABC', 2)` 故意不同时给出 `('A', 'B')` 与 `('B', 'A')`。排列区分次序，笛卡尔积还允许在不同位置使用同一选择。组合工具以输入位置为准，重复值来自不同位置时可能得到相同内容。
 
-### 调整遍历顺序与分支
+#### 调整遍历顺序与分支
 
 **表 17-5 · 重新组织输出的工具**
 
@@ -946,7 +950,7 @@ def aritprog_gen(begin, step, end=None):
 
 同一来源可以被两条分支消费，分支步调不同不影响结果顺序，却可能增加缓存。若第一条分支会先读完整份有限数据，直接保存为列表有时更直观。分支用于 `tee` 后，应通过它返回的迭代器继续使用，避免另行推进同一个源。
 
-## 将可迭代数据归约为一个值
+### 将可迭代数据归约为一个值
 
 归约也称折叠或累积，意思是从多项输入得到一个结果。第 12 章计算向量散列时用过 `functools.reduce`。例如可以用它和加法累加总和，但聚合工具还可能提供特殊的消费方式。`all`、`any` 一旦确定结果就结束；普通的 `reduce` 会持续读取输入，即使二元函数后续总是保留相同的累计结果。
 
@@ -995,7 +999,9 @@ def aritprog_gen(begin, step, end=None):
 </aside>
 
 
-## 用 yield from 委托给子生成器
+## 生成器委托与迭代类型标注
+
+### 用 yield from 委托给子生成器
 
 在生成器内写 `yield from source`，它会取得 `source` 的迭代器并委托它产出。普通的 `for item in source: yield item` 可以转发相同的取项序列。 `yield from` 还能接住子生成器的返回值，并在相应协议方法可用时转发 `send()`、`throw()` 和 `close()` 等动作。 [PEP 380](https://peps.python.org/pep-0380/)
 
@@ -1078,7 +1084,7 @@ def aritprog_gen(begin, step, end=None):
 </aside>
 
 
-### 重新实现 chain
+#### 重新实现 chain
 
 表 17-3 的 `itertools.chain` 按顺序消费每个输入。用纯 Python 写出同样的效果时，可以先逐路取出可迭代对象，再由内层 `for` 逐项产出。
 
@@ -1107,7 +1113,7 @@ def aritprog_gen(begin, step, end=None):
 
 在这个例子里，`yield from` 主要省去了内层转发循环。接下来的树遍历会展示它如何简化递归。
 
-### 遍历一棵树
+#### 遍历一棵树
 
 以 `BaseException` 的继承关系为输入，从根开始用 `__subclasses__()` 获取直接子类。原书写作时，从 `BaseException` 算作第 0 层，异常层级最深至第 5 层。原书用 Python 3.10 的异常层级演示，从第 0 层逐步向下展开。访问目录等树状结构时，可以把获取直接子类换成获取当前节点的子项，保留先产出节点、再遍历孩子的流程。
 
@@ -1296,7 +1302,7 @@ if __name__ == '__main__':
 
 每层先访问当前节点，再按同样方法遍历所有孩子。这是前序的深度优先遍历。原例展示从根出发的继承路径。遇到多重继承，同一类可以沿不同分支出现。如果需求是每个类只处理一次，需要另存访问记录；如果需求是显示每条继承路径，重复则应保留。可复用版本见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-1b1fe36588-1/">yield from 与深度优先遍历</a>。
 
-## 泛型可迭代类型
+### 泛型可迭代类型
 
 输入函数只需要遍历一遍时，可标注 `Iterable[T]`。它兼容常见容器、迭代器和生成器的静态接口，调用方无需先转换成列表。在 Python 3.9 及更新版本，可以用 `collections.abc.Iterable[T]`。旧项目可能见到 `typing.Iterable`。
 
@@ -1349,7 +1355,9 @@ if TYPE_CHECKING:
 
 检查器通常将 `short_kw` 推断为 `Generator[str, None, None]`，而对显式标注的 `long_kw` 使用该迭代器接口。原书的 Mypy 对 `long_kw` 显示 `Iterator[str]`。Pyright 1.1.410 在赋值后的这一点将两个变量都揭示为 `Generator[str, None, None]`，因为它保留了当前赋值的具体类型。检查器所揭示的流类型和接口声明可以不同。 `Generator[Y, S, R]` 扩展了 `Iterator[Y]` 能力，生成器可赋给迭代器变量，反方向不成立。用 `Iterator[T]` 表达消费者仅需要逐项取值，不能据此假定任意迭代器还有 `send()`、`close()`。
 
-## 经典协程
+## 经典协程的输入与输出
+
+### 经典协程
 
 本章把用生成器协议执行双向通信的写法称为经典协程。`def` 和 `yield` 仍然创建同类的生成器对象，但用法不同：简单生成器主要被向下拉取，经典协程还接收驱动方传来的数据。它不会自动在后台运行，调用方恢复它时，才会推进到下一次暂停或结束。 Python 3.5 起的原生协程由 `async def` 定义，通常通过 `await` 和相应运行框架驱动。 [PEP 342](https://peps.python.org/pep-0342/) · [Python 表达式参考](https://docs.python.org/3.10/reference/expressions.html#generator-iterator-methods)
 
@@ -1363,7 +1371,7 @@ PEP 342 为生成器加入 `send()` 等方法，使已有的生成器对象可�
 
 经典协程写作 `Generator[YieldType, SendType, ReturnType]`，三个位置分别说明 `yield` 产出、`send` 接收、`return` 带回的值。`Coroutine[Y, S, R]` 的参数顺序和变型规则相同，通常用于 `async def` 返回的协程对象。本章的经典协程由调用方直接驱动，不具备原生协程的 `await` 接口。
 
-### 示例 · 计算运行平均值的协程
+#### 示例 · 计算运行平均值的协程
 
 第 9 章用类和闭包保存总和及计数。这回把它们放在协程的局部变量里。解释器在暂停时保留这份状态，因此驱动方可以多次恢复同一段流程。原书例子受 Jacob Holm 在 Python-ideas 邮件列表「Yield-From: Finalization guarantees」讨论中给出的代码启发。
 
@@ -1414,7 +1422,7 @@ def averager() -> Generator[float, float, None]:
 
 `close()` 在暂停处触发 `GeneratorExit` 以结束工作。没有处理该信号而将它传出是正常关闭。这个例子再次关闭没有影响，再发送则抛 `StopIteration`。若为底层资源作清理，应在拥有资源的作用域内显式关闭，避免依赖垃圾回收时机。Python 3.13 起，若生成器在关闭过程中捕获退出信号并用 `return` 结束，`close()` 可以带回它的返回值。以 Python 3.10 的行为为背景。 [当前 Python 的 generator.close](https://docs.python.org/3/reference/expressions.html#generator.close)
 
-### 从协程带回最终结果
+#### 从协程带回最终结果
 
 有时调用方只需要最终统计。另一个协程先持续接收值，收到哨兵就停止，把总次数和平均值一起返回。
 
@@ -1526,7 +1534,7 @@ def averager2(verbose: bool = False) -> Generator[None, SendType, Result]:
 </aside>
 
 
-### 经典协程的泛型类型提示
+#### 经典协程的泛型类型提示
 
 原书引用 Python 3.6 的 `typing.py`，因为从 3.7 起，`typing.Generator` 改成包装对应抽象基类的形式，源码中便不再直接显示这三个类型参数。旧版声明中，`T_co` 和 `V_co` 以 `covariant=True` 声明，`T_contra` 以 `contravariant=True` 声明。类声明的形状是 `Generator(Iterator[T_co], Generic[T_co, T_contra, V_co], extra=_G_base)`。现代写法仍按同样的产出、发送、返回顺序标注。较新的 Python 允许省略默认为 `None` 的后两个类型参数。[Python 的 `Generator` 类型文档](https://docs.python.org/3/library/typing.html#typing.Generator)
 
@@ -1534,7 +1542,7 @@ def averager2(verbose: bool = False) -> Generator[None, SendType, Result]:
 
 `S` 是驱动方传给 `send()` 的输入，因此逆变。客户端只发送 `int` 时，能接收 `float` 的生成器足以满足它，即 `Generator[Any, float, Any]` 可赋给 `Generator[Any, int, Any]`。客户端需要发送 `float` 时，接收 `complex` 的版本也能满足它，接收范围仅为 `int` 的版本则过窄。这里说的是静态数值兼容关系。运行时 `issubclass(int, float)` 的结果为 `False`。参见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7a0e427345-1/">泛型变型与读写能力</a>。
 
-## 本章小结
+### 本章小结
 
 迭代深嵌在 Python 的语言语义里，作者形容 Python 已经把迭代器理解到融为自身一部分的程度，借用了术语 `grok`。迭代器模式是一种典型例子，同一个模式在不同语言中的用法和实现成本可以差很多。示例 17-4 手写经典迭代器类，是为了展示协议怎样工作，作者在实际应用中通常会直接使用生成器。
 
@@ -1546,7 +1554,7 @@ def averager2(verbose: bool = False) -> Generator[None, SendType, Result]:
 
 本章还介绍了 `Iterable`、`Iterator` 和 `Generator` 的类型提示。`Generator` 的发送类型是逆变的，在常见标准库泛型中，这提供了一个具体的逆变例子。
 
-## 延伸阅读
+### 延伸阅读
 
 - Python 语言参考给出生成器求值与方法的细节。 [生成器表达式和 yield](https://docs.python.org/3.10/reference/expressions.html#yield-expressions) · [PEP 255](https://peps.python.org/pep-0255/) · [PEP 342](https://peps.python.org/pep-0342/) · [PEP 380](https://peps.python.org/pep-0380/)
 - `itertools` 文档给出函数行为、Python 参考实现和配方，例子之一是用 `accumulate` 根据每期还款额计算计息贷款的余额。原书还推荐 More Itertools，以及 David Beazley 和 Brian K. Jones 合著的《Python Cookbook》第 3 版。该书第 4 章有 16 个迭代器和生成器的实用配方，其中也有 `yield from` 的用途。[itertools 文档](https://docs.python.org/3.10/library/itertools.html)
@@ -1554,15 +1562,15 @@ def averager2(verbose: bool = False) -> Generator[None, SendType, Result]:
 - David Beazley 在 PyCon US 2008 讲《Generator Tricks for Systems Programmers》，2009 年讲《A Curious Course on Coroutines and Concurrency》，在 2014 年的蒙特利尔 PyCon 讲《Generators: The Final Frontier》。最后一场涉及第 21 章所关注的并发，并演示用协程代替经典 Visitor 模式求解算术表达式。James Powell 的文章另有一个用协程重写贪心算法的例子。
 - Brett Slatkin 的《Effective Python》初版有一节《Consider Coroutines to Run Many Functions Concurrently》，第二版已移除，这节仍可作为在线样章阅读。它用协程模拟康威生命游戏，每个单元格的状态由协程管理。作者将游戏实现从测试片段中拆出，并把测试改为 doctest，让读者直接看到不同对象和协程的输出。重构后的示例发布在 GitHub Gist。
 
-## 题外话
+### 题外话
 
-### Python 的极简迭代器接口
+#### Python 的极简迭代器接口
 
 GoF 在《设计模式》的实现一节写道，迭代器的最小接口包括 `First`、`Next`、`IsDone` 和 `CurrentItem`。同页的脚注又提出，可以把推进、判断结束与取值三个动作放在一起：有下一项就推进并返回它，遍历结束则给出一个特殊值，例如 0。
 
 Python 的 `__next__()` 也把推进和取值放在一起。正常耗尽以 `StopIteration` 表示，调用方不会把结束标记误读成一条合法数据。迭代器还用 `__iter__()` 返回自己，因而也能直接交给 `for`。文件或不能回放的流也可实现这套协议。
 
-### 可插拔的生成器
+#### 可插拔的生成器
 
 作者第一次在实际项目中用生成器解决问题，是在巴西圣保罗的 BIREME 工作期间。BIREME 是泛美卫生组织和世界卫生组织运营的数字图书馆。它建立的两套书目数据库收录了该地区的大量健康科学研究文献。LILACS 是拉丁美洲和加勒比卫生科学文献索引，SciELO 是科学电子图书馆。
 
@@ -1593,7 +1601,7 @@ Python 的 `__next__()` 也把推进和取值放在一起。正常耗尽以 `Sto
 </aside>
 
 
-## 本章自测
+### 本章自测
 
 1. 只有 `__getitem__` 的序列为什么也能进 `for`？它怎样表示遍历结束？
 

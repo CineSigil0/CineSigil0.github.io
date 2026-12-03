@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a19ada9cbe-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-c89b258a9c-1/">下一章</a>
 
-## 本章重点线索
+## 动态字段与计算属性
+
+### 本章重点线索
 
 - 用 OSCON 日程练习从 `feed['Schedule']` 走到 `feed.Schedule`，看清普通字典访问和动态属性的边界。
 - 跟踪 `__new__()` 返回映射包装器、列表或原值时，`__init__()` 何时执行。
@@ -38,11 +40,11 @@ obsidian_layout: complete
 
 本章讲两种基本手法。`@property` 管理预先声明的属性名，`__getattr__()` 则在常规查找失败时提供后备处理。作者把一种后备查找称作**虚拟属性**。名称既未在类源码中显式声明，也未存进实例字典，访问时才从别处取值或现场计算。框架作者也用这些元编程技巧，但基本做法足够简单，日常整理数据就能派上用场。本章从这个用途开始。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 本版改写了处理 OSCON 日程的 `Record` 和 `Event`。原来的 `DbRecord` 合并进 `Record`，`shelve.Shelve` 换成普通字典，下载步骤也由仓库中的本地存档代替。缓存一节新增 Python 3.8 的 `functools.cached_property` 和 Python 3.9 的 `@property`、`@cache` 组合，并加入利用键共享字典的重构。[PEP 412](https://peps.python.org/pep-0412/)
 
-## 使用动态属性整理数据
+### 使用动态属性整理数据
 
 O’Reilly 为 OSCON 2014 发布了一份日程 JSON。整个文档包含一项 `Schedule`，下面有会议、活动、讲者和场馆四组记录。示例省略了长字段。编号和英文原标题保留，便于对照仓库中的数据。 [原书完整数据](https://github.com/fluentpython/example-code-2e/blob/cf3161ca006b106bfc0ba698e9135e9cdfb51e55/22-dyn-attr-prop/oscon/data/osconfeed.json)
 
@@ -112,7 +114,7 @@ O’Reilly 为 OSCON 2014 发布了一份日程 JSON。整个文档包含一项 
 
 示例 22-1 只展示 895 条记录中的 4 条。`Schedule` 映射的四个值都是列表，会议列表只有一条，其他各有几十或几百条。`serial` 在记录所属的列表内唯一。示例 22-2 里的 `feed` 已经是 Python 字典，嵌套值包括其他字典和列表。用 `keys()` 先确认四组的名称，再用 `items()` 同时取到名称和对应列表，统计出 1、484、357、53 条。`[-1]` 读到最后一位讲者，其姓名是 Carina C. Zona，编号为 141590。活动的 `speakers` 字段装的是零个或多个讲者编号。此处活动列表下标为 `40` 的记录引用了 `3471` 和 `5199`，还得再查相应记录才能得知姓名。
 
-### 用动态属性探索类 JSON 数据
+#### 用动态属性探索类 JSON 数据
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-08125ddc5c-1/">先修 · 动态属性读写契约</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e635fc40d9-1/">实操 · 外部键、缺失值和命名冲突</a>
 
@@ -195,7 +197,7 @@ class FrozenJSON:
 
 缺失的 `flavor` 在 `self.__data[name]` 这一步触发 `KeyError`。作者原先试过转换异常，但这样写几乎让 `__getattr__()` 的长度翻倍。他认为读者知道包装器来自映射和列表，看到 `KeyError` 仍能找到原因，因此为突出示例主线省略了异常转换，并把补写分支留作练习。用于通用属性接口时，可捕获这个 `KeyError` 并抛出 `AttributeError(name)`，这样 `getattr(obj, key, default)` 和 `hasattr()` 才会按属性缺失的情况处理。
 
-### 无效属性名的问题
+#### 无效属性名的问题
 
 JSON 的键可以是 `class` 或 `2be`。前者是 Python 保留字，后者不是标识符，两者都不能直接跟在点号之后。直接调用 `getattr(student, 'class')` 可以在输入名称为保留字时工作。这个例子在创建包装器时改名，让使用者写成 `student.class_`。
 
@@ -229,7 +231,7 @@ def __init__(self, mapping):
 </aside>
 
 
-### 用 __new__ 灵活创建对象
+#### 用 __new__ 灵活创建对象
 
 `__init__()` 收到的 `self` 已经存在，初始化方法应返回 `None`。在通常的类调用中，Python 先将类及参数交给 `__new__()`；若返回该类的实例或其子类实例，再执行相应初始化。返回完全不同类型的对象时，原类的初始化不运行。定义 `__new__()` 时不需要额外加 `@classmethod`。
 
@@ -285,7 +287,7 @@ class FrozenJSON:
 
 原始日程用列表保存讲者。活动 40 的字段只有 `3471` 与 `5199`，若要找名字，需要扫描讲者列表并比较编号。下一节先调整数据结构以建立索引，再让属性处理这种关联查询。
 
-## 计算型特性
+### 计算型特性
 
 第 11 章示例 11-7 使用两个特性，让 `Vector2d` 的 `x` 和 `y` 只能读。本节用特性计算值，并继续讨论何时适合缓存结果。活动记录中的整数编号指向 `venues` 和 `speakers` 里的其他条目。下面是原书用来讲解的活动记录，描述字段保留原书的节选。
 
@@ -324,7 +326,7 @@ class FrozenJSON:
 
 在完成第 3 步后，可用 `event = Record.fetch('event.33950')` 获得此处的 `event`。
 
-### 第 1 步 · 由数据创建属性
+#### 第 1 步 · 由数据创建属性
 
 **示例 22-8 · 试用 schedule_v1.py**
 
@@ -367,7 +369,7 @@ def load(path=JSON_PATH):
 
 构造函数直接更新 `self.__dict__`，字段随后可用点访问。这个写法依赖实例具有字典；只用槽存储字段的实例可能没有它。Alex Martelli 在 2001 年的配方《The simple but handy “collector of a bunch of named stuff” class》中，也通过一个叫 `Bunch` 的类展示过类似做法，标准库也提供可由关键字参数建立属性的 `types.SimpleNamespace`、`argparse.Namespace` 和 `multiprocessing.managers.Namespace`。原书特意写出简单的 `Record`，用来展示批量更新实例字典的做法。对任意外部字段，上一节的非法标识符问题仍适用。带校验的类还应明确哪些字段可接收，以及哪些赋值必须走 setter。见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e635fc40d9-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E7%9B%B4%E6%8E%A5%E5%86%99%E5%AE%9E%E4%BE%8B%E5%AD%97%E5%85%B8%E4%BC%9A%E7%BB%95%E8%BF%87%E4%BB%80%E4%B9%88">实例字典与校验实操</a>。[Python · SimpleNamespace](https://docs.python.org/3.10/library/types.html#types.SimpleNamespace)
 
-### 第 2 步 · 用特性找到关联记录
+#### 第 2 步 · 用特性找到关联记录
 
 这一版先实现 `venue`。访问 `event.venue` 会取到关联场馆的 `Record`，再访问 `.name` 就得到名称。原书把这个接口类比于 ORM 中的外键属性，例如 Django 模型访问 `ForeignKey` 字段时会交付相关模型对象。原始编号 `event.venue_serial` 仍可单独读取。
 
@@ -472,7 +474,7 @@ def load(path=JSON_PATH):
 
 如果后来在模块中定义 `Speaker(Record)` 或 `Venue(Record)`，下一次实际运行 `load()` 时会自动用它们构造相应记录。已经由 `fetch()` 缓存在类上的索引仍持有此前构造的对象。
 
-### 第 3 步 · 计算特性遮住同名数据
+#### 第 3 步 · 计算特性遮住同名数据
 
 **示例 22-14 · schedule_v3.py 的 speakers 特性**
 
@@ -487,7 +489,7 @@ def speakers(self):
 
 在 22-12 的 `Event` 类内加入这个方法。原始讲者编号已经放在实例字典的 `'speakers'` 键下。`Event.speakers` 成为一个数据描述符后，外部访问会优先调用 getter。getter 内若写 `self.speakers` 会再次调用自己，引发无限递归。通过 `self.__dict__['speakers']` 可以取得直接存储的编号，再查到一组讲者对象。若能自由调整数据模型，把底层字段命名成 `speaker_ids` 会更直观。
 
-### 第 4 步 · 手写特性缓存
+#### 第 4 步 · 手写特性缓存
 
 作者写完取讲者的列表推导式时，曾担心每次访问都要重建列表。但每场活动只有少量讲者，当前操作只查内存，为这份数据加缓存属于过早优化。如果 `Record.fetch()` 改成查数据库或 Web API，`event.venue` 这种看起来简单的属性读取就可能很贵，才有理由考虑缓存。脚注 8 把这个取舍连到章末的<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a15a21414c-1/#%E7%BB%9F%E4%B8%80%E8%AE%BF%E9%97%AE%E7%9A%84%E6%94%B6%E7%9B%8A%E4%B8%8E%E6%88%90%E6%9C%AC">统一访问原则讨论</a>。示例 22-15 来自第一版，接着看本版在初始化时预留字段的做法。
 
@@ -536,7 +538,7 @@ class Event(Record):
 
 CPython 可以让同一类的多个实例共享属性名与哈希信息，各自保存属性值。在初始化时用一致的字段布局有利于共享。动态加键对共享表的具体影响取决于版本和实例字典状态。 [PEP 412 · 键共享字典](https://peps.python.org/pep-0412/)
 
-### 第 5 步 · 用 functools 缓存特性
+#### 第 5 步 · 用 functools 缓存特性
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-194d686cf2-1/">实操 · 实例缓存、失效和重算</a>
 
@@ -613,11 +615,13 @@ def speakers(self):
 </aside>
 
 
-## 用特性验证属性
+## 属性校验与 property 查找规则
+
+### 用特性验证属性
 
 Python 允许把普通公开属性改成托管属性，调用侧仍可读写 `obj.attr`。关键是把校验逻辑变成类自己的规则，让初始化与后续修改走同一入口。
 
-### LineItem 第 1 版 · 订单中的一行
+#### LineItem 第 1 版 · 订单中的一行
 
 **示例 22-19 · bulkfood_v1.py 中的基本 LineItem**
 
@@ -649,7 +653,7 @@ class LineItem:
 
 脚注 10 给出一个早期电商案例。原书引述 Jeff Bezos 的回忆，客户曾可以提交负数的购书数量，系统还会按这笔订单金额向信用卡返款。Bezos 打趣说，他猜公司接下来会等着客户把书寄回来。原书注明出处为《华尔街日报》2011 年 10 月 15 日刊载的《Birth of a Salesman》。
 
-### LineItem 第 2 版 · 校验型特性
+#### LineItem 第 2 版 · 校验型特性
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7f2c3afb6c-1/">实操 · 校验构造、修改和失败后的状态</a>
 
@@ -689,7 +693,7 @@ class LineItem:
 
 下一步是让 `price` 也做正值校验。复制整对 getter 和 setter 会重复字段校验逻辑。可以用本章接下来要写的特性工厂生成它们，也可以用第 23 章的描述符类把规则封装成可复用的对象。实际业务还要明确类型、单位及金额精度。
 
-## 深入认识 property
+### 深入认识 property
 
 `property` 是内置类，也能用作装饰器。在 Python 中，调用构造器和调用工厂函数都用同一种括号语法，类和函数都可以作为装饰器。这里 `@property` 接收 getter 函数，返回一个能在类上管理属性访问的特性对象。
 
@@ -722,7 +726,7 @@ class LineItem:
 
 `property` 在 Python 2.2 就已出现，`@` 装饰器语法到 2.4 才加入，所以早期代码常见这种显式构造。现在装饰器能把 getter 和 setter 标得更清楚，显式调用则适合工厂函数和动态构造的场合。
 
-### 特性优先于实例属性
+#### 特性优先于实例属性
 
 <img src="/images/fluent-python/b7428afa7049afc3.webp" alt="学习补图22-B 实例属性读取顺序">
 
@@ -793,7 +797,7 @@ class LineItem:
 
 在运行中把 `Class.data` 换成 property，原来的实例值依然存在，只是普通点访问会先读取特性。删除类上的 property 后，访问恢复到实例值。规则不只适用于 `property`，还适用于按数据描述符协议工作的其他对象。 [Python · 描述符调用规则](https://docs.python.org/3.10/howto/descriptor.html#invocation-from-an-instance)
 
-### 特性文档
+#### 特性文档
 
 `property(..., doc='...')` 可以显式提供说明，例如 `weight = property(get_weight, set_weight, doc='weight in kilograms')`。没有传入 `doc` 时，通常用 getter 的文档字符串，保存在特性对象的 `__doc__` 上。`help(Foo.bar)` 查看单个特性，`help(Foo)` 则在类的描述符清单中显示它。IDE 也可以读取这份说明。
 
@@ -824,7 +828,9 @@ class Foo:
 <span class="terminal-output">&gt;&gt;&gt; help(Foo)</span></code></pre>
 
 
-## 编写特性工厂
+## 属性工厂、删除与反射接口
+
+### 编写特性工厂
 
 同一套「必须大于零」的规则要同时用于重量和单价。定义 `quantity(storage_name)`，一次生成一个带 getter 和 setter 的 property，让类声明更接近业务含义。
 
@@ -879,7 +885,7 @@ def quantity(storage_name):
 
 点访问走 property，底层字典里仍存着实际数值。特性里的校验约束了公共接口；直接访问内部状态的代码仍应遵守类约定。原书指出，这个工厂和手写一对专用 getter、setter 的长度相当，多个字段都可使用它。随着规则增多，可以把校验抽取到描述符类，并由不同子类提供各自的约束。下一章还会用 `__set_name__()` 演示怎样自动取得类属性名。
 
-## 处理属性删除
+### 处理属性删除
 
 普通属性也能用 `del obj.attr` 删除。下面先看实例字典中的值如何消失，再用黑骑士的连续台词观察 property 的删除函数如何改变实际状态。示例取材自《巨蟒与圣杯》（*Monty Python and the Holy Grail*）的黑骑士桥段。
 
@@ -941,9 +947,9 @@ class BlackKnight:
 
 每次删除从队列移出一项，再打印对应句子。也可显式构造 `property(member_getter, fdel=member_deleter)`。删除语义由类决定，可能清缓存、移除存储值或更新其他字段。覆盖 `__delattr__()` 时，只要委托默认删除逻辑，property 的 deleter 仍有机会生效。
 
-## 属性处理必备的属性与函数
+### 属性处理必备的属性与函数
 
-### 影响查找的特殊属性
+#### 影响查找的特殊属性
 
 | 名字 | 用途及边界 |
 | --- | --- |
@@ -953,7 +959,7 @@ class BlackKnight:
 
 对于一组固定的槽名，脚注 13 建议用元组表达。这是 Alex Martelli 在审阅时提出的建议。类建好时，解释器已按声明创建槽描述符，日后修改声明列表不会重新分配实例布局。
 
-### 五个内置函数
+#### 五个内置函数
 
 | 函数 | 行为 |
 | --- | --- |
@@ -975,7 +981,7 @@ class BlackKnight:
 </aside>
 
 
-### 自定义属性操作的特殊方法
+#### 自定义属性操作的特殊方法
 
 | 方法 | 何时会用到 |
 | --- | --- |
@@ -991,7 +997,7 @@ class BlackKnight:
 
 隐式调用特殊方法时，Python 通常从类型查找。例如 `repr(obj)` 会按类型的特殊方法协议取 `__repr__`，而显式读取 `obj.__repr__` 会走普通属性查找。在实例字典加入同名成员，只能影响后一条显式访问路径。覆盖底层入口会影响大量属性，也容易在读取自身状态时产生递归。公开名字已确定时，可以用 property 或描述符缩小影响范围。 [Python 数据模型 · 自定义属性访问](https://docs.python.org/3.10/reference/datamodel.html#customizing-attribute-access)
 
-## 本章小结
+### 本章小结
 
 本章先用几个小类简化 JSON 数据集的访问。`FrozenJSON` 把嵌套映射和列表转换成由包装对象和列表组成的结构，借助 `__getattr__()` 在读取属性时按需处理数据。最后一版用 `__new__()` 把类当作工厂，可以返回多种类型的对象。
 
@@ -1001,16 +1007,16 @@ class BlackKnight:
 
 最后看怎样通过特性处理删除，再回顾 Python 用于属性元编程的特殊属性、内置函数和特殊方法。下一章会把特性的机制放进更一般的描述符模型里。
 
-## 延伸阅读
+### 延伸阅读
 
 - Python 语言参考解释属性访问与特殊方法查找，标准库文档列出 `getattr()`、`dir()`、`vars()` 等函数。 [内置函数](https://docs.python.org/3.10/library/functions.html) · [描述符指南](https://docs.python.org/3.10/howto/descriptor.html)
 - David Beazley 和 Brian K. Jones 的《Python Cookbook》第三版有三条相关配方。8.8 展示怎样在子类中扩展继承来的特性，8.15 用代理类展示属性委托及本章多种特殊方法，9.21 讲怎样消除重复的特性方法，是示例 22-28 的来源。
 - Alex Martelli、Anna Ravenscroft 和 Steve Holden 合著的《Python in a Nutshell》第三版，先用约 15 页从头交代类的语义和描述符，再用三页解释特性。本章的开头引文就出自这三页。
 - Bertrand Meyer 开创了契约式设计，也设计了 Eiffel。他的《Object-Oriented Software Construction》第二版前六章讲面向对象分析与设计，第 11 章讲契约式设计，第 35 章评论 Simula、Smalltalk、CLOS、Objective-C、C++ 与 Java 等语言。书中一直用易读的记法写伪代码，最后一页才揭示那套记法就是 Eiffel。
 
-## 题外话
+### 题外话
 
-### 统一访问的收益与成本
+#### 统一访问的收益与成本
 
 Bertrand Meyer 的统一访问原则主张，为调用者提供一致的访问形式。作为 API 用户，看见 `product.price` 时，可以用同样的语法读取保存的值或即时计算的值。Ramalho 从消费者的角度提到，书中举例说查询经比价网站到达时，价格可能比在店内浏览时更低。这相当于让习惯在同一家店里浏览的老客户吃亏。
 
@@ -1022,7 +1028,7 @@ Smalltalk 和 Ruby 的实例字段不直接公开，需要通过方法访问，R
 
 作者参与的 Pingo GPIO 库将部分交互做成特性。用户用 `pin.value` 读取模拟引脚的值，用 `pin.mode = OUT` 设置数字引脚的模式。硬件驱动可能要做不少工作，但这种写法方便在 Jupyter Notebook 等环境中探索。Python 也允许先公开一个普通属性，后来再把读写委托给特性或描述符。
 
-### __new__ 与工厂
+#### __new__ 与工厂
 
 Python 用相同的语法调用函数和创建实例。写下 `obj = foo()` 时，`foo` 可以是类，也可以是其他可调用对象。受 C++ 影响的一些语言用 `new` 区分实例创建和函数调用，而作者多年来曾以为 `property` 是函数，日常使用并未因此受阻。
 
@@ -1032,7 +1038,7 @@ Python 用相同的语法调用函数和创建实例。写下 `obj = foo()` 时�
 
 作者随后讨论类名的大小写。PEP 8 推荐用 CapWords 命名类，标准库里的 `OrderedDict` 遵循这种形式，`property`、`str` 和 `defaultdict` 则使用小写。虽然类和函数的调用写法相同，需要编写子类时仍要知道手里的对象是否可以作为基类。作者因此倾向在自己的代码中统一类名约定，也希望标准库类名更一致。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 何时执行 `__getattr__()`？把缺失键的 `KeyError` 直接抛出去有什么后果？
 2. `class`、`class_` 和 `items` 分别会给点访问带来什么问题？

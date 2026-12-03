@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d4fae7d77b-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-edf23ffc3b-1/">下一章</a>
 
-## 本章重点线索
+## 渐进式类型与静态检查
+
+### 本章重点线索
 
 - 先用 `show_count` 体验渐进式类型检查，区分静态诊断、实际输入校验和业务测试。
 - 从 `Any`、`object`、`str | None` 学会表达接口对输入值的承诺。
@@ -36,11 +38,11 @@ obsidian_layout: complete
 
 对使用 IDE 和持续集成（CI）的职业开发者，这很有价值。Python 用户还包括科学家、交易员、记者、艺术家、创客、分析师和学生。他们可能没接触过静态类型、子类型或泛型，而且常在小团队甚至独立工作，投入与回报自然不同。做数据探索、创意编程或练习时，默认的动态类型仍然简洁而有表现力。本章专讲函数签名；第 15 章讲类的标注和 `typing` 的其他功能。本章还讨论鸭子类型和名义类型、常见标注类别（约占全章六成）、变长参数以及静态检查的局限。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 这是第二版新增的一整章。类型提示随 Python 3.5 发布，第一版当时已写完。考虑到静态类型系统的局限，作者认为 PEP 484 最好的主意是让类型检查可以渐进引入。
 
-## 关于渐进式类型
+### 关于渐进式类型
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-30c3affdf2-1/">概念 · 渐进式类型与运行时边界</a>
 
@@ -66,7 +68,7 @@ obsidian_layout: complete
 
 有些约束容易表达，有些需要很长的标注，还有一些超出当时工具的能力。原书把递归 JSON 类型当作 2021 年工具支持有限的例子。作者认为，即使测试充分且运行正常，个别标注也可能很难令检查器满意。这样的代码仍可先交付。一个包可以完全不标注，也可以只给公共接口添加标注。导入第三方包或分析个别行遇到工具限制时，可使用局部配置或忽略注释。作者提醒，追求 100% 覆盖率可能使人只为数字标注，并让接口或实现变复杂。[Python 类型规范 · 渐进式类型](https://typing.python.org/en/latest/spec/concepts.html)
 
-## 渐进式类型实战
+### 渐进式类型实战
 
 从简单函数开始，顺着检查器的诊断逐步补标注。原书选用 Mypy 0.910，还提到 pytype、Pyright、Pyre 及 PyCharm 等工具。不同工具对未标注代码的推断、默认诊断级别及错误文字都有区别。作者选择 Mypy 是因为它广为人知，其他工具也可能更适合特定项目。例如原书提到，pytype 可以在没有类型标注的代码库中给出建议，也能生成标注，对未标注代码通常比 Mypy 宽松。本章保留原书的 Mypy 输出，并用已有 Pyright 检查选定典型案例。
 
@@ -89,7 +91,7 @@ def show_count(count, word):
     return f'{count_str} {word}s'
 ```
 
-### 开始使用 Mypy
+#### 开始使用 Mypy
 
 原书先在练习目录安装 Mypy，再检查 `messages.py`。下面是书中 0.910 的命令与输出，安装步骤仅用于说明原实验环境。
 
@@ -122,7 +124,7 @@ def test_show_count_zero():
     assert got == 'no parts'
 ```
 
-### 提高 Mypy 的严格程度
+#### 提高 Mypy 的严格程度
 
 `--disallow-untyped-defs` 要求每个函数的参数和返回值具备完整标注。原书报告三个错误和一条提示。
 
@@ -158,7 +160,7 @@ warn_unused_configs = True
 disallow_incomplete_defs = True
 ```
 
-### 默认参数值
+#### 默认参数值
 
 英文的非规则复数无法通过统一加 `s` 处理，例如 `show_count(3, 'mouse', 'mice')` 应得 `'3 mice'`。作者先写测试，把希望支持的三实参调用写出来。把下面的函数加到 `messages_test.py`，其中的 `show_count` 由示例 8-2 导入。此阶段 `messages.py` 使用已有完整标注的双形参版本。
 
@@ -202,7 +204,7 @@ def show_count(count: int, singular: str, plural: str = '') -> str:
 
 作者建议把这些规则交给工具。flake8 会报告风格问题，blue 采用 Black 的大部分规则重排源码，同时默认选单引号。接着作者解释了偏爱单引号的理由。CPython 的 `repr()` 会在合适时使用单引号，doctest 会比较实际表现形式。作者还提到，blue 的作者之一 Barry Warsaw 共同撰写了 PEP 8，自 1994 年起就是 Python 核心开发者。书稿在 2021 年 7 月复核时，他从 2019 年起就在 Python 指导委员会任职。若使用 Black，`-S` 可关闭字符串规范化，让已有引号样式保留下来。
 
-### 用 None 作默认值
+#### 用 None 作默认值
 
 上例的空串默认值符合 `str`。如果需要显式表示缺省，可以把默认值写成 `None`。原书给出的签名如下。
 
@@ -216,7 +218,9 @@ def show_count(count: int, singular: str, plural: Optional[str] = None) -> str:
 
 `Optional[str]` 描述允许传入的值，`= None` 则允许省略形参。只写 `plural: Optional[str]` 时，调用仍需要这个实参。Python 3.10 起也可用 `str | None = None`。作者认为 `Optional` 这个名字容易让人误以为可以省略实参。Haskell 和 Elm 的类似类型叫作 `Maybe`。从 `typing` 直接导入所需的名称，也能使签名更短。对可变实参，也可利用 `None` 触发调用时初始化，例如为每次调用创建独立列表。参见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-8b39095b8b-1/">函数默认值与调用时初始化</a>。
 
-## 类型由支持的操作界定
+## 按操作定义类型与标注选择
+
+### 类型由支持的操作界定
 
 PEP 483 把一个类型看作一组值和可应用到这些值的一组操作。作者强调，实践中先看操作往往更有用。原书用如下函数提问：哪些对象可以完成 `x * 2`？
 
@@ -337,11 +341,11 @@ Mypy 继续报告 `alert_bird` 的函数体问题，还指出调用 `alert_duck(
 
 第一处缺少标注，原书配置下 Mypy 没有提前看到错误。第二处是错误的实参类型。第三处是函数依赖了标注未承诺的操作。即使某次传 `Duck` 跑通，这个签名仍会误导调用方。在十几行例子里容易沿着调用找到问题；在跨模块、经过多层调用的项目里，一路追查一个参数是从哪里传来的会很费劲，因此提前检查更有价值。作者以 Dropbox、Google、Facebook 为例：它们当时拥有数百万行 Python 代码，投入人员和工具在公司范围推广标注，并在 CI 中持续扩大类型检查的覆盖范围。后面会借助静态协议回到 `double()` 的问题。
 
-## 可用于标注的类型
+### 可用于标注的类型
 
 常见类别有 `Any`、普通类型和类、`Optional` 和 `Union`、泛型容器、抽象基类、可迭代对象、带类型变量的泛型、`Protocol`、`Callable` 以及 `NoReturn`。
 
-### Any 类型
+#### Any 类型
 
 在原书 Mypy 的默认模式里，调用方可把没有标注的 `double` 想象为显式声明了 `Any` 的版本。写出 `Any` 能说明这里缺少具体的静态类型信息。
 
@@ -368,7 +372,7 @@ def double(x: object) -> object:
 
 较抽象的类型通常暴露较少的操作。沿 `object`、`Sequence`、`MutableSequence` 到 `list`，可依赖的操作逐渐增加。原书用「既在顶端又在底端」形容 `Any` 的双向兼容性。它让检查器放行静态类型未知的操作，也就让检查器失去了提前发现这部分非法操作的机会。按当前类型规范，`Any` 表示未知静态类型，能参与宽松的可赋值判断。工具放行后的操作仍要由实际对象完成。[Python 类型规范 · 类型系统概念](https://typing.python.org/en/latest/spec/concepts.html)
 
-#### 子类型关系与渐进式相容
+##### 子类型关系与渐进式相容
 
 设 `T2` 继承 `T1`。声明参数为 `T1` 的函数可以接收 `T2()`，反向则不成立。麻省理工学院教授、编程语言设计者和图灵奖得主 Barbara Liskov 提出的替换原则还有一层行为要求：替换以后，原接口依赖的行为依旧成立。继承关系可以帮助静态推断，遵守行为契约还要看实现。
 
@@ -397,11 +401,11 @@ f2(o1)  # 静态类型错误，此处的空函数体仍能运行
 
 以原书的用词，若 `T2` 是 `T1` 的子类型，则 `T2` 与期望的 `T1` 相容。所有类型都能赋给 `Any`，标成 `Any` 的表达式也可用于期望其他类型的位置。因此 `f3(p: Any)` 可接受 `object()`、`T1()` 或 `T2()`。若 `o4` 的静态类型是 `Any`，把它传给 `f1` 或 `f2` 时，检查器都可放行。当前类型规范把上面有方向的关系称作「可赋值」，此外还定义了对称的「一致性」。两种普通类型分别能与 `Any` 交互，不能由此推出它们存在子类型关系。类型推断可减少局部声明，例如已知 `len()` 返回 `int`，工具就能推断 `len(s) * 10` 的类型。[Python 类型规范 · 可赋值关系](https://typing.python.org/en/latest/spec/concepts.html#the-assignable-to-or-consistent-subtyping-relation)
 
-### 简单类型和类
+#### 简单类型和类
 
 `int`、`float`、`str`、`bytes` 和具体类可以直接标注，包括前文的 `FrenchDeck`、`Vector2d` 和本章的 `Duck`。抽象基类也可作为契约。Python 的数值标注有实用约定：静态上可把 `int` 用在期望 `float` 的位置，也可把 `int` 或 `float` 用在期望 `complex` 的位置。运行时这三个内置类之间没有这种名义继承，传入整数也不会自动转成浮点数。 [PEP 484 · 数值塔](https://peps.python.org/pep-0484/#the-numeric-tower)
 
-### Optional 和 Union
+#### Optional 和 Union
 
 `Optional[str]` 是 `Union[str, None]` 的简写。Python 3.10 起也能写 `str | None` 或 `str | bytes`。由可用于运行时检查的类组成的联合，可作 `isinstance(x, int | str)` 或 `issubclass(cls, int | str)` 的第二个实参。`ord(c: str | bytes) -> int` 展示了参数接受多种类型的情况。长度还必须是 1，本章的标注无法写出这个约束。这个签名是原书的简化版，CPython 运行时也接受长度为 1 的 `bytearray`。词法分析器也可能要返回多种类型。
 
@@ -418,7 +422,7 @@ def parse_token(token: str) -> Union[str, float]:
 
 Python 3.10 起，返回类型也可以写成 `str | float`。在表达式求值器中，`parse_token('3.5')` 得到浮点数，`parse_token('total')` 得到字符串。调用方若要做只适用于其中一种类型的操作，须先判别结果。若传入 `str` 就返回 `str`，传入 `bytes` 就返回 `bytes`，简单的输入和输出联合丢掉了这种对应关系，宜用类型变量或重载。嵌套联合会摊平，重复项会被合并，例如 `Union[A, B, Union[C, D, E]]` 的意义和扁平形式相同。单项 `Union[int]` 会直接化简为 `int`。按数值静态兼容规则，对只需要浮点接口的形参写 `float` 已允许传入整数。[Python 标准库 · Union](https://docs.python.org/3.10/library/typing.html#typing.Union)
 
-### 泛型容器
+#### 泛型容器
 
 Python 的许多容器可以混装元素。实际程序通常希望这些元素至少共有某项操作。泛型可带上类型参数限制接口所处理的元素。ABC 语言曾要求列表内所有元素与首项同型，Python 在运行时并无此限制。
 
@@ -431,7 +435,7 @@ def tokenize(text: str) -> list[str]:
 
 `list[str]` 承诺返回列表内的每项都是字符串。未指定参数的 `list` 在原书讨论的 Mypy 默认模型里可理解为 `list[Any]`。PEP 585 给标准容器加入下标式泛型写法，例如 `list`、`set`、`frozenset`、`deque`、`Container`、`Collection`、`Sequence`、`MutableSequence`、`Set` 和 `MutableSet`。元组与映射有更丰富的参数形式。Python 3.10 时，`array.array` 的构造类型码和数值范围很难在标注里完整表示；例如类型码 `'B'` 只能存 0 至 255 的整数，传入越界值可能触发 `OverflowError`。
 
-#### 旧版兼容与已弃用的容器别名
+##### 旧版兼容与已弃用的容器别名
 
 在 Python 3.7 和 3.8 中，`from __future__ import annotations` 可以延后普通注解的求值，让工具读到 `list[str]`。这不等于旧版运行时能够计算任意位置的 `list[str]`。在 Python 3.6 和更早版本，可用 `typing.List`。
 
@@ -481,11 +485,11 @@ Python 3.14 仍提供表 8-1 中的别名。当前文档说明暂未计划移除
 </aside>
 
 
-### 元组类型
+#### 元组类型
 
 下面分别标注三种用法。元组可以作为固定字段的记录、字段有名字的记录，也可以作为长度不定的不可变序列。
 
-#### 元组作为记录
+##### 元组作为记录
 
 固定长度的异构记录逐项标注。例如 `tuple[str, float, str]` 可标注由城市名、人口、国家组成的 `('Shanghai', 24.28, 'China')`。以下用两个浮点数表达经纬度。原书执行示例 8-11 后得到如下结果。
 
@@ -516,7 +520,7 @@ def geohash(lat_lon: tuple[float, float]) -> str:
 </aside>
 
 
-#### 元组作为具名字段的记录
+##### 元组作为具名字段的记录
 
 对于字段较多或反复使用的记录，作者推荐第 5 章的 `typing.NamedTuple`。
 
@@ -547,7 +551,7 @@ def display(lat_lon: tuple[float, float]) -> str:
     return f'{abs(lat):0.1f}°{ns}, {abs(lon):0.1f}°{ew}'
 ```
 
-#### 元组作为不可变序列
+##### 元组作为不可变序列
 
 同类型、长度不定的元组用 `tuple[int, ...]`。这里的省略号是三个 ASCII 句点，长度可为零。原书写了至少一个元素，此处依据规范修正。Python 3.10 里的这套写法还不能直接描述长度任意、各位置类型不同的模式。未参数化的 `tuple` 可以理解为 `tuple[Any, ...]`。若长度固定且各位置类型不同，按位置列出每项类型。 [Python 类型规范 · 元组](https://typing.python.org/en/latest/spec/tuples.html)
 
@@ -589,7 +593,7 @@ def columnize(
 
 原实现对空序列使用默认列数时会取到 0，除法随即失败。如果业务允许空序列，可以先返回空表，并另行校验负列数。
 
-### 泛型映射
+#### 泛型映射
 
 映射有键和值两个参数，如 `dict[str, set[str]]`。Python 3.9 起，`dict` 及标准库中的相关映射支持这种形式。原书在这里改写第 4 章的字符名搜索，给第 21 章的服务器端使用做准备。倒排索引以名字中的单词为键，以包含该词的字符集合为值。
 
@@ -630,7 +634,7 @@ def name_index(start: int = 32, end: int = STOP_CODE) -> dict[str, set[str]]:
 
 这里检查集合内容，所以输出不依赖集合的显示顺序。`tokenize` 是生成器函数，返回值标为 `Iterator[str]`。原书的 Mypy 曾对没有标注的空字典发出 `Need type annotation for 'index'`，于是明确写下键和值的类型。`:=` 将 `unicodedata.name()` 的结果赋给 `name`，然后判断同一个返回值的真值。结果是空串时，条件为假，索引不会更新。赋值表达式的更多规则见 PEP 572。如果字典用作记录，且值的类型由不同的字符串键决定，第 15 章会介绍 `TypedDict`。[PEP 572 · Assignment Expressions](https://peps.python.org/pep-0572/)
 
-### 抽象基类
+#### 抽象基类
 
 > 发送时保守，接收时宽容。<br>
 > ——Postel 鲁棒性原则
@@ -652,11 +656,11 @@ def name2hex(name: str, color_map: dict[str, int]) -> str:
     ...
 ```
 
-#### 数值塔的局限
+##### 数值塔的局限
 
 `numbers` 按 PEP 3141 定义了从一般到具体的一列抽象基类。`Number`、`Complex`、`Real`、`Rational`、`Integral`。这些类适用于部分运行时检查，静态工具通常无法把它们当作内置数值之间的替代规则。作者给出三种办法：使用 `int`、`float`、`complex` 的静态约定，明确列出 `float | Decimal | Fraction` 等联合，或用 `SupportsFloat` 等协议表达能力。后者在第 13 章继续讨论。 [PEP 484 · 数值塔](https://peps.python.org/pep-0484/#the-numeric-tower)
 
-### Iterable
+#### Iterable
 
 `math.fsum` 的类型存根接收 `Iterable[float]`。Typeshed 用 `.pyi` 文件为静态工具提供许多标准库与第三方接口的签名，其中不需要实现代码，近似 C 的头文件。原书版本的存根如下。按 PEP 484 的旧约定，`__seq` 表示仅限位置参数。
 
@@ -696,11 +700,11 @@ from typing import TypeAlias
 FromTo: TypeAlias = tuple[str, str]
 ```
 
-#### Iterable 和 Sequence 的选择
+##### Iterable 和 Sequence 的选择
 
 `fsum` 与 `zip_replace` 都要消费完输入才能交出结果。无限输入可能导致不终止，内存是否持续增长取决于算法和数据。传入生成器可省去事先构建大列表的开销。`columnize` 则既需要 `len()`，也需要切片，所以选 `Sequence`。在返回端可按接口承诺区分只保证可迭代的 `Iterable` 和可调用 `next()` 的 `Iterator`。第 17 章会详述。
 
-### 参数化泛型与 TypeVar
+#### 参数化泛型与 TypeVar
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0af557f6fb-1/">概念 · TypeVar 与 Protocol 的接口约束</a>
 
@@ -752,7 +756,7 @@ def mode(data: Iterable[float]) -> float:
 <span class="terminal-output">&#39;red&#39;</span></code></pre>
 
 
-#### 带取值约束的 TypeVar
+##### 带取值约束的 TypeVar
 
 原书先用 `NumberT` 让工具从列出的类型中求解。这曾是 2020 年 5 月 25 日 Typeshed 使用的签名。
 
@@ -772,7 +776,7 @@ def mode(data: Iterable[NumberT]) -> NumberT:
 
 标准库的 `statistics.mode(['red', 'blue', 'blue', 'red', 'green', 'red', 'red'])` 也能返回 `'red'`。把 `str` 加进候选后，`NumberT` 名不副实，而且仍无法枚举所有可哈希类型。
 
-#### 带上界的 TypeVar
+##### 带上界的 TypeVar
 
 将签名写成 `mode(data: Iterable[Hashable]) -> Hashable` 可以约束输入，却让结果只能用 `Hashable` 的接口处理。使用 `bound=Hashable`，既保留上界，又让工具把调用时得到的具体元素类型用于返回值。
 
@@ -802,7 +806,7 @@ def mode(data: Iterable[HashableT]) -> HashableT:
 </aside>
 
 
-#### 预定义的 AnyStr
+##### 预定义的 AnyStr
 
 本笔记版本中的 `AnyStr` 可理解为 `TypeVar('AnyStr', bytes, str)`。在同一签名多处复用它，目的是让输入和输出都根据一次调用选用 `bytes` 或都用 `str`。这与让每处各自接受 `str | bytes` 的含义不同。接下来用 `Protocol` 描述更一般的约束。
 
@@ -814,7 +818,7 @@ def mode(data: Iterable[HashableT]) -> HashableT:
 </aside>
 
 
-### 静态协议
+#### 静态协议
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0af557f6fb-1/">概念 · TypeVar 与 Protocol 的接口约束</a>
 
@@ -967,7 +971,7 @@ Pyright 1.1.410 的存根把 `tuple.__lt__` 的比较对象声明为仅限位置
 
 协议的优势是可描述既有类及第三方类，符合签名的 `str`、`tuple`、`float` 等类型不用改源码就可满足它。普通鸭子类型本来也能这样写，只是对静态工具而言，原本隐含的需求现在可以显式检查。第 15 章讨论重载时还会把协议与类型变量结合。可以练习给前面的 `double()` 写一个约束 `__mul__` 的协议，原书参考解法在第 13 章。
 
-### Callable
+#### Callable
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-93e7a4d544-1/">概念 · Callable 的协变与逆变</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7dfd634861-1/">先修 · 高阶函数与回调接口</a>
 
@@ -990,7 +994,7 @@ def input(__prompt: Any = ...) -> str: ...
 
 用 `Callable[[A, B], R]` 写出的形参按位置使用，无法指定关键字名和默认值。若只约束返回值，可写 `Callable[..., R]`。要具体约束关键字名和签名，可以声明带 `__call__` 的协议。到 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-93e7a4d544-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E6%9B%BF%E6%8D%A2%E9%80%9A%E7%9F%A5%E5%9B%9E%E8%B0%83%E6%97%B6%E4%BF%9D%E7%95%99%E5%85%B3%E9%94%AE%E5%AD%97">通知回调实操</a>，比较 `urgent` 名字及默认值改变后的调用结果。[Python 类型规范 · 回调协议](https://typing.python.org/en/latest/spec/callables.html#callback-protocols)
 
-#### Callable 类型的变型
+##### Callable 类型的变型
 
 原书用温控系统示范：`update` 从探头读取温度，再调用显示组件。探头无实参并返回温度，显示组件接收一个温度并返回 `None`。
 
@@ -1031,7 +1035,7 @@ update(probe_ok, display_ok)   # OK
 
 用实参方向复述就是：能处理任意浮点输入的显示函数，也能供只传整数的调用方使用。反过来，要求整数的显示函数无法替换保证能处理浮点输入的显示函数。第 15 章会进一步讨论协变、逆变和不变。例如可变的 `list[T]` 通常不变。`list[int]` 无法赋给一个期待可以追加浮点数的 `list[float]` 变量； `list[complex]` 同样不能替代，因为使用方可能对元素执行大小比较。
 
-### NoReturn
+#### NoReturn
 
 `NoReturn` 标记一个不会正常返回的函数。例如 `sys.exit()` 会抛出 `SystemExit`。原书引用的存根如下。
 
@@ -1041,7 +1045,9 @@ def exit(__status: object = ...) -> NoReturn: ...
 
 双下划线表示静态意义上的仅限位置。等号后的省略号表示存在默认值，存根省略其细节。`object` 已包含 `None`，无需再写 `Optional[object]`。第 24 章示例 24-6 也用 `NoReturn` 标注一个构造详细消息并抛出 `AttributeError` 的方法。标准库中不少函数用这种方式标注正常路径不会返回，例如始终会抛出异常的错误处理函数。标为 `-> None` 的函数则可以正常完成，并返回 `None`。
 
-## 标注仅限位置和变长参数
+## 参数签名与运行时测试
+
+### 标注仅限位置和变长参数
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2028749f45-1/">先修 · 函数签名与实参绑定</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E5%87%BD%E6%95%B0%E7%B1%BB%E5%9E%8B%E6%8F%90%E7%A4%BA%E9%80%9F%E6%9F%A5">速查 · 函数类型提示</a>
 
@@ -1078,7 +1084,7 @@ def tag(
     ...
 ```
 
-## 不完美的类型与扎实的测试
+### 不完美的类型与扎实的测试
 
 大型代码库的维护者报告，静态检查提前发现了许多问题，让修复变得更便宜。作者熟悉的公司早在采用静态类型前就广泛推行自动测试。他在这里区分检查器的两种失误。
 
@@ -1089,7 +1095,7 @@ def tag(
 
 普通的类型提示也无法保证「数量是大于零的整数」或「标签由 6 到 12 个 ASCII 字母组成」。此类业务规则仍需要运行时校验和测试。把检查器与测试运行器、lint 工具一起放进 CI，有助于从不同角度降低失败率。无论是否写了标注，测试都能直接操作 Python 代码的实际输入、输出和副作用。这个小节的标题和讨论受 Bruce Eckel 的《Strong Typing vs. Strong Testing》启发。文章还收录在 Joel Spolsky 编选的《The Best Software Writing I》（Apress）中。Eckel 喜欢 Python，也写过 C++、Java、Scala 和 Kotlin 方面的书。他在学习 Python 之前支持静态类型，后来认为，在双方都有充分单元测试的前提下，Python 程序同样可以达到 C++、Java 或 C# 程序的稳健程度，而 Python 的测试通常写得更快。第 15 章继续讲泛型类、变型、重载和类型断言。本笔记其他章节的许多例子也会继续使用标注。这里说的类型断言是 `cast()`，运行时不会替值做转换。
 
-## 本章小结
+### 本章小结
 
 本章先用 Mypy 的诊断引导给函数逐步添加标注，再对比传统鸭子类型和名义类型的适用场景。集合、元组及可调用对象等熟悉的类型，都能用泛型语法写得更精确。许多旧的 `typing` 集合名是为了标准类型尚不可参数化时准备的替代写法。
 
@@ -1100,19 +1106,19 @@ def tag(
 > 我不喜欢那种仿佛有义务随时添加类型提示的 Python。类型提示确实有它的位置，也有很多时候并不值得用。能够自行选择，是很好的事。<br>
 > ——Guido van Rossum
 
-## 延伸阅读
+### 延伸阅读
 
 Bernát Gábor 在《The state of type hints in Python》主张，当单元测试值得写时，类型提示也值得用。作者喜爱测试，但探索性编程时认为两者都可能拖慢思路。他还推荐 Geir Arne Hjelle 的《Python Type Checking (Guide)》和 Claudio Jolowicz 的《Hypermodern Python Chapter 4: Typing》，后者也谈运行时类型验证。
 
 想深入了解，Mypy 文档有教程、速查和常见问题，对其他检查器的用户也有价值。 `typing` 模块文档适合快速查阅，PEP 483 用可调用类型讲解变型，其他相关 PEP 面向核心开发者，读起来需要较多背景。第 15 章末的表 15-1 汇总截至 2021 年末的 PEP 背景。原书也推荐索引《Awesome Python Typing》。 [Mypy 文档](https://mypy.readthedocs.io/) · [PEP 483](https://peps.python.org/pep-0483/)
 
-## 作者题外话
+### 作者题外话
 
-### 骑车就好
+#### 骑车就好
 
 Grant Petersen 在《Just Ride》里建议忘掉超轻但不舒服的自行车、耀眼的骑行服和硬底锁鞋。也可以放下没完没了地刷里程的念头，像小时候那样骑上车，享受骑行本身。作者借此说，如果编程只是工作中的工具、学习方式或爱好，未必需要到处加类型提示。动手写程序即可。
 
-### 类型对思维方式的影响
+#### 类型对思维方式的影响
 
 作者担心强制标注会影响 Python 编码风格。他承认多数 API 的使用者会受益于类型提示，不过 Python 的魅力之一是一个简单而有力的函数能胜过一整套 API。 `max()` 就是例子。第 15 章展示其标注需要 14 行，还不包括辅助的 `Protocol` 和 `TypeVar` 定义。如果库强制要求全面标注，他担心有些开发者会因此放弃设计这样灵活的函数。
 
@@ -1156,15 +1162,15 @@ Headers = Union[
 
 作者也举了 SQLAlchemy，说明元编程在当时给分析带来的压力。这些技术固然也会被滥用，但不少 Python 库好用，恰恰得益于这些动态能力。他关心学习系统的一次性成本，也关心持续维护标注的成本。动态解包若必须把实参逐项写出来，会令他想起早年的 Turbo Pascal。严格覆盖率还可能促使团队用代码生成减少样板。不同项目和场景容许例外是合理的。图灵奖得主、面向对象编程的先驱 Alan Kay 说，作为数学家，他很喜欢类型系统这个想法，但还没见过覆盖范围足够广的类型系统。作者因此感谢 Guido 将 Python 的类型标注做成可选功能，并主张按需使用，让团队为合理例外保留余地。
 
-### 鸭子类型的好处
+#### 鸭子类型的好处
 
 作者习惯用鸭子类型思考。静态鸭子类型让开发者可以先做一部分检查，并保留不少灵活性。在 PEP 544 之前，他觉得整套标注方式不太符合 Python 的习惯；`typing.Protocol` 让这个局面取得平衡。
 
-### 泛型还是特化？
+#### 泛型还是特化？
 
 「泛型」一词在 Python 里听起来有些倒置。运行时一份普通列表可以装任意对象，而 `list[str]` 是更具体的静态承诺。在 Java 的历史语境里，这个词有另一层意思。Java 1.5 前，普通集合通过 `Object` 接收并返回引用，取出后若要按更具体的类型使用，就得做类型强制转换。数组当时已有自己的元素类型。到了 Java 1.5，集合可以用类型参数表达元素类型，因此称为泛型。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 为什么 `def f(x: int) -> int` 无法保证收到的实际参数是正整数？
 2. `Any` 和 `object` 都能接收各种对象。为什么只有其中一个可让检查器放过 `x * 2`？

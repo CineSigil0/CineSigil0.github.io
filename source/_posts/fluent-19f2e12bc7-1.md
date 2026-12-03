@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-3cc2f7b41c-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d4fae7d77b-1/">下一章</a>
 
-## 本章重点线索
+## 名称绑定、对象身份与别名
+
+### 本章重点线索
 
 - 先读赋值的右侧，跟踪名字如何绑定到对象。用 `is` 和 `==` 分别判断身份与内容。
 - 画出容器的引用关系，判断浅拷贝后哪些修改会传播，哪些只影响一个外层容器。
@@ -39,11 +41,11 @@ obsidian_layout: complete
 
 这一章或许有点干，但不少实际程序里的隐蔽错误都牵涉这些基础行为。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 本章的主题基础且稳定。第二版新增用 `is` 检查哨兵的例子，以及「如何选择 == 和 is」一节末尾关于误用 `is` 的提醒。本章原放在第四篇，作为「面向对象惯用法」的开头。作者认为它更适合给第二篇「数据结构」收尾，因此提前了。第一版的「弱引用」一节移到了 fluentpython.com。
 
-## 变量如标签
+### 变量如标签
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-bd12865425-1/">概念 · 引用与别名</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E5%AF%B9%E8%B1%A1%E5%BC%95%E7%94%A8%E4%B8%8E%E5%A4%8D%E5%88%B6">速查 · 对象引用与复制</a>
 
@@ -103,7 +105,7 @@ Stein 教授谈赋值时会有意区分两个说法。拿模拟里的跷跷板�
 
 同一个对象可以有多个名字。发生这种情况时，便形成了别名。
 
-## 身份、相等与别名
+### 身份、相等与别名
 
 Lewis Carroll 是 Charles Lutwidge Dodgson 教授的笔名。两个名字指的是同一个人。用 Python 表示这一关系如下。
 
@@ -143,7 +145,7 @@ Lewis Carroll 是 Charles Lutwidge Dodgson 教授的笔名。两个名字指的�
 
 编程时常用 `is` 直接比较身份。技术审阅者 Leonardo Rochael 常在调试时用 `id()`。例如两个对象的 `repr()` 输出看起来一样，却需要判断它们是不是同一个对象。引用若分处不同栈帧，没法在一处直接写 `is` 来比较，就可以分别查看两个仍然存活的对象的 ID。
 
-### 如何选择 == 和 is
+#### 如何选择 == 和 is
 
 `==` 按类型实现的相等规则比较对象，`is` 比较身份。多数业务问题关心值是否相等，`==` 因此更常用。检查变量是否绑定到单例时，典型写法是 `x is None`，否定形式是 `x is not None`。独一无二的哨兵也按身份检查。
 
@@ -159,7 +161,7 @@ def traverse(nodes):
 
 上面把原书哨兵片段补成了可运行的迭代函数。例如 `list(traverse([1, None, END_OF_DATA, 2]))` 得到 `[1, None]`，因为 `None` 在这里是有效数据。`is` 不能被类重载，直接比较身份。`==` 走富比较协议，可能根据 `NotImplemented` 尝试另一侧。若双方都未提供比较结果，最终按身份判断。`is` 无需调用这些方法，大型或嵌套容器的 `==` 则可能递归检查许多条目。判断业务值、字符串或整数是否相等时，用 `==`。
 
-### 元组的相对不可变性
+#### 元组的相对不可变性
 
 元组、列表、字典和集合都保存对象引用。扁平序列如 `str`、`bytes` 和 `array.array` 则直接以紧凑方式保存相应的数据。元组的槽位固定，但槽位指向的可变对象仍可变。因而元组比较时看到的值可能发生变化。
 
@@ -184,7 +186,9 @@ def traverse(nodes):
 
 复制的意义依赖对象的边界。新外层容器往往与原容器相等，但是否需要复制内部对象，要看需求。
 
-## 默认是浅拷贝
+## 浅拷贝与函数参数传递
+
+### 默认是浅拷贝
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-887b2ff8e8-1/">概念 · 浅拷贝、深拷贝与接口边界</a>
 
@@ -250,7 +254,7 @@ print('l2:', l2)
 
 浅拷贝容易做，接下来看看需要更深层隔离时如何处理。
 
-### 任意对象的深拷贝与浅拷贝
+#### 任意对象的深拷贝与浅拷贝
 
 浅拷贝有时就足够。有时则希望副本不再共享会被改动的内部对象。`copy` 模块提供 `copy()` 和 `deepcopy()`，可对各种对象按其复制协议进行浅拷贝和深拷贝。先定义一辆校车，可接送乘客。
 
@@ -340,7 +344,7 @@ class Bus:
 
 引用共享也解释了函数参数的绑定方式，以及为何可变默认值容易出问题。
 
-## 函数参数是引用
+### 函数参数是引用
 
 Python 的参数传递方式常被称为**共享传参**（call by sharing）。JavaScript、Ruby 等面向对象语言中也可见相似语义。Java 的对象引用实参也类似，Java 的基本类型则按值传递。可以想象每个形参得到相应引用的一份副本，调用时新建的局部名字与调用方访问的是同一个对象。
 
@@ -375,7 +379,7 @@ Python 的参数传递方式常被称为**共享传参**（call by sharing）。
 
 整数 `x` 和元组 `t` 对应的调用方绑定保持原样。列表 `a` 的内容却变了，因为列表的增强加法支持原地扩展。下一个问题是参数默认值。
 
-### 可变对象作默认值的陷阱
+#### 可变对象作默认值的陷阱
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-8b39095b8b-1/">概念 · 函数默认值与调用时初始化</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-24fe1bac40-1/">对照 · 数据类的默认工厂</a>
 
@@ -440,7 +444,7 @@ class HauntedBus:
 
 这就是为何通常以 `None` 作为可能接收可变对象的参数的默认值。示例 6-8 中，省略乘客时创建新的空列表。如果提供了乘客列表，则另建一份副本。为什么显式传值也值得复制？下一节会解释。
 
-### 可变实参的防御性处理
+#### 可变实参的防御性处理
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-887b2ff8e8-1/">工程应用 · 输入复制的边界</a>
 
@@ -502,7 +506,9 @@ def __init__(self, passengers=None):
 
 现在看看 Python 最容易被误解的语句之一：`del`。
 
-## del 与垃圾回收
+## 引用释放与不可变对象复用
+
+### del 与垃圾回收
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-380867c2ce-1/">概念 · 对象可达性与资源释放</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-172433ffc3-1/">先修 · 上下文管理器</a>
 
@@ -558,7 +564,7 @@ CPython 主要靠引用计数追踪对象。对普通对象，强引用计数降
 
 将 `s1` 传给 `finalize` 后，后者用**弱引用**观察它。因此，即使 `finalize` 还在观察目标，只要目标没有其他强引用，也可以被回收。缓存可以利用同一性质保存对象的弱引用，使对象的寿命由缓存之外的使用者决定。`ender.alive` 表示终结器是否仍可运行。显式调用终结器也能使它变为不活跃，进程退出时仍活跃的终结器默认也会调用。示例 6-16 观察的是目标被回收时的那条路径。弱引用用在较专门的场合，作者因此把第一版的这一专题移到配套网站。 [Python 标准库 · weakref.finalize](https://docs.python.org/3.10/library/weakref.html#weakref.finalize) · [作者配套阅读 · Weak References](https://www.fluentpython.com/extra/weak-references/)
 
-## 不可变对象的复用技巧
+### 不可变对象的复用技巧
 
 
 <aside class="fluent-callout" data-kind="note"><strong>选读</strong>
@@ -609,7 +615,7 @@ CPython 主要靠引用计数追踪对象。对普通对象，强引用计数降
 
 这些优化节省内存和运行开销。原书作者还提醒，这类细节适合闲谈，不适合充当面试或认证题的核心，值得考查的 Python 知识还有很多。
 
-## 本章小结
+### 本章小结
 
 每个 Python 对象都有身份、类型和值。通常随时间变化的是可变对象的值。身份在对象存续期间保持稳定。某些对象确实允许在严格条件下重新赋值 `__class__`，但这属于特殊机制。
 
@@ -625,7 +631,7 @@ CPython 主要靠引用计数追踪对象。对普通对象，强引用计数降
 
 CPython 通常在普通对象的引用计数归零时立即清理。无法从外部到达的引用环也可能被循环垃圾回收器处理。例如，一个类想追踪有哪些实例仍然存活，同时不延长任何实例的寿命。这时可以用 `weakref` 的 `WeakValueDictionary`、`WeakKeyDictionary`、`WeakSet` 或 `finalize`。详见作者配套的《Weak References》。
 
-## 延伸阅读
+### 延伸阅读
 
 《Python 语言参考》的「数据模型」开头说明对象身份与值。《Core Python》系列的作者 Wesley Chun 在 EuroPython 2011 的演讲《Understanding Python’s Memory Model, Mutability, and Methods》也讲了本章主题和特殊方法。Doug Hellmann 的《copy – Duplicate Objects》与《weakref—Garbage-Collectable References to Objects》涵盖复制和可回收引用。
 
@@ -633,15 +639,15 @@ CPython 通常在普通对象的引用计数归零时立即清理。无法从外
 
 维基百科有字符串驻留词条，也介绍了开篇引用的《Haddocks’ Eyes》。后者还被逻辑学和哲学著作引用，用来讨论名字是符号，可用于标识对象，也能给另一个名字命名。
 
-## 作者题外话
+### 作者题外话
 
-### 平等对待对象
+#### 平等对待对象
 
 作者先学了 Java，一直觉得它的 `==` 对对象不够顺手。程序通常更关心内容相等，而 Java 对引用类型的 `==` 检查是否指向同一对象。即便只是比较字符串，也常要用 `.equals`。从 `null` 调用它还会抛空指针异常。既然 Java 为字符串重载了 `+`，作者不禁问，为何不也为比较重载 `==`？
 
 Python 把两件事分别交给 `==` 和 `is`。自定义类可以用 `__eq__` 指定实例的相等语义。沿用 `object` 的默认规则时，普通实例以身份为准。`None` 也是 Python 中的对象。这些差别是作者在 1998 年 9 月某个下午读完《Python 教程》、从 Java 转向 Python 的原因之一。
 
-### 可变性
+#### 可变性
 
 如果所有 Python 对象都不可变，本章大部分讨论就不必这么复杂。对于两个将来都不会变化、值又相等的对象，通常共享或各存一份都一样，这也是驻留字符串可行的原因。状态可变时，身份与共享关系更容易影响程序结果。
 
@@ -649,7 +655,7 @@ Python 把两件事分别交给 `==` 和 `is`。自定义类可以用 `__eq__` �
 
 多线程中直接修改共享对象且缺少适当同步，可能破坏数据。同步设计不当又可能死锁。Erlang 语言及其平台以提高高并发分布式应用的可用时间为目标，电信交换机就是一例。Elixir 运行在这个平台上，两者都选择了默认不可变的数据。
 
-### 对象销毁与垃圾回收
+#### 对象销毁与垃圾回收
 
 Python 没有直接销毁对象的操作。可随时强行销毁对象会让已有引用的行为难以定义。CPython 的引用计数便于实现，但单靠引用计数无法处理引用环。因此在 2000 年 10 月发布的 CPython 2.0 中增加了分代垃圾回收器。
 
@@ -668,11 +674,11 @@ with open('test.txt', 'wt', encoding='utf-8') as fp:
 
 作者从 Thomas Perl 的《Python Garbage Collector Implementations: CPython, PyPy and GaS》了解到这些实现差异。文件清理时机、缓冲刷新及写入是否已落盘是不同问题。
 
-### 参数传递：共享传参
+#### 参数传递：共享传参
 
 有人把 Python 参数传递描述为「按值传递，只不过传的值是引用」。这能表达部分行为，却容易和旧语言里的按值复制整个实参、或按引用直接改变调用方变量混淆。在 Python 中，形参自己的绑定与调用方分开，两者可以共享同一个对象。对共享的可变对象原地修改，调用方能看见。重新绑定形参名，则不会重新绑定调用方的变量。作者在 Michael L. Scott 的《Programming Language Pragmatics》第 3 版第 8.3.1 节读到相关讨论后，采用了「共享传参」这个称呼。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 执行 `b = a` 后，通过 `a` 追加元素，为什么 `b` 也看得见？如果改为 `a = []` 呢？
 2. 两个字典 `a == b`，能否推出 `a is b`？用什么运算符检查专门的哨兵对象？

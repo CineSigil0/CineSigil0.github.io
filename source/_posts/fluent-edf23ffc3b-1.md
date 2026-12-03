@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-cedf2cb169-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a162247a69-1/">下一章</a>
 
-## 本章重点线索
+## 装饰器的执行时机与作用域
+
+### 本章重点线索
 
 - 遇到 `@decorator`，先问什么时候应用装饰器，哪个对象最后绑定到函数名。
 - 跟踪 `series.append()` 和 `count += 1`，区分修改对象与重新绑定名字。
@@ -37,11 +39,11 @@ obsidian_layout: complete
 
 本章的目标是解释函数装饰器究竟怎样运行，从简单的注册装饰器讲到较复杂的带参装饰器。先看装饰语法何时执行、局部变量如何判定、闭包为何存在，以及 `nonlocal` 解决的具体问题。随后实现保留调用行为的包装器，使用标准库的 `cache`、`lru_cache`、`singledispatch`，最后实现带参数的装饰器。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 Python 3.9 新增了 `functools.cache`，写法比传统的 `lru_cache` 简单，本版先介绍它，再介绍 3.8 起简化的 `lru_cache` 用法。单分派一节扩充了从 Python 3.7 起可用的标注式注册。带参数的装饰器增加了一个基于类的例子。装饰器增强的策略模式移到了第二篇末尾的第 10 章，与其他用可调用对象实现的策略模式放在一起。
 
-## 装饰器入门
+### 装饰器入门
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-3367185111-1/">概念 · 装饰器的执行时机与包装契约</a>
 
@@ -84,7 +86,7 @@ target = decorate(target)
 
 `deco` 返回内部函数 `inner`，所以之后调用 `target()` 会执行 `inner`。装饰器也能像其他可调用对象一样显式调用，在运行中改变程序行为时有时更方便。关键是把定义时应用装饰器与后来调用绑定后的函数区分开。
 
-## Python 何时执行装饰器
+### Python 何时执行装饰器
 
 模块顶层的定义在首次普通导入执行模块代码时运行，装饰器也随之应用。若被装饰的 `def` 在另一个函数体内，外层函数每次执行到该定义时都会应用一次。实际执行时机取决于控制流何时到达这条定义。
 
@@ -157,7 +159,7 @@ if __name__ == '__main__':
 <span class="terminal-output">[&lt;function f1 at 0x...&gt;, &lt;function f2 at 0x...&gt;]</span></code></pre>
 
 
-### 注册装饰器
+#### 注册装饰器
 
 本例有两处教学上的简化：装饰器与目标函数放在同一模块，且装饰器直接返回原函数。在实际框架里，装饰器通常由另一模块提供，常用于登记路由处理器等可调用对象。例如，框架可把 URL 和负责处理相应 HTTP 请求的函数一起放进路由表。注册有时会返回原函数，有时还会替换它。第 10 章将把这个做法用于策略模式。大多数包装式装饰器会返回内部函数；理解它能怎样访问原函数，需要先看作用域。
 
@@ -169,7 +171,7 @@ if __name__ == '__main__':
 </aside>
 
 
-## 变量作用域规则
+### 变量作用域规则
 
 **示例 9-3 · 读取局部变量和模块全局变量**
 
@@ -233,7 +235,7 @@ if __name__ == '__main__':
 
 模块全局包括模块顶层绑定的名字；函数局部包括形参和函数体内绑定的名字。后面还要讨论包围函数中供内部函数使用的名字。
 
-### 对照字节码
+#### 对照字节码
 
 `dis` 可以反汇编 CPython 的字节码。指令偏移和调用指令随版本变化。下列演示从当前 Python 3.10.13 的反汇编中筛选 `b` 的读写，和原书要找的指令相同。
 
@@ -294,7 +296,9 @@ if __name__ == '__main__':
 
 也可以在运行代码前检查编译器是否把 `b` 归为局部名字。<a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b752251b41-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E4%BB%8E%E7%AC%A6%E5%8F%B7%E8%A1%A8%E6%8E%92%E6%9F%A5%E5%B1%80%E9%83%A8%E5%8F%98%E9%87%8F%E9%94%99%E8%AF%AF">符号表实操</a>对照了一个自由变量与一个尚未绑定的局部变量。
 
-## 闭包
+## 闭包变量、nonlocal 与名称查找
+
+### 闭包
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b752251b41-1/">概念 · 闭包单元与 nonlocal</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-42dd33574b-1/">先修 · 调用栈与帧</a>
 
@@ -392,7 +396,7 @@ def make_averager():
 </aside>
 
 
-## nonlocal 声明
+### nonlocal 声明
 
 只维护数量和累计和就能计算平均值，本来无需保存全部历史。下面的第一次尝试会失败。
 
@@ -443,7 +447,7 @@ def make_averager():
 
 这个实现每次只更新累计值和计数。与按次遍历完整历史的版本相比，它只保留固定数量的状态，并省去每次重新求和。 [PEP 3104](https://peps.python.org/pep-3104/)
 
-## 变量查找逻辑
+### 变量查找逻辑
 
 编译普通函数时，编译器先判断函数中出现的 `x` 属于哪个作用域。原书在审阅者 Leonardo Rochael 的建议下把规则归纳如下。
 
@@ -454,7 +458,9 @@ def make_averager():
 
 这几层常简称为 LEGB，依次是 Local、Enclosing、Global、Builtins。全局名字空间按模块分开。[Python 语言参考 · 名字绑定与解析](https://docs.python.org/3.10/reference/executionmodel.html#naming-and-binding)
 
-## 实现简单的装饰器
+## 实现装饰器与标准库工具
+
+### 实现简单的装饰器
 
 示例 9-14 用 `time.perf_counter()` 取两个时点之差，并打印调用实参与返回值。
 
@@ -515,7 +521,7 @@ if __name__ == '__main__':
 <span class="terminal-output">6! = 720</span></code></pre>
 
 
-### 它是怎样工作的
+#### 它是怎样工作的
 
 可以把定义理解为 `factorial = clock(factorial)`。最初的包装器中，`factorial.__name__` 读到 `'clocked'`。每次调用先记录开始时刻，再调用原函数，随后计算耗时、格式化日志、返回结果。原函数若抛异常，执行会在调用行中断，此版不会打印日志。如果需要失败也记录耗时，可以在包装器里使用合适的 `try/finally`。
 
@@ -580,11 +586,11 @@ def clock(func):
 
 这种为原调用增加职责的写法能与设计模式作类比，作者在章末进一步区分两者。
 
-## 标准库中的装饰器
+### 标准库中的装饰器
 
 `property`、`classmethod`、`staticmethod` 都适合装饰方法，分别在后面的属性验证和方法类型章节讨论。已经见过的 `functools.wraps` 用来构建行为良好的包装器。现在看同属 `functools` 的 `cache`、`lru_cache` 和 `singledispatch`。
 
-### 用 functools.cache 记忆化
+#### 用 functools.cache 记忆化
 
 记忆化（memoization）把先前调用的结果保存起来，再次用匹配的实参调用时直接复用结果。原书脚注特意提醒，术语是 `memoization`，与普通的 `memorization` 拼法不同。 `functools.cache` 从 Python 3.9 起提供无界缓存，等价于 `lru_cache(maxsize=None)`。Python 3.8 可以用不带括号的 `@lru_cache` 取得一个有默认容量上限的缓存，更早版本可写 `@lru_cache()`。需要严格保持无界行为时，可以显式给出 `maxsize=None`。
 
@@ -685,7 +691,7 @@ if __name__ == '__main__':
 
 缓存键会使用位置与关键字实参，因而这些值须可哈希。作者举例说，记忆化还可用于减少重复调用远程 API。短时间运行的命令行脚本更适合采用无界缓存，长期运行的进程宜用适当的 `maxsize` 限制条目数。若不同参数组合过多，无界缓存可能耗尽可用内存。缓存会持有实参和返回结果的引用；远程数据或配置发生变化时，还需要按业务规则处理旧结果。 [Python 标准库 · cache](https://docs.python.org/3.10/library/functools.html#functools.cache)
 
-### 使用 lru_cache
+#### 使用 lru_cache
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-521e772574-1/">概念 · 缓存与单分派的工程边界</a>
 
@@ -718,7 +724,7 @@ def costly_function(a, b):
 
 并发时缓存内部状态仍保持一致，但首个调用完成前，另一线程可能执行同一计算。缓存能减少重复工作，不提供单次执行的业务保证。这也是不应用它屏蔽副作用的原因。 [Python 标准库 · lru_cache](https://docs.python.org/3.10/library/functools.html#functools.lru_cache)
 
-### 单分派泛函数
+#### 单分派泛函数
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-521e772574-1/">概念 · 缓存与单分派的工程边界</a>
 
@@ -763,7 +769,7 @@ def htmlize(obj):
 
 在这组输出中，`object` 的实现是兜底，`bool` 即使是整数的子类型也能用单独实现。`Fraction` 显示为分数。递归处理序列时，内层元素仍各自分派。要运行此段交互命令，先载入下例的实现。
 
-#### singledispatch 函数
+##### singledispatch 函数
 
 Python 不会像 Java 那样按同名方法的多个签名选择实现。也可以写一条 `if/elif` 或 `match/case` 分支链，把调用转给 `htmlize_str`、`htmlize_int` 等函数。这样一来，模块使用者无法自行扩展，分派函数还会越写越长，并与每个专用实现紧密耦合。 `@singledispatch` 将普通函数变成泛函数入口，通过第一个位置实参的运行时类型在多个实现之间选择。因此称为**单分派**；若依赖多个参数的类型选择，则是多分派。其他模块也可以添加新的实现。 [PEP 443](https://peps.python.org/pep-0443/)
 
@@ -834,7 +840,9 @@ def _(x) -> str:
 </aside>
 
 
-## 带参数的装饰器
+## 带参数装饰器的调用层次
+
+### 带参数的装饰器
 
 装饰表达式必须先得到一个接收原函数的可调用对象。若还想指定设置值，可增加一层工厂：调用工厂取得装饰器，再用装饰器接收目标函数。先复习简版的注册装饰器。
 
@@ -857,7 +865,7 @@ print('registry ->', registry)
 f1()
 ```
 
-### 带参数的注册装饰器
+#### 带参数的注册装饰器
 
 通过 `active=False` 可以停用注册。工厂返回的 `decorate` 从闭包读取 `active`。这里将注册表改成集合，方便增加、移除和查重。
 
@@ -924,7 +932,7 @@ def f3():
 <span class="terminal-output">[&#39;f3&#39;]</span></code></pre>
 
 
-### 带参数的计时装饰器
+#### 带参数的计时装饰器
 
 为计时日志加入格式参数后，会多出一个内层函数。为便于看清结构，原书沿用第一个计时器的参数和转发方式。
 
@@ -1016,7 +1024,7 @@ for i in range(3):
 
 以上是原书记录的耗时。第一版的审阅者 Lennart Regebro 偏好用实现了 `__call__` 的类编写装饰器。作者也赞成在复杂情形采用这种写法，而教学上先用嵌套函数更容易看清原理。
 
-### 基于类的计时装饰器
+#### 基于类的计时装饰器
 
 类的构造步骤保存配置，实例的 `__call__` 接收要装饰的函数，再交出包装器。
 
@@ -1047,13 +1055,13 @@ class clock:
 
 第一版审阅者 Lennart Regebro 建议用实现了 `__call__` 的类来写装饰器。作者认为，函数更适合解释这个特性的基本机制，复杂装饰器用类会更好维护。他还推荐 Graham Dumpleton 的文章和 `wrapt`。原书故意把类名写为小写 `clock`，以便替代示例 9-24。 `clock(my_format)` 产生保存了配置的实例，应用它时调用 `__call__`，返回的 `clocked` 在调用阶段访问原函数。这是用类来实现函数装饰器；给类本身加装饰的情况留到第 24 章。
 
-## 本章小结
+### 本章小结
 
 本章从简单的注册装饰器走到带多层嵌套的计时装饰器。框架可以用注册装饰器维护映射，第 10 章要用相同思路实现策略模式。要说清装饰过程，先区分定义与调用，再看变量作用域、闭包和 `nonlocal`。它们也有助于编写带回调的 GUI 和异步 I/O 程序，以及在适合的地方采用函数式写法。
 
 参数化装饰器通常至少要写两层嵌套函数。若再使用 `functools.wraps` 来支持更复杂的用法，还可能多一层。复杂的场景还可用实现 `__call__` 的类。 `functools.wraps` 有助于包装器保持可内省，叠放装饰器时尤其方便。本章还通过 `cache`、`lru_cache` 和 `singledispatch` 展示标准库中可复用的模式。
 
-## 延伸阅读
+### 延伸阅读
 
 - Brett Slatkin 的《Effective Python》第二版第 26 条建议用 `functools.wraps` 保留包装对象的可内省性。原书为降低示例复杂度，只在部分例子里使用它。
 - Graham Dumpleton 的装饰器系列从《How you implemented your Python decorator is wrong》讲起。他的 `wrapt` 包处理复杂的包装、内省、方法与描述符。第 23 章会讲描述符。
@@ -1062,9 +1070,9 @@ class clock:
 - Fredrik Lundh 的《Closures in Python》介绍闭包的术语。PEP 3104 说明怎样用 `nonlocal` 重新绑定既不在当前函数局部、也不在全局的名字。它比较了 Perl、Ruby、JavaScript 等语言的解决办法，以及 Python 当时几种设计选择的利弊。PEP 227 记录静态嵌套作用域从 Python 2.1 的可选功能成为 2.2 的标准行为，并解释闭包实现的设计取舍。 [PEP 3104](https://peps.python.org/pep-3104/) · [PEP 227](https://peps.python.org/pep-0227/)
 - PEP 443 解释单分派泛函数设计。Guido 的《Five-Minute Multimethods in Python》用教学代码演示多分派。原书也提到 Morepath 作者 Martijn Faassen 的 Reg 项目。原书推荐它作为面向生产使用的多分派实现，并介绍 Morepath 是支持 REST 的模型驱动 Web 框架。 [PEP 443](https://peps.python.org/pep-0443/)
 
-## 作者题外话
+### 作者题外话
 
-### 动态作用域与词法作用域
+#### 动态作用域与词法作用域
 
 当语言把函数当作一等对象，定义与调用可能出现在不同的环境。**动态作用域**按调用时的环境解析自由变量。假设 Python 用动态作用域且没有闭包，原书的 `avg` 就需要调用方事先提供 `series = []`。调用 10、11、12 后会积累三个值，但若调用方此时改为 `series = [1]`，再加入 5 就只得到 3.0。两个本应相互独立的平均值可能意外混用同名变量。
 
@@ -1087,13 +1095,13 @@ class clock:
 
 **词法作用域**按函数定义处的代码嵌套来解析名字。实现需要支持闭包，但更容易从源码推断名字的来源。现代 JavaScript 有词法作用域；原书把 `this` 作为类比，普通函数和箭头函数获得 `this` 的规则不同。Python 在 2.1 可选、2.2 默认启用静态嵌套作用域，使 `lambda` 和 `def` 都能捕获外层名字。作者说，早年的限制曾使 `lambda` 在函数式编程社区落下坏名声。2001 年 12 月发布的 Python 2.2 修复了闭包问题，但旧印象仍流传了很久。此后作者主要在意的是它的语法局限。
 
-### Python 装饰器与装饰器设计模式
+#### Python 装饰器与装饰器设计模式
 
 《Design Patterns》把 Decorator 和 Component 定义为抽象类。具体装饰器包裹具体组件，动态赋予组件额外的职责，并遵循客户端熟悉的接口。这样可以灵活扩展功能。装饰器对象把请求转发给被包裹的组件，转发前后可插入操作，还可层层嵌套。
 
 Python 的包装函数也可以实现这种效果。类比书里的角色，装饰器函数相当于具体 Decorator 类，内层函数相当于该类的实例，原函数则相当于被包装的 Component。内层函数接受和原函数相同的实参，把调用转给它。多层 `@` 让包装行为组合。不过 Python 装饰语法本身可以做更多事，例如简单登记，包裹关系则是设计模式的核心。若要表达原本由一族可互换组件组成的经典模式，作者通常会使用类来建模。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 执行到 `@register def f(): ...` 时，`register` 和 `f` 的函数体分别何时执行？
 2. `@alpha()` 在 `@beta()` 上面时，哪个表达式先求值？哪个装饰器先应用？如果两者都返回包装器，调用从哪层进入？

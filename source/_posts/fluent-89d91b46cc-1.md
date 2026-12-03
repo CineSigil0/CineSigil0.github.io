@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0e5cc75362-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e1c7f53d78-1/">下一章</a>
 
-## 本章重点线索
+## 并发术语与执行模型
+
+### 本章重点线索
 
 - 从并发和并行的区别出发，想清楚是谁在调度、执行单元共享什么，又怎样结束。
 - 用同一个终端转轮比较线程、进程和协程。把 `await asyncio.sleep(3)` 换成 `time.sleep(3)`，观察谁失去了执行机会。
@@ -39,11 +41,11 @@ obsidian_layout: complete
 
 脚注 2 中，作者回忆曾和巴西计算机科学先驱 Imre Simon 一起学习和工作。Simon 常批评两种容易让讨论失去精度的做法。一种是用不同的词说同一件事，另一种是拿同一个词表示不同的事物。Imre Simon（1943–2009）对自动机理论作出奠基性贡献，也是热带数学的开创者之一，也倡导自由软件和自由文化。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 本章是第二版新增章节。终端转轮来自第一版的异步编程章，这里改进后用于并列展示线程、进程和原生协程。其余内容大多是新写的，少量段落来自原先讨论 `concurrent.futures` 与 `asyncio` 的章节。「多核世界里的 Python」没有代码示例，目的是列出值得继续研究的工具，帮助你看到标准库之外的高性能并发与并行方案。
 
-## 总体图景
+### 总体图景
 
 并发编程有许多难点。作者从最基本的一个问题出发。启动一个线程或进程并不难，可启动以后，怎样持续知道它们的进展？这一节来自原书脚注 3 中 Bruce Eckel 的建议。他写过 Kotlin、Scala、Java 和 C++ 方面的书。
 
@@ -51,7 +53,7 @@ obsidian_layout: complete
 
 创建协程对象的开销通常较小。直接等待协程可以取得返回值，并在等待点接住异常。很多协程由异步框架启动，追踪它们的难度有时会和追踪线程或进程相近。取消意味着向任务发出请求，任务要在自己的清理路径上响应。接下来的实验还会看到，协程与启用 GIL 的 Python 线程并不适合直接承担本章这类纯 Python 的 CPU 密集型计算。长时间占据事件循环线程，会让其他任务也失去调度机会。因此，并发编程需要专门的概念和代码组织方式。
 
-## 一些术语
+### 一些术语
 
 本章和接下来的两章会反复用到下面这些词。这里说「并发处理」涵盖任务成功结束和失败退出。重点是调度器能在待处理的任务之间安排执行机会。原书也用「多任务处理」描述这种能力。
 
@@ -75,7 +77,7 @@ obsidian_layout: complete
 
 补充一点，进程也能通过 `multiprocessing.shared_memory` 显式映射共同的字节缓冲区。更新共享数据时，参与者需要遵循同一把锁的获取与释放规则。常见的互斥锁（mutex）用来限制同一时刻进入临界区的参与者。锁和队列的实现都取决于使用的并发模型。队列除传数据外，也可传错误码和停止信号。`queue` 与 `asyncio` 还提供后进先出队列 `LifoQueue` 和优先队列 `PriorityQueue`。多个执行单元也可能争用存储或 CPU 时间。做密集计算的单元争用 CPU 时，需要等调度器分配执行时间。
 
-### 进程、线程与 Python 的全局解释器锁
+#### 进程、线程与 Python 的全局解释器锁
 
 下面以原书实验用的、启用 GIL 的 CPython 为背景。
 
@@ -106,11 +108,13 @@ CPython 从 3.13 开始提供可选自由线程构建，3.14 将这一构建转�
 </aside>
 
 
-## 并发版 Hello World
+## 运行线程与判断 GIL 影响
+
+### 并发版 Hello World
 
 在一次怎样避开 GIL 的讨论里，Python 贡献者 Michele Simionato 发了一个很短的多进程程序。作者把它看作并发版的 Hello World。作者借英语里「一边走路一边嚼口香糖」的说法，形容程序能一边等待，一边继续做点别的事。原书基于这个程序写了线程、进程和 `asyncio` 三个版本，先看线程版。
 
-### 线程版转轮
+#### 线程版转轮
 
 示例启动一个会阻塞三秒的操作，同时在终端更新字符，提示程序仍在工作。转轮依次把 `\|/-` 中的字符写到同一位置。慢操作完成后，清空转轮所在行并显示 `Answer: 42`。原书脚注 9 提到，Unicode 的盲文点阵字符也适合做这种动画。这里选 ASCII 字符是为了让示例保持简单。
 
@@ -173,7 +177,7 @@ if __name__ == '__main__':
 
 `start()` 启动转轮，主线程随即调用 `slow()` 并保存返回值。`done.set()` 唤醒等待中的转轮，让它跳出循环并清屏。`join()` 等转轮线程真正结束，`supervisor()` 再把结果交给 `main()` 打印。作者把两个函数分开，是为了和后面的异步版结构一致。实际包装器可把置位及等待放进 `finally`，使 `slow()` 抛出异常时也能收尾。
 
-### 进程版转轮
+#### 进程版转轮
 
 `multiprocessing` 把转轮放进单独的 Python 子进程。在启用 GIL 的 CPython 中，父子进程各有自己的 GIL。只要调度器安排，多个进程就可以利用不同的核心。后面的自制进程池会展示这种安排对计算的影响。这里只是用转轮比较 API，两种方案的终端表现基本一致。进程版的基础 API 模仿 `threading`，所以这个简单例子只需改动少数位置。
 
@@ -208,7 +212,7 @@ def supervisor() -> int:
 
 Python 3.8 起还可以共享原始字节或使用 `ShareableList`。这种可变序列的长度固定，支持规定范围内的整数、浮点数、布尔值、`None`，以及放得进各自存储槽位的字符串和字节串。原书用每项约 10 MB 来描述字符串和字节项的上限，实际可放大小还取决于槽位容量。任意 Python 类实例仍需另行约定传输或共享方式。 [Python 3.10 · ShareableList](https://docs.python.org/3.10/library/multiprocessing.shared_memory.html#multiprocessing.shared_memory.ShareableList)
 
-### 协程版转轮
+#### 协程版转轮
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0475968bf4-1/">实操 · 阻塞和取消</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-9a19705877-1/">先修 · 经典协程</a>
 
@@ -268,7 +272,7 @@ async def slow() -> int:
 
 这个脚本的总体收尾由 `asyncio.run()` 完成。实际代码若要确认已启动的任务完成清理，需要等待它结束。见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0475968bf4-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E7%AD%89%E5%BE%85%E5%8F%96%E6%B6%88%E5%90%8E%E7%9A%84%E6%B8%85%E7%90%86">取消后的清理实操</a>。
 
-#### 实验 · 让转轮停止
+##### 实验 · 让转轮停止
 
 **示例 19-6 · 把异步等待换成 time.sleep**
 
@@ -322,7 +326,7 @@ async def supervisor() -> int:
 </aside>
 
 
-### 对照两个 supervisor
+#### 对照两个 supervisor
 
 **示例 19-8 · 线程版 supervisor**
 
@@ -364,7 +368,7 @@ async def supervisor() -> int:
 
 刚才的 `time.sleep()` 只是等待。下一节把等待换成一项真正占用 CPU 的计算，再观察 GIL 和事件循环各自受到什么影响。
 
-## GIL 的实际影响
+### GIL 的实际影响
 
 在线程版示例 19-1 中，可以把 `slow()` 的 `time.sleep(3)` 换成 HTTP 请求。如果所调用的网络库在等网络回复时释放 GIL，转轮线程就能照常运行。异步版也可以把 `asyncio.sleep(3)` 换成 `await` 一个异步网络请求。只要库的协程在等待网络时交回控制权，事件循环就能继续推进转轮。
 
@@ -393,7 +397,7 @@ def is_prime(n: int) -> bool:
 
 `math.isqrt(n)` 给出平方根向下取整的整数。若一个合数有非平凡因子，至少一个因子不会超过平方根。排除偶数后只枚举奇数因子。示例借用了 `ProcessPoolExecutor` 文档里的质数检查思路。作者在一台 2018 年的 15 英寸 MacBook Pro 上验证 `5_000_111_000_222_021` 是质数，约用 3.3 秒。该机配备六核、主频 2.2 GHz 的 Intel Core i7。
 
-### 小测验
+#### 小测验
 
 令 `n = 5_000_111_000_222_021`。先想一想下面三个改动分别会怎样影响转轮，再复制脚本运行验证。作者说，其中有一问连他最初也答错了。
 
@@ -417,7 +421,7 @@ def is_prime(n: int) -> bool:
 
 在协程版，控制从 `supervisor()` 到 `slow()`，再到同步的 `is_prime()`。计算期间没有可暂停的等待点。等 `is_prime()` 返回，`slow()` 也返回，恢复执行的 `supervisor()` 会先取消转轮。转轮函数体一次都来不及执行，终端只会在计算结束后显示答案。
 
-### 用 sleep(0) 短暂让出控制
+#### 用 sleep(0) 短暂让出控制
 
 **示例 19-11 · 让质数检查偶尔让出事件循环**
 
@@ -447,7 +451,9 @@ async def is_prime(n):
 
 让出执行权还要支付取模和调度成本，剩余计算也继续占用同一个事件循环线程。原作者观察到转轮变得平滑了，但同一输入的耗时从约 3.3 秒增至 4.9 秒，接近增加一半。这种写法可暂时改善响应。更长的 CPU 密集任务可以交给其他进程。第 21 章会用 `loop.run_in_executor()` 展示一种做法，本章后面也会介绍独立的任务队列。 [Python 3.10 · asyncio.sleep](https://docs.python.org/3.10/library/asyncio-task.html#asyncio.sleep)
 
-## 自己实现一个进程池
+## 进程池与多核执行
+
+### 自己实现一个进程池
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-aa1a6ae04a-1/">实操 · 启动、收集结果与退出</a>
 
@@ -455,7 +461,7 @@ async def is_prime(n):
 
 给 20 个整数做质数检查，范围从 2 到 `10**16 - 1`，最大的数超过 `2**53`。数据包含大、小质数，以及有大、小质因子的合数。先运行顺序版建立参照，再让多个进程消费同一份任务列表。
 
-### 顺序版
+#### 顺序版
 
 将示例 19-10 和下列输入放进 `primes.py`，将示例 19-12 放进同目录的 `sequential.py`。把 19-13、19-14 按顺序拼成 `procs.py`。原书仓库也提供三个完整文件。 [原书 primes 示例目录](https://github.com/fluentpython/example-code-2e/tree/master/19-concurrency/primes)
 
@@ -551,7 +557,7 @@ if __name__ == '__main__':
 <span class="terminal-output">Total time: 40.31s</span></code></pre>
 
 
-### 进程版方案
+#### 进程版方案
 
 原书运行了 12 个工作进程，检查同一批 20 个数，总耗时约 9.58 秒，相比 40.31 秒约快 4.2 倍。结果先完成先报告，同一个输入在两种程序中的行号可能不同。
 
@@ -583,13 +589,13 @@ if __name__ == '__main__':
 
 两段终端记录的 20 条结果和历史用时取自原书。顺序版补了当前示例的标题与时间单位。运行本机实验时请以自己的时间、进程数和结果到达顺序为准。
 
-### 理解耗时
+#### 理解耗时
 
 每一行的耗时对应那个数。检查 `7777777777777753` 耗时约 8.39 秒，期间其他工作进程也在处理各自的输入。把各行耗时相加会重复计算重叠的区间，所以本次总耗时远小于单项耗时之和。另一方面，启动进程和进程间通信都有开销。原作者看到 12 个工作进程带来约 4.2 倍加速，认为已有明显收益，也比他一开始预期的低。
 
 未指定工作进程数时，脚本使用 `multiprocessing.cpu_count()`。作者的 Intel 笔记本实际有六个物理核，启用超线程后，操作系统报告 12 个逻辑 CPU。同核的两个线程共享部分硬件资源。若一个线程在等缓存未命中的数据，另一个线程可能继续做计算。这组质数检查主要做整数运算，两个逻辑线程的收益比两个独立物理核心小得多。应用可用的 CPU 数还会受环境限制。 [Python 3.10 · cpu_count](https://docs.python.org/3.10/library/multiprocessing.html#multiprocessing.cpu_count)
 
-### 多核质数检查的代码
+#### 多核质数检查的代码
 
 **示例 19-13 · procs.py 的导入、类型与工作函数**
 
@@ -696,7 +702,7 @@ if __name__ == '__main__':
 </aside>
 
 
-### 试验更多或更少的进程
+#### 试验更多或更少的进程
 
 向 `procs.py` 传入一个整数就能指定工作进程数。原作者用 `python3 procs.py 2` 举例。如果机器至少有两个可用核心，系统也没有在忙别的任务，两名工作进程有可能把这组检查的耗时降到顺序版的约一半。先运行顺序版作为比较，再观察两个和六个工作进程的结果。
 
@@ -724,11 +730,11 @@ if __name__ == '__main__':
 
 作者原先预计超过 6 个进程后，CPU 争用会逐步拉长用时。实测中位数在 10 个进程时达到局部峰值，在 11 个进程时回落，13–20 个进程间变化较小。作者没有给出这段走势的原因。物理核、后台负载和任务大小都会改变曲线。本机实验可先确认结果一致，再按进程数组合比较多次测量的中位数。[原书测量记录](https://github.com/fluentpython/example-code-2e/blob/master/19-concurrency/primes/log-procs.txt) · [原书分析笔记](https://github.com/fluentpython/example-code-2e/blob/master/19-concurrency/primes/stats-procs.ipynb)
 
-### 线程版为何没有提速
+#### 线程版为何没有提速
 
 原书的 `threads.py` 把进程替换成线程，几乎沿用相同的任务分发流程。这个纯 Python 算法让多个线程频繁竞争 GIL。操作系统切换线程时，需要保存和恢复寄存器、程序计数器和栈指针等状态。切换也可能影响缓存局部性，内存压力大时还可能牵涉换页。原书实验中，线程版比顺序版慢，增加线程继续增加开销。转轮实验里的辅助线程每次只做很少的工作，所以仍能维持交互反馈。第 20 章会讲执行器，第 21 章会讲 `asyncio`。
 
-## 多核世界里的 Python
+### 多核世界里的 Python
 
 Herb Sutter 在 2005 年的《The Free Lunch Is Over》中描述了处理器行业的一次转向。Intel、AMD，以及采用 SPARC、PowerPC 等架构的厂商，在用传统办法提高处理器性能时已经遇到瓶颈。继续提高时钟频率和单条指令流的吞吐量越来越难，厂商于是转向超线程和多核。
 
@@ -738,13 +744,13 @@ Python 在 20 世纪 90 年代初起步时，硬件仍能持续提升顺序执�
 
 作者特意说的是「简单扩展」。把运算移到 C 或 Fortran 中，有时即使不为多核主动释放 GIL，也能取得很大收益。作者在大学作业中先用 Python 实现 LZW 压缩算法以核对规范，再用 C 实现，在那次实验中测得约 900 倍的差距。该比值来自一次具体实现和工作负载。作者认为，能较容易地写出扩展是许多 Python 扩展得以出现的原因之一。下面按原书写作时的 2021 年背景，讨论系统管理、数据科学和服务端开发各自怎样使用并发与并行。
 
-### 系统管理
+#### 系统管理
 
 Python 可用来管理大量服务器、路由器、负载均衡器和网络附加存储，也被用于软件定义网络和授权安全测试。大型云服务商及其用户社区提供了 Python 库与教学资料。
 
 系统管理脚本常向远端发出配置命令，实际执行发生在远端设备，本地大部分时间在等回复。线程和协程都适合这种工作。第 20 章的 `concurrent.futures` 可以让同一操作在多个目标上同时推进。标准库之外，原书列出 Ansible、Salt 等工具，以及 Fabric 等库。它还引用 Facebook 生产工程团队在 2016 年的回顾。当时团队逐步把代码移出 Python 2，增加了对 Python 3.4 引入的 `asyncio` 的使用，并报告取得显著性能改善。工程上还要定义任务完成条件、失败处理和并发上限。
 
-### 数据科学
+#### 数据科学
 
 数据科学、人工智能和科学计算往往很耗 CPU。Python 用户可以使用以 C、C++、Fortran 或 Cython 等实现的数值库，其中不少可以调用多核 CPU、GPU 或异构集群。下面是以 2021 年为时间点选出的案例。
 
@@ -754,7 +760,7 @@ Python 可用来管理大量服务器、路由器、负载均衡器和网络附�
 
 这些案例说明，数据科学工具可以让 Python 承担易读的分析接口，把跨核心或跨设备的计算交给更适合这个工作的实现。
 
-### 服务端 Web 与移动应用
+#### 服务端 Web 与移动应用
 
 Python 常用于 Web 应用和移动应用的后端 API。原书用 Google、YouTube、Dropbox、Instagram、Quora 与 Reddit 的例子追问，服务怎样能持续面对海量用户。答案涉及应用服务器和分布式系统的组织方式。
 
@@ -770,7 +776,7 @@ Python 常用于 Web 应用和移动应用的后端 API。原书用 Google、You
 
 原书脚注 21 区分应用直接使用的缓存与 HTTP 缓存。后一种可以放在图 19-3 的顶部，为图片、CSS 和 JavaScript 等静态资源提供缓存。CDN 再把部分 HTTP 缓存部署到更靠近用户的数据中心。图本身适用于多种编程语言。下面两节聚焦 Python 服务中常见的两个位置。在应用代码之前放置应用服务器，在右侧的消息队列上构建一个更方便的任务分发接口。
 
-### WSGI 应用服务器
+#### WSGI 应用服务器
 
 WSGI 定义了 Python Web 应用与服务器交接请求和响应的同步接口。在典型部署中，HTTP 服务器可以发送静态文件，并把动态请求转交给应用服务器。工作进程通过 WSGI 接口调用 Python 应用，多个进程可分配到不同的核心。
 
@@ -790,7 +796,7 @@ WSGI 定义了 Python Web 应用与服务器交接请求和响应的同步接口
 
 WSGI 定义同步调用接口，服务器把环境映射交给应用，应用用 `start_response` 提交状态和响应头，再返回产出字节的可迭代对象。ASGI 定义异步消息接口，可以承载 HTTP 和 WebSocket 等协议。以 aiohttp、Sanic 和 FastAPI 为异步 Web 框架的例子，也提到 Django 和 Flask 当时正逐步加入异步功能。[PEP 3333](https://peps.python.org/pep-3333/) · [ASGI 规范](https://asgi.readthedocs.io/en/latest/specs/main.html)
 
-### 分布式任务队列
+#### 分布式任务队列
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-dbef3f91e6-1/">实操 · 后台任务与幂等</a>
 
@@ -807,7 +813,7 @@ WSGI 定义同步调用接口，服务器把环境映射交给应用，应用用
 
 对照前面的 `procs.py`，一个队列接收任务，另一个收集结果。Celery 和 RQ 在分布式环境也采用相似的分工。原书举 Redis 作为两者都能使用的消息和结果存储。Celery 还支持 RabbitMQ 或 Amazon SQS 等消息代理，以及其他用于保存结果的数据库。业务代码需要规定任务号怎样查询、如何标记失败，以及重试时怎样避免副作用重复。可运行 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-dbef3f91e6-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E6%8F%90%E4%BA%A4%E6%88%90%E5%8A%9F%E5%90%8E%E5%86%8D%E6%9F%A5%E8%AF%A2%E7%BB%93%E6%9E%9C">提交与查询实操</a>，观察 HTTP 响应和后台结果出现的先后。
 
-## 本章小结
+### 本章小结
 
 简要介绍并发理论后，本章分别用 `threading`、`multiprocessing` 和 `asyncio` 实现了终端转轮，展示 Python 的线程、进程与原生异步协程三种模型。
 
@@ -817,9 +823,9 @@ WSGI 定义同步调用接口，服务器把环境映射交给应用，应用用
 
 GIL 经常主导 Python 并发的讨论，不过影响取决于工作负载。很多系统管理脚本把时间花在外部命令或 I/O 上。数值计算和服务端开发也有符合各自需求的并行方案。原书最后介绍了两个服务端组件，即 WSGI 应用服务器和分布式任务队列。第 20 章继续讲执行器，第 21 章深入异步编程。
 
-## 延伸阅读
+### 延伸阅读
 
-### 线程与进程并发
+#### 线程与进程并发
 
 第 20 章的 `ThreadPoolExecutor` 和 `ProcessPoolExecutor` 把线程、进程、锁和队列等底层对象封装在执行器里。如果要学习怎样直接使用这些对象，原书推荐下面的资料。
 
@@ -830,13 +836,13 @@ GIL 经常主导 Python 并发的讨论，不过影响取决于工作负载。�
 - Caleb Hattingh 的《Using Asyncio in Python》第二章题为《The Truth About Threads》。原书引述这章的两个观点：线程会增加推理难度，当同时有成千上万个任务时，线程也未必是高效的模型。这些挑战不限于 Python 或 GIL。Hattingh 也是本笔记第二版的技术审阅者。
 - Allen Downey 的《The Little Book of Semaphores》提供从入门到很难的同步练习。有些题本来就无法按给定条件求解。
 
-### GIL
+#### GIL
 
 - Python 的 C API 文档从线程状态和全局解释器锁切入。原书还推荐 Guido van Rossum 的《It isn’t Easy to Remove the GIL》以及 `multiprocessing` 贡献者 Jesse Noller 的《Python Threads and the Global Interpreter Lock》两篇文章。
 - Anthony Shaw 的《CPython Internals》从 C 实现层分析解释器，其「Parallelism and Concurrency」章涵盖线程、进程和扩展怎样借助 Python/C API 管理 GIL。
 - David Beazley 的《Understanding the Python GIL》第 54 张幻灯片报告了 Python 3.2 新 GIL 算法在一项特定基准上的额外耗时。实现该算法的 Antoine Pitrou 在问题 7946 下指出，真实负载未必会出现明显影响。书中把这段讨论作为分析基准适用范围的例子。
 
-### 标准库之外的并发
+#### 标准库之外的并发
 
 - 《Full Stack Python》补充语言核心之外的生态，涉及开发环境、数据、Web 和 DevOps。《Distributed Computing with Python》从标准库讲到云服务商及高性能计算集群。
 - Matthew Rocklin 在 2019 年 6 月的《Python, Performance, and GPUs》中回顾了如何从 Python 使用 GPU 加速器。Instagram 工程师 Min Ni 的《Web Service Efficiency at Instagram with Python》介绍服务效率的衡量指标，以及在当时每天部署 30 至 50 次的过程中怎样发现和诊断性能回退。
@@ -846,7 +852,7 @@ GIL 经常主导 Python 并发的讨论，不过影响取决于工作负载。�
 
 原书提到，João S. O. Bueno 的 `lelo` 使用 `@parallel` 装饰器把调用工作交给另一个进程，Nat Pryce 的 `python-parallelize` 则提供 `parallelize` 生成器，把循环工作分配到多个 CPU。两者建立在 `multiprocessing` 上。Eric Snow 当时还维护 Multicore Python wiki，记录如何改进多核支持，以及原先假定只有一个解释器的扩展怎样适配子解释器。
 
-### Python 之外的并发与扩展
+#### Python 之外的并发与扩展
 
 - 《RabbitMQ in Action》用 Python、PHP 和 Ruby 示例介绍 RabbitMQ 和 AMQP。即使打算用 Celery 封装 RabbitMQ，这本笔记对分布式消息传递、服务运维和调优的讲解也可以作为参考。
 - Paul Butcher 的《Seven Concurrency Models in Seven Weeks》先用 Java 讲线程与锁，再借助 Java、Clojure、Elixir 和 C 等语言介绍其他模型。其中 CSP 示例用 Clojure，actor 示例用 Elixir。另有用 Scala 和 Akka 重讲 actor 的补充章节。原书还指出，Python 的 `threading` 和 `concurrent.futures` 接口受 Java 标准库影响。
@@ -854,7 +860,7 @@ GIL 经常主导 Python 并发的讨论，不过影响取决于工作负载。�
 - Francesco Cesarini 在 OSCON 2016 用 Erlang/OTP 讲解可靠而可扩展的分布式系统。在讲演约第 9 分 35 秒，他说明其中多数设计思路适用于其他语言，Erlang 及其虚拟机上的语言可以减少一部分实现上的额外困难。讲座基于他与 Steve Vinoski 所写《Designing for Scalability with Erlang/OTP》的最后四章。
 - Frank McSherry、Michael Isard 和 Derek G. Murray 在《Scalability! But at what COST?》中发现，有些图计算系统要用上数百个核心才超过扎实的单线程实现，有些在论文报告的所有配置中都没有超过单线程。作者想起一句老玩笑：「我的 Perl 脚本比你的 Hadoop 集群还快。」做分布式系统时，简单的实现依然值得保留为性能基线。 [论文原文](https://www.usenix.org/conference/hotos15/workshop-program/presentation/mcsherry)
 
-## 题外话 · 用约束管理复杂性
+### 题外话 · 用约束管理复杂性
 
 作者最初用 TI-58 计算器学编程。它的语言类似汇编，所有变量都在全局范围内，控制流依靠跳转指令。条件跳转根据寄存器或标志的值，可以转到当前指令之前或之后的任意位置。自由度很大，出错时也很难判断程序是从哪里跳过来的，维护者改代码时缺少结构上的线索。
 
@@ -889,7 +895,7 @@ Erlang 把 actor 称为 process。一个 Erlang process 可以是运行在自身
 </aside>
 
 
-## 本章重点自测
+### 本章重点自测
 
 1. 单核机器怎样做到并发？什么条件下才构成并行？
 2. 线程共享哪些资源？进程间队列为什么需要序列化？

@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e33d0a8ebf-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-3cc2f7b41c-1/">下一章</a>
 
-## 本章重点线索
+## 字符、字节与编码转换
+
+### 本章重点线索
 
 - 从 `café` 的 4 个码点和 5 个 UTF-8 字节出发，追踪 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-da6bfa8260-1/#%E5%AD%97%E7%AC%A6%E9%97%AE%E9%A2%98">编码、解码</a> 的方向。
 - 用 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-da6bfa8260-1/#%E7%90%86%E8%A7%A3%E7%BC%96%E7%A0%81%E5%92%8C%E8%A7%A3%E7%A0%81%E9%97%AE%E9%A2%98">异常类型和原始字节</a> 判断问题发生在读入还是写出，再用 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-da6bfa8260-1/#%E5%A4%84%E7%90%86%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6">Unicode 三明治</a> 管理 I/O 边界。
@@ -49,7 +51,7 @@ Python 3 把用于表达文本的字符串，与原始字节组成的序列明�
 - Unicode 数据库中的字符元数据。
 - 同时支持 `str` 和 `bytes` 的双模式 API。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 Python 3 对 Unicode 的支持一直比较全面和稳定。第二版最显著的新增内容是「按名称查找字符」，介绍如何用命令行工具从 Unicode 数据库找到带圈数字或微笑猫脸。Windows 上自 Python 3.6 起的改进也值得一提，见「留意默认编码」。
 
@@ -63,7 +65,7 @@ Python 3 对 Unicode 的支持一直比较全面和稳定。第二版最显著�
 </aside>
 
 
-## 字符问题
+### 字符问题
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E6%96%87%E6%9C%AC%E4%B8%8E%E5%AD%97%E8%8A%82">常用文本操作速查</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ade5187291-1/">概念 · 字符、码点与编码边界</a>
 
@@ -103,7 +105,7 @@ Unicode 标准把字符的标识与字节表示分开。
 
 Python 3 的 `str` 大致是 Python 2 `unicode` 的延续，`bytes` 则与以前的 `str` 有多处差别，还有其近亲 `bytearray`。先看看二进制序列本身。
 
-## 字节基础
+### 字节基础
 
 `bytes` 是 Python 3 的不可变二进制序列，`bytearray` 是可变的二进制序列，自 Python 2.6 起提供。Python 2.6 和 2.7 也有 `bytes` 这个名字，它只是 `str` 的别名。有些文档用「字节串」统称两者，原书尽量用具体类型名。
 
@@ -168,7 +170,7 @@ Python 3 的 `str` 大致是 Python 2 `unicode` 的延续，`bytes` 则与以前
 
 这里 `h` 表示有符号短整数。原书所用平台上每个短整数占 16 位，其字节序为小端。可用 `numbers.itemsize` 和 `sys.byteorder` 查本机条件。示例把数组数据复制成十个字节。需要共享底层内存时，可以用 `memoryview`，见第二章。若把现有的同一个不可变 `bytes` 传给 `bytes()`，实现可以复用原对象。
 
-## 基本编码器与解码器
+### 基本编码器与解码器
 
 Python 包含一百多种编解码器（codec），负责文本和字节互转。编码名如 `utf_8` 常有 `utf8`、`utf-8` 和 `U8` 等别名，可传给 `open()`、`str.encode()` 和 `bytes.decode()`。
 
@@ -221,7 +223,9 @@ UTF-16 于 1996 年取代了只能表示 `U+FFFF` 以内码点的 UCS-2。旧系
 </aside>
 
 
-## 理解编码和解码问题
+## 编解码异常与文本文件
+
+### 理解编码和解码问题
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-adb88b61d4-1/">概念 · 乱码和编码异常怎么排查</a>
 
@@ -235,7 +239,7 @@ Python 有通用的 `UnicodeError`，但通常会抛出更具体的异常。从 
 </aside>
 
 
-### 处理 UnicodeEncodeError
+#### 处理 UnicodeEncodeError
 
 多数非 UTF 编码只支持 Unicode 的一部分字符。目标编码不能表示某一字符时，默认处理器 `strict` 会抛出 `UnicodeEncodeError`。可以用 `errors` 参数指定处理方法。
 
@@ -273,7 +277,7 @@ Python 有通用的 `UnicodeError`，但通常会抛出更具体的异常。从 
 
 绝大多数常见编码都能表示 ASCII 字符。Python 3.7 加入 `str.isascii()`，用于检查字符串是否只含 ASCII 码点。能表示这些字符不等于会输出相同字节，例如 UTF-16 与 ASCII 的字节布局不同。
 
-### 处理 UnicodeDecodeError
+#### 处理 UnicodeDecodeError
 
 并非每个字节都是合法 ASCII，也并非任意字节组合都符合 UTF-8 或 UTF-16。按其中一种编码解码时，遇到不合规则的序列就会抛出 `UnicodeDecodeError`。
 
@@ -299,7 +303,7 @@ Latin-1、KOI8-R 等传统单字节编码为每个字节值都规定了对应字
 
 这些是「Montréal」用 Latin-1 编码的字节。`E9` 在 CP1252 中同样表示 `é`，在希腊编码 ISO-8859-7 中表示 `ι`，在俄语编码 KOI8-R 中表示 `И`。UTF-8 则拒绝这段序列。以 `replace` 解码时，`E9` 被换成 Unicode 的替换字符 `U+FFFD`（�），用来标出原字符无法确定的位置。
 
-### 以意外编码加载模块时的 SyntaxError
+#### 以意外编码加载模块时的 SyntaxError
 
 Python 3 源码默认采用 UTF-8，如同 Python 2 默认采用 ASCII。如果 `.py` 文件包含无效 UTF-8 字节，且没有声明编码，可能出现以下提示。
 
@@ -319,7 +323,7 @@ print('Olá, Mundo!')
 
 这个声明要求文件本身确实以 CP1252 保存。将示例直接粘贴到以 UTF-8 保存的编辑器却保留这行声明，解释器会按 CP1252 读取文件，输出里的 `á` 就可能变成 `Ã¡`。编辑旧源码时，更通用的办法是先按原编码正确解码，再将文件转存为 UTF-8，然后移除旧声明。原书也建议使用支持 UTF-8 的编辑器。文件的来源编码不明时，接下来的问题就与处理其他未知文本文件相同。
 
-### 如何判断字节序列的编码
+#### 如何判断字节序列的编码
 
 只看字节通常无法唯一确定编码，最好由发送方或文件格式明确告诉你。HTTP 和 XML 等协议与格式可以用标头提供编码信息。若有超过 127 的字节，便可排除 ASCII。UTF-8 与 UTF-16 也会排除某些不符合结构的字节序列。
 
@@ -342,7 +346,7 @@ Chardet 就用这类启发式规则来猜测编码，原书版本有三十多种
 
 一般来说，编码后的文本不在字节里直接写明编码，但 UTF 格式有时会在正文前加字节序标记。
 
-### BOM：有用的编码标记
+#### BOM：有用的编码标记
 
 示例 4-4 的 UTF-16 结果开头有两个额外字节。
 
@@ -387,7 +391,7 @@ UTF-16、UTF-32 的码元跨多个字节，才需要考虑这种字节顺序。U
 </aside>
 
 
-## 处理文本文件
+### 处理文本文件
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ade5187291-1/">概念 · 字符、码点与编码边界</a>
 
@@ -455,7 +459,7 @@ Python 3 的 `open()` 在文本模式下负责解码和编码，`read()` 返回 
 
 原书建议普通文本处理使用文本模式，把二进制模式留给图像等二进制文件，以及确实需要检查原始字节的步骤。若要猜测来源不明的文本编码，可先尝试前文介绍的 Chardet，再用数据来源的约定核对。
 
-### 留意默认编码
+#### 留意默认编码
 
 多项设置会影响 Python 的 I/O 默认编码。示例 4-10 用一组固定表达式查看它们。
 
@@ -616,7 +620,9 @@ CP1252 无法表示 `∞`，所以写到那里失败。作者用 `type` 命令�
 
 原书引用 `locale.getpreferredencoding(do_setlocale=True)` 的文档。不同系统表达用户偏好的方式不同，有些系统甚至无法让程序查询偏好，所以函数只能给出估计。文件或通信协议若已经约定了编码，就应把它显式传给相应接口。即使字节已正确解码，Unicode 文本的比较、匹配和排序仍各有规则。 [Python 标准库 · locale](https://docs.python.org/3.10/library/locale.html#locale.getpreferredencoding)
 
-## 规范化 Unicode 文本
+## Unicode 规范化、排序与字符库
+
+### 规范化 Unicode 文本
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ed225abe7a-1/">概念 · 规范化和搜索键</a>
 
@@ -696,7 +702,7 @@ NFKC 和 NFKD 的 K 表示兼容。这两种形式还要做兼容分解，把兼
 
 把 `½` 写成 `1⁄2` 仍容易理解，但 `4²` 变成 `42` 会改变含义。应用可以另外用 `<sup>` 等标记保存样式，`normalize` 本身不了解这些格式。NFKC 或 NFKD 可生成适合搜索和索引的中间值，但兼容变换可能丢失区分。分数例中的 `⁄` 是 FRACTION SLASH，与 ASCII 十进制 47 的 SOLIDUS（斜杠 `/`）不同，因此直接搜 ASCII `1/2` 找不到它。
 
-### 大小写折叠
+#### 大小写折叠
 
 `str.casefold()` 为不区分大小写的匹配准备文本。它包含比转小写更多的变换。对于 Latin-1 字符，与 `lower()` 不同的两处是微符号和德语锐音 s。
 
@@ -719,7 +725,7 @@ NFKC 和 NFKD 的 K 表示兼容。这两种形式还要做兼容分解，把兼
 
 原书统计，有近三百个码点的 `casefold` 和 `lower` 结果不同。各种语言的大小写仍有许多特例。Python 核心团队提供了一套希望适用于大多数使用者的通用折叠规则。
 
-### 规范化匹配的辅助函数
+#### 规范化匹配的辅助函数
 
 NFC 与 NFD 可以使规范等价的字符串得到一致结果。大多数应用可选择 NFC，若再要求忽略大小写，可加 `casefold()`。下面是两个实用函数。
 
@@ -773,7 +779,7 @@ def fold_equal(str1, str2):
 
 有时还需要把 `café` 转成 `cafe`。这超出了 Unicode 规范化与大小写折叠的范围，下一节说明何时使用它。
 
-### 更激进的「规范化」：去掉变音符号
+#### 更激进的「规范化」：去掉变音符号
 
 作者猜测，Google 搜索有时会忽略重音、软音符等变音符号。去掉这些符号可能改变词义，也可能让搜索误匹配，因此它属于有损转换。它能容纳用户漏输符号的情况，也能处理拼写规则随时间变化所产生的差别。
 
@@ -888,7 +894,7 @@ def asciize(txt):
 
 `dewinize` 替换弯引号、项目符号和商标符等字符。第二个函数还移除附加标记、替换 `ß` 并转换分数。不同语言有不同规则，例如德语常将 `ü` 写成 `ue`，这里的策略没有处理这个规则。作者认为它对于葡萄牙语尚可。这样的变换可能改变意义，是否使用取决于语言、用户和具体用途。
 
-## 排序 Unicode 文本
+### 排序 Unicode 文本
 
 字符串按码点顺序逐项比较。这种顺序未必符合人在某种语言里的排序习惯。
 
@@ -930,7 +936,7 @@ print(sorted_fruits)
 
 作者的实际体验是，这条标准库路径在 GNU/Linux 上较容易得到预期结果，熟悉 Windows 配置的人或许也能在 Windows 上用好它。即使支持排序，安装和配置相应区域仍增加部署工作。接下来介绍 PyPI 上一个更简单的方案。
 
-### 使用 Unicode 校对算法排序
+#### 使用 Unicode 校对算法排序
 
 为 Django 做过许多贡献的 James Tauber 创建了纯 Python 的 `pyuca`，它实现了 Unicode Collation Algorithm，即 Unicode 校对算法（UCA）。
 
@@ -957,7 +963,7 @@ print(sorted_fruits)
 
 校对表是 Unicode 数据文件之一。下一节介绍数据库能提供什么。
 
-## Unicode 数据库
+### Unicode 数据库
 
 Unicode 数据库以结构化数据文件提供码点的名称、类别和关系。例如，它记录字符是不是字母、可打印字符、十进制数字或其他数值符号。`str.isalpha`、`isprintable`、`isdecimal`、`isnumeric` 依赖这些属性，`str.casefold` 也依赖 Unicode 提供的规则表。
 
@@ -969,7 +975,7 @@ Unicode 数据库以结构化数据文件提供码点的名称、类别和关系
 </aside>
 
 
-### 按名称查找字符
+#### 按名称查找字符
 
 `unicodedata.name()` 返回字符的官方名称。图 4-5 的原版是截图，因为写作时 O’Reilly 的数字出版工具对表情符号支持有限。本页同时给出可复制的查询。
 
@@ -1044,7 +1050,7 @@ if __name__ == '__main__':
 
 `START` 和 `END` 定义了默认搜索范围，从空格的码点开始，到解释器支持的最高码点之后停止。`find()` 的 `start`、`end` 是仅限关键字参数，测试时可缩小范围。查询词转成大写并放进集合。遍历时用 `chr()` 将整数转为一个字符，再用 `name(char, None)` 取名。没有名称就跳过。名称拆成单词后，只要包含全部查询词，就输出带 `U+` 前缀的码点、字符和名称。
 
-### 字符的数值含义
+#### 字符的数值含义
 
 `unicodedata` 可以查询字符是否表示某个数，以及这个数的值。数值与字符的码点编号是不同的量。示例 4-22 用正则和 `str` 的判定方法对比这些属性。
 
@@ -1089,11 +1095,13 @@ for char in sample:
 
 `unicodedata.numeric` 知道罗马数字、分数等符号的数值。作者举例说，这些数据可以支持接受泰米尔数字或罗马数字的电子表格。Python 的文本正则 `\d` 匹配十进制数字，包括天城文数字 3，却不匹配上标 2 等 `isdigit` 所接受的字符。原书还提到，PyPI 上的 `regex` 起初以最终替代 `re` 为设计目标，有更丰富的 Unicode 功能，在这个样本中对 `\d` 的识别并没有比 `re` 多。其他元数据可查阅标准库 `unicodedata` 文档。接下来，用正则及路径接口观察两类输入的区别。
 
-## 接受文本和字节的双模式 API
+## 文本与二进制 API 的边界
+
+### 接受文本和字节的双模式 API
 
 标准库的部分函数接受 `str` 或 `bytes`，并按输入的类型选择行为。`re` 和 `os` 是两个例子。
 
-### 正则表达式中的 str 与 bytes
+#### 正则表达式中的 str 与 bytes
 
 字节模式中的 `\d` 和 `\w` 按 ASCII 规则匹配。文本模式中的这些写法还可以匹配 ASCII 以外的 Unicode 数字或文字字符。示例 4-23 比较了字母、ASCII 数字、上标和泰米尔数字在两种模式下的行为。
 
@@ -1141,7 +1149,7 @@ print(' bytes:', re_words_bytes.findall(text_bytes))
 
 这说明可以对文本和字节分别使用正则，但在字节模式下，超出 ASCII 的字节既不匹配 `\d`，也不匹配 `\w`。在文本模式中，可加 `re.ASCII` 标志让 `\w`、`\W`、`\b`、`\B`、`\d`、`\D`、`\s`、`\S` 使用纯 ASCII 规则。下一种常见的双模式接口来自 `os`。
 
-### os 函数中的 str 与 bytes
+#### os 函数中的 str 与 bytes
 
 GNU/Linux 文件名的底层接口使用字节。真实系统上可能碰到无法按预期编码解码的文件名。尤其是为多种操作系统的客户端服务的文件服务器，容易遇到这种情况。
 
@@ -1169,7 +1177,7 @@ GNU/Linux 文件名的底层接口使用字节。真实系统上可能碰到无�
 </aside>
 
 
-## 本章小结
+### 本章小结
 
 本章从字符和字节的区别入手。Python 3 通过类型区分文本字符串与保存在文件里的二进制表示。介绍 `bytes`、`bytearray` 和 `memoryview` 后，我们比较了多种编解码器，并讨论如何避免或处理 `UnicodeEncodeError`、`UnicodeDecodeError` 和源码编码错误导致的 `SyntaxError`。
 
@@ -1181,7 +1189,7 @@ Unicode 可以用不止一种方式表示某些字符。比较前统一表示很
 
 最后，用 Unicode 数据库写了一个命令行工具。作者用 28 行代码就能让读者按名称搜索字符。接着查看了字符的数值等元数据，并以 `re`、`os` 演示接收 `str` 或 `bytes` 的双模式 API。传入不同类型，可以得到不同的行为和结果。
 
-## 延伸阅读
+### 延伸阅读
 
 Ned Batchelder 在 2012 年 PyCon US 的演讲《Pragmatic Unicode, or, How Do I Stop the Pain?》提供了逐字稿、幻灯片和视频。Esther Nam 和 Travis Fischer 在 2014 年 PyCon 的《Character Encoding and Unicode in Python: How to (╯°□°)╯︵ ┻━┻ with Dignity》提供了本章题记。第一版技术审阅者 Lennart Regebro 在《Unconfusing Unicode: What Is Unicode?》提出了一个便于上手的「Unicode 心智模型」（Useful Mental Model of Unicode，UMMU）。
 
@@ -1199,9 +1207,9 @@ W3C 的《Case Folding: An Introduction》和《Character Model for the World Wi
 
 2016 年纽约现代艺术博物馆收藏了栗田穰崇于 1999 年为 NTT DOCOMO 设计的 176 个表情符号。Emojipedia 的《Correcting the Record on the First Emoji Set》追溯到 SoftBank 于 1997 年部署的更早一套，并把 90 个进入 Unicode 的表情符号追溯到那一套，其中有 `U+1F4A9`（PILE OF POO）。Matthew Rothenberg 的 emojitracker 曾实时记录 Twitter 上的表情使用情况。原书写作时，记录数量最多的是 `U+1F602`（FACE WITH TEARS OF JOY），次数超过 3,313,667,315。
 
-## 作者题外话
+### 作者题外话
 
-### 源码里该用非 ASCII 标识符吗
+#### 源码里该用非 ASCII 标识符吗
 
 Python 3 允许标识符含非 ASCII 字符。
 
@@ -1214,7 +1222,7 @@ Python 3 允许标识符含非 ASCII 字符。
 
 在巴西教学时，学生读到拼写正确的葡萄牙语变量名和函数名会更易懂，而且当地键盘能输入软音符与带重音的元音。既然 Python 可以解析 Unicode 名称，源码又默认采用 UTF-8，就不必像 Python 2 时代那样省掉葡萄牙语的重音符号，除非还要兼容 Python 2。作者的结论适用于其他团队：选用能让团队读懂的语言，然后使用该语言正确拼写所需的字符。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 为什么 `len('café')` 与 `len('café'.encode('utf-8'))` 不同？组合形式又会怎样？
 2. `b'abc'[0]` 和 `b'abc'[:1]` 的类型及结果各是什么？

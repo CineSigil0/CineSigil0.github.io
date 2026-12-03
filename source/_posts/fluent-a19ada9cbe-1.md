@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e1c7f53d78-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a15a21414c-1/">下一章</a>
 
-## 本章重点线索
+## 事件循环、协程与异步查询
+
+### 本章重点线索
 
 - 跟踪从 `asyncio.run()` 出发的 `await` 调用链，分清创建协程、调度任务和等待结果。
 - 把 HTTP 下载分成建连接、请求、落盘和退出。观察信号量、完成顺序和同步调用怎样影响这条链。
@@ -37,11 +39,11 @@ obsidian_layout: complete
 
 本章用到第 17 章的可迭代对象、生成器与经典协程，第 18 章的上下文管理器，以及第 19 章的并发模型。篇幅主要留给能说明各项机制的小例子。Yury Selivanov 重新组织了 `asyncio` 文档，将应用常用接口与编写 Web 框架、数据库驱动所用的底层 API 分开。原书脚注 2 说明，他还实现了 Python 中的 `async`/`await`，并撰写相关的 PEP 492、525 和 530。想进一步读整本笔记，可看本版技术审阅者 Caleb Hattingh 的《Using Asyncio in Python》。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第一版写作时 `asyncio` 仍是暂定 API，`async` 和 `await` 关键字也尚未出现。第二版因此更新了全部示例，并增加域名解析脚本、FastAPI 服务和异步控制台实验。新的小节讲原生协程、`async with`、`async for`，以及支持这些语法的对象。章末关于异步如何工作、哪些条件下会变慢的讨论来自作者的实践经验，他认为使用 Python 或 Node.js 做异步编程都能从中受益。`asyncio.Future` 如今归在底层 API，第二版删减了旧版对此的部分讨论。
 
-## 一些定义
+### 一些定义
 
 | 类型 | 定义与驱动方式 |
 | --- | --- |
@@ -56,7 +58,7 @@ obsidian_layout: complete
 
 原书写作时，`@asyncio.coroutine` 已在 Python 3.8 弃用，后来于 3.11 移除。`types.coroutine` 是另一项接口，仍可让生成器参与等待协议。[PEP 492](https://peps.python.org/pep-0492/) · [PEP 525](https://peps.python.org/pep-0525/) · [Python 3.11 移除项](https://docs.python.org/3.11/whatsnew/3.11.html#removed)
 
-## asyncio 示例 · 查询域名解析
+### asyncio 示例 · 查询域名解析
 
 假设你要开一个 Python 博客，想用 Python 关键字加 `.dev` 做域名，例如 `AWAIT.DEV`。原书让脚本一次探测多个较短的关键字域名。加号表示当时的机器可以通过 DNS 解析该域名。没有加号表示此次查询未成功，这只能作为线索，不能据此确定域名是否注册或可以买到。原书脚注举了两个当时的查询结果。作者查到 `true.dev` 的报价为每年 360 美元，`for.dev` 则已被注册却没有配置 DNS。下面是原书一次运行的 18 项记录，实际查询结果、显示先后和停顿会受环境影响。
 
@@ -122,13 +124,13 @@ if __name__ == '__main__':
 
 只调用 `probe(domain)` 会创建协程对象。Python 3.10 中，普通 `for` 遍历 `as_completed()` 时得到用于等待下一项结果的协程。此刻可能还没有任何查询结束，随后的 `await coro` 才会等到下一项。多个等待可以重叠，批次用时还受实际并发量、执行器和解析器影响。Python 3.13 起，也可用 `async for` 遍历 `as_completed()`。如果传入已有的 Task，异步迭代会交回该 Task 本身。见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b99e2c9fda-1/#%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0-%C2%B7-%E8%BE%A8%E8%AE%A4%E6%9C%80%E5%85%88%E5%AE%8C%E6%88%90%E7%9A%84%E4%BB%BB%E5%8A%A1">完成顺序与 Task 身份实操</a>。[Python 3.13 · as_completed](https://docs.python.org/3.13/library/asyncio-task.html#asyncio.as_completed)
 
-### Guido 阅读异步代码的方法
+#### Guido 阅读异步代码的方法
 
 第一遍看调用关系时，可以暂时略去 `async` 和 `await`，先分清输入、返回值和异常从哪里来。第二遍把关键字加回来，标出可能暂停的位置。哪些协程直接由上游等待，哪些已被调度为独立任务，也要单独确认。直接等待一个协程不会自动创建并行任务。若调用链在首个挂起点前做了大量 CPU 工作，其他任务也会等。
 
 以原书的 `probe('if.dev')` 为例，它先执行到 `await loop.getaddrinfo(...)`。如果地址查询还在等待，调用它的任务会暂停，事件循环此时可以推进 `probe('or.dev')`。前一项查询就绪后，循环恢复相应任务，原来的 `probe()` 才会接住可能的 `gaierror`，或带着域名和 `True` 返回。
 
-### 新概念 · 可等待对象
+#### 新概念 · 可等待对象
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-60a8c826f6-1/">先修 · async 与 await</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0475968bf4-1/">先修 · 事件循环与取消</a>
 
@@ -138,7 +140,9 @@ if __name__ == '__main__':
 
 第 20 章的 `concurrent.futures.Future` 不能直接 `await`，可以用 `asyncio.wrap_future()` 桥接。反过来，异步 Future 尚未完成时调用 `result()` 会报错，调用侧应直接等待它。 [Python · 可等待对象](https://docs.python.org/3.10/library/asyncio-task.html#awaitables)
 
-## 用 asyncio 和 HTTPX 下载
+## 异步下载、资源管理与执行器
+
+### 用 asyncio 和 HTTPX 下载
 
 这次仍下载第 20 章的 20 张图片，沿用它的主入口和文件保存函数。以 Python 3.10 为背景，`asyncio` 提供 TCP、UDP 等网络基础设施，标准库没有本例所需的异步 HTTP 客户端，因而继续使用 HTTPX。两个章节的下载器共置于原书仓库的 `20-executors/getflags` 目录，方便共享代码与数据。作者从文件末尾的入口讲起，先保留正常路径，等增强版再加入超时后的错误统计和进度显示。
 
@@ -196,7 +200,7 @@ async def get_flag(client: AsyncClient, cc: str) -> bytes:
 
 `await client.get()` 得到一个 HTTPX `Response`。普通 `get()` 已读入响应正文，因此示例可同步读取已缓冲的数据。流式下载则通常用 `async with client.stream(...)` 和异步字节迭代。这个基础版从原书保留了简化错误处理，后面的 21-6 补上状态检查和文件落盘卸载。 [HTTPX · 异步响应流](https://www.python-httpx.org/async/#streaming-responses)
 
-### 原生协程背后的生成器机制
+#### 原生协程背后的生成器机制
 
 <img src="/images/fluent-python/b4d5bbe458f6fea3.webp" alt="图21-1 await 调用链">
 
@@ -206,7 +210,7 @@ async def get_flag(client: AsyncClient, cc: str) -> bytes:
 
 原书沿下载调用链解释了改动范围。第 20 章的 `get_flag()` 调用同步 HTTPX。换成 `AsyncClient` 后，`get_flag()` 需要等待异步请求，调用它的 `download_one()` 也使用 `await`，再由 `supervisor()` 把每个下载协程交给 `gather()`。无法替换的阻塞函数，可以通过执行器移出事件循环线程。这里暂时保留的 `save_flag()` 就是后面要移出的同步写入。
 
-## 异步上下文管理器
+### 异步上下文管理器
 
 常见事务流程需要开始、提交或回滚。如果这些步骤包含网络通信，进入和退出都需要能够等待。示例保留原书提供的手写版，用来和 `async with` 对照。
 
@@ -237,7 +241,7 @@ async with connection.transaction():
 
 同样的协议用在 `AsyncClient` 上。构建客户端、取得或释放资源时，可以通过异步进入和退出方法等待状态变化。后文「用异步生成器实现上下文管理器」还会用 `contextlib` 展示怎样用函数写出相同的进入与退出边界。
 
-## 增强 asyncio 下载器
+### 增强 asyncio 下载器
 
 第 20 章的 `flags2` 系列共用命令行接口。程序在下载过程中显示进度条，结束时按结果类型汇总。异步版把这些行为移植过来，也要限制在途请求、把同步写磁盘移出循环。原书建议在本机分别改变请求数量、并发上限和服务响应条件，观察各组合的吞吐，而不是只跑一种并发数。下列输出来自原书模拟服务，本章验收使用本机固定响应重现成功和错误路径。
 
@@ -259,7 +263,7 @@ async with connection.transaction():
 
 原书将这一轮的 48 个错误归为模拟服务触发的 HTTP 418 或超时。进度走完 100 项，表示每项都已得到一种结果，其中 52 项下载成功。
 
-### 使用 asyncio.as_completed 和线程
+#### 使用 asyncio.as_completed 和线程
 
 上一版用 `gather()` 把工作交给循环。成功时，它要等整批都完成才返回按输入顺序排列的列表。进度条则希望一项结束就更新一次。异步版的 `as_completed()` 在这里对应示例 20-16 的线程池接口。先看异步请求和单项错误处理，再看监督协程怎样使用它。
 
@@ -317,7 +321,7 @@ async def download_one(client: httpx.AsyncClient,
 
 请求结束才开始保存文件。文件系统操作可能阻塞，存储位于网络上时还可能等待远端 I/O。`await asyncio.to_thread(save_flag, ...)` 在线程中调用原同步函数，当前协程等待其结果，事件循环则可推进其他任务。仅当响应为 404 才转换成 `NOT_FOUND`。其他网络错误交给批次收集端，磁盘异常继续传播。需要兼容 Python 3.7 或 3.8 时，可用后文的 `run_in_executor()`。
 
-### 用信号量限制在途请求
+#### 用信号量限制在途请求
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b99e2c9fda-1/">实操 · 限制并发和任务收尾</a>
 
@@ -397,7 +401,7 @@ if __name__ == '__main__':
 </aside>
 
 
-### 每次下载发起多项请求
+#### 每次下载发起多项请求
 
 如果希望保存国旗时使用国家名，就要发两次 HTTP 请求：第一次取图片，第二次取同目录的 `metadata.json`。在线程版本里可以连续调用两次，把代码、图片和名称都留在同一组局部变量中。过去写异步回调，常把一个回调套进另一个回调，才能让后一步看见前一步拿到的数据。原书称这种嵌套为 *pyramid of doom*。Python 和 JavaScript 都能用 `await` 将两步按执行顺序写在一起。
 
@@ -448,7 +452,7 @@ async def download_one(client: httpx.AsyncClient,
 
 把这两个函数与示例 21-6 的公共部分及 21-7 的入口组成变体，用上述函数替换单项实现。原书用两个独立的信号量上下文，分别包住图像和元数据的请求，目的是尽量缩短每次持有许可的时间。也可以用 `gather()` 让两项请求同时在途，但本例图片取不到时无需再查名称，顺序等待就能省去这项请求。原书样本的国家名相对可控。实际下载系统应校验元数据字段以及由外部数据构造的文件名，给碰撞定义明确策略。这里保留原例的拼接方式，用本地样本检查两次请求和命名结果。
 
-## 把工作交给执行器
+### 把工作交给执行器
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-4256002265-1/">实操 · 协作式取消与写文件</a>
 
@@ -475,7 +479,9 @@ await loop.run_in_executor(None, save_flag, image, f'{cc}.gif')
 
 `asyncio` 自己也使用执行器。前面 `loop.getaddrinfo()` 等待 DNS 时，底层调用了同步的 `socket.getaddrinfo()`。库可以把阻塞步骤藏在执行器里，对外仍提供统一的协程接口。原书举了当时 MongoDB 的 Motor 驱动。它用线程池承载数据库通信，对应用提供 `async`/`await` 接口。开发者 A. Jesse Jiryu Davis 在《Response to “Asynchronous Python and Databases”》中解释了这项设计。在他测量的数据库驱动场景里，采用线程池反而更快。这个例子说明，异步接口和内部实现可以分别选择，性能仍需按实际工作负载测量。
 
-## 编写 asyncio 服务
+## 异步服务、迭代器与生成器
+
+### 编写 asyncio 服务
 
 后面两个程序用一份索引支持 Unicode 字符名查询。先看用 FastAPI 的 HTTP 服务，再看用标准库的 TCP 服务。搜索逻辑由 `charindex.py` 提供，可从原书仓库取到，正文主要讲它怎样接入两种服务。 [Mojifinder 原书目录](https://github.com/fluentpython/example-code-2e/tree/cf3161ca006b106bfc0ba698e9135e9cdfb51e55/21-async/mojifinder)
 
@@ -513,7 +519,7 @@ await loop.run_in_executor(None, save_flag, image, f'{cc}.gif')
 
 <img src="/images/fluent-python/5602958a11271786.webp" alt="图21-3 字符名倒排索引">
 
-### FastAPI Web 服务
+#### FastAPI Web 服务
 
 FastAPI 建立在 Starlette 的 ASGI 能力之上。它从路由、类型和响应模型生成 OpenAPI 文档。`GET /search` 的路由路径没有包含 `q`，因此示例中的 `q: str` 是查询串参数，例如 `/search?q=cat`。由于没有默认值，省略 `q` 会返回 HTTP 422。根路由先发送 `form.html`，之后页面里的 JavaScript 请求搜索接口并用返回数据更新表格，每次查询都在同一个页面完成。这种组织方式叫作单页应用。`form.html` 共 81 行，其中 54 行 JavaScript 用于和服务器通信及填充表格，未使用前端框架。JSON 契约可以在 `/openapi.json` 检查，交互文档在 `/docs`。
 
@@ -576,7 +582,7 @@ def form():
 </aside>
 
 
-### asyncio TCP 服务
+#### asyncio TCP 服务
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-b767eeb914-1/">实操 · 两个本机客户端与收尾</a>
 
@@ -727,7 +733,7 @@ async def search(query: str,
 
 将示例 21-14 放在文件顶部，再加入 21-15 和 21-12。查询结果按 UTF-8 编码，各字段以制表符隔开，例如 `b'U+0039\t9\tDIGIT NINE\r\n'`。同步的 `writer.writelines()` 接收这些字节，随后等待流控，再发送汇总行。索引查询仍在循环线程执行。大型结果可分段写，再按需等待 `drain()`。书中这个实现使用高层 Streams API，`asyncio` 也提供受 Twisted 启发的较低层 Transports and Protocols API。
 
-## 异步迭代与异步可迭代对象
+### 异步迭代与异步可迭代对象
 
 原生 `async for` 从 `__aiter__()` 得到异步迭代器。每次等待 `__anext__()` 返回下一项；遇到 `StopAsyncIteration` 才表示结束。类似同步协议，一个可迭代对象可以选择每次创建新迭代器，单个迭代器则保存迭代状态。
 
@@ -735,7 +741,7 @@ async def search(query: str,
 
 原书引用 `aiopg` 的 PostgreSQL 游标示例。`await aiopg.create_pool(dsn)` 建立连接池。外层 `async with pool.acquire() as conn` 借出连接，内层 `async with conn.cursor() as cur` 打开游标。用 `await cur.execute("SELECT 1")` 发出查询，再用 `async for row in cur` 将各行加到列表。示例最后断言结果是 `[(1,)]`。实际查询可能返回成千上万行，具体缓存和读取策略由驱动决定。如果取下一行需要从网络等待更多数据，异步迭代可以把执行机会交回循环。[aiopg 文档](https://aiopg.readthedocs.io/en/stable/)
 
-### 异步生成器函数
+#### 异步生成器函数
 
 相比手写 `__aiter__()` 和 `__anext__()`，`async def` 配合 `yield` 能直接表达异步生成器。`await` 等待工作，`yield` 将已获得的值交给消费者。原书把域名检查改造成异步序列，以便其他模块复用。
 
@@ -779,7 +785,7 @@ async def search(query: str,
 
 异步生成器不支持普通 `for`。直接调用原生协程函数只会得到对象，若临时创建却不运行，练习时可以显式关闭它以避免未等待警告。
 
-#### 实现一个异步生成器
+##### 实现一个异步生成器
 
 **示例 21-18 · domainlib.py 的 probe 和 multi_probe**
 
@@ -876,7 +882,7 @@ if __name__ == '__main__':
 <span class="terminal-output">                def.net</span></code></pre>
 
 
-#### 用异步生成器实现上下文管理器
+##### 用异步生成器实现上下文管理器
 
 `@asynccontextmanager` 从 Python 3.7 起提供，让一个恰好产出一次的异步生成器实现异步上下文协议。`yield` 前面是进入时的工作，产出值给到 `as`。退出时会推进生成器，若代码块失败，退出协议会把异常送回暂停的 `yield`。必须在失败路径执行的清理应放在 `finally`。下例是原书引用的 Caleb Hattingh 示例，用执行器处理同步的请求和统计更新。作者将取得循环的方式调整为 `get_running_loop()`。
 
@@ -899,7 +905,7 @@ async with web_page('google.com') as data:
 
 这段代码展示了怎样在异步上下文管理器中把同步调用交给线程。`download_webpage`、`update_stats` 和 `process` 由应用实现。原书假设 `download_webpage` 使用同步的 Requests 库。学习时可换成本地函数。原书把统计更新放在 `yield` 后，只有正常流一定经过该行。若统计是必须维护的离开计数，可把它放到 `finally`。 [Python · asynccontextmanager](https://docs.python.org/3.10/library/contextlib.html#contextlib.asynccontextmanager)
 
-#### 异步生成器与原生协程
+##### 异步生成器与原生协程
 
 | 写法 | 调用所得对象 | 常用驱动方法 |
 | --- | --- | --- |
@@ -908,11 +914,11 @@ async with web_page('google.com') as data:
 
 异步生成器可以 `return` 结束，但不能用 `return value` 通报最后的结果。`yield from` 也不能用于原生异步函数；要逐项委托，可以写一层 `async for` 和 `yield`。
 
-## 异步推导式和异步生成器表达式
+### 异步推导式和异步生成器表达式
 
 PEP 530 把 `async for` 扩展到推导式，并允许在合适的异步上下文中用 `await`。异步生成器表达式构造的是惰性对象。可在普通函数中构造带 `async for` 的异步生成器表达式，再交给异步调用方消费。含挂起操作的容器推导式则要在能等待的上下文运行。 [PEP 530](https://peps.python.org/pep-0530/)
 
-### 定义与使用异步生成器表达式
+#### 定义与使用异步生成器表达式
 
 在 `multi_probe()` 的结果上保留解析成功的域名，既可写成循环函数，也可写为生成器表达式。构造表达式时并不会立刻跑完异步输入。
 
@@ -922,7 +928,7 @@ ok_names = (name async for name, ok in multi_probe(domains) if ok)
 
 在异步函数内，使用 `async for name in ok_names` 即可消费。
 
-### 异步推导式
+#### 异步推导式
 
 ```python
 async def collect(domains):
@@ -935,7 +941,7 @@ async def collect(domains):
 
 原书用同一份排序后的域名比较 `await asyncio.gather(*[probe(name) for name in names])` 与 `[await probe(name) for name in names]`。两者都按输入顺序给出列表。前者会调度多个查询，后者等当前查询返回才开始下一项。如果用 `return_exceptions=True` 收集异常，结果列表中的异常也需要逐项处理。要在单项失败时取消同组工作，可以用前面介绍的任务组。
 
-## asyncio 之外的 async · Curio
+### asyncio 之外的 async · Curio
 
 `async` 和 `await` 属于 Python 语言，Curio 用另一套框架驱动同一种原生协程。`asyncio` 随 Python 3.4 发布，早期用 `yield from` 驱动协程。David Beazley 从已有 `async` 和 `await` 的语言版本出发设计 Curio，直接用异步上下文管理器和异步迭代器组织 `TaskGroup`。原书用第一个域名示例演示如何在作用域内创建任务和收集完成结果。
 
@@ -978,7 +984,9 @@ if __name__ == '__main__':
 
 作者在 2021 年 10 月写作时提到 HTTPX 是首个兼容 Curio 的 HTTP 客户端，并推荐 Curio 仓库里的 WebSocket 和 Happy Eyeballs 示例。后一个示例实现 RFC 8305 的并发连接算法，允许在 IPv6 连接迟迟未成功时快速尝试 IPv4。作者当时尚未发现支持 Curio 的异步数据库库。Curio 也启发了 Nathaniel J. Smith 设计 Trio。在书中，标准库任务组还是未来方向，PEP 654 的动机已经提到 Trio 的 nursery。Python 3.11 把 `asyncio.TaskGroup` 加入标准库，它有自己的接口和异常传播规则。[PEP 654](https://peps.python.org/pep-0654/#motivation) · [Python 3.11 · TaskGroup](https://docs.python.org/3.11/library/asyncio-task.html#task-groups)
 
-## 异步对象的类型提示
+## 异步类型标注与模型边界
+
+### 异步对象的类型提示
 
 当函数写成 `async def probe(domain: str) -> tuple[str, bool]:`，箭头后的类型是 `await probe(...)` 的结果。若参数需要任何可等待对象，可用 `Awaitable[T]`；需要描述协程对象的完整协议时，用 `Coroutine[YieldType, SendType, ReturnType]`。
 
@@ -993,11 +1001,11 @@ if __name__ == '__main__':
 
 从对象输出的参数通常处于协变位置。送入生成器或协程的参数是逆变位置。具体到异步生成器，`AsyncGenerator[Y, S]` 的 `S` 对应 `asend()`，是最后一个类型参数。对 `Coroutine[Y, S, R]`，`S` 对应 `send()`，位于中间。异步生成器只逐项产出，也就没有额外的终结返回值参数。Python 3.9 起常用迭代和等待协议可从 `collections.abc` 导入。[Python · collections.abc](https://docs.python.org/3.10/library/collections.abc.html) · [Python · contextlib](https://docs.python.org/3.10/library/contextlib.html)
 
-## 异步的工作原理与局限
+### 异步的工作原理与局限
 
 应用可以把异步调度的优势理解为缩短处于等待中的空闲。如果磁盘、数据库或网络还未响应，事件循环可以推进别的工作。原书借 Ryan Dahl 的演示，将不同设备的访问用一个放大的时间比例表示。
 
-### 在阻塞调用等待时推进其他任务
+#### 在阻塞调用等待时推进其他任务
 
 Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和网络操作说明阻塞的代价。他的出发点是，执行线程等待 I/O 返回时无法推进同一线程上的其他工作。下表用 CPU 周期表示读取延迟，最后一列按同一倍率放大，便于比较。
 
@@ -1013,11 +1021,11 @@ Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和�
 
 原书参照 Ryan Dahl 的《Introduction to Node.js》演示解释数量级差异。用一颗每秒十亿周期的假想 CPU 计算，忽略并行和重叠，同样一秒可容纳约 3.33 亿次三周期等待，或约 4 次表中的网络等待。按一周期放大为一秒，后者的一次读取便相当于约 7.6 年。实际延迟随设备和网络而变。这个对比说明，把等待期间的执行机会交回调度器，可以让其他工作继续推进。
 
-### 「I/O 密集型系统」的误区
+#### 「I/O 密集型系统」的误区
 
 即使大部分操作时间花在等待，一条业务链也可能包含同步 JSON 解析、模板填充、压缩或复杂运算。CPU 密集的部分会暂时占用事件循环。随着请求量增加，很多短时间计算叠加起来也能拉高等待延迟。
 
-### 避免 CPU 密集型陷阱
+#### 避免 CPU 密集型陷阱
 
 原书建议为有规模的 Python 系统建立自动化性能回归测试，尽早捕捉延迟增长。这个建议也适用于受全局解释器锁（GIL）限制的线程程序。等到开发团队日常使用时已经感觉系统变慢，修复往往需要改动更多组件。
 
@@ -1028,7 +1036,7 @@ Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和�
 
 判断时先测实际热点，再看传递任务的数据成本，以及调用方能否接受稍后取结果。
 
-## 本章小结
+### 本章小结
 
 本章开头引用《RabbitMQ in Action》提醒读者，异步程序若在事件循环上执行长时间阻塞的调用，其他任务也得等它结束。作者借这句话说明两点。架构上，可以把慢工作交给其他执行单元，简单时用线程，规模更大时也可用分布式任务队列。代码层面，一旦调用链需要等待异步函数，就可能需要在更多位置使用 `async def`、`await`、`async with` 和 `async for`，原先直接调用的同步库也要重新考虑如何接入。
 
@@ -1040,7 +1048,7 @@ Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和�
 
 最后用 Curio 重写 `blogdom.py`，展示 Python 的异步语法可以配合不同的运行时。Curio 的例子也用到了结构化并发，让同组任务的生命周期更清楚。章末回到异步编程的主要吸引力，并说明即使程序经常等待 I/O，也仍要处理占用 CPU 的部分。
 
-## 延伸阅读
+### 延伸阅读
 
 - David Beazley 在 PyOhio 2016 的《Fear and Awaiting in Async》中现场编写了用 `.send(None)` 驱动协程的 `run()`，用少量代码展示协程的行为，演讲末尾才引出 Curio。当时的 Python 还不能在推导式中使用 `await`，同年发布的 Python 3.6 通过 PEP 530 加入了这一能力。
 - Nathaniel J. Smith 的《Some thoughts on asynchronous API design in a post-async/await world》比较 Curio 和 `asyncio` 的 API 设计，《Notes on structured concurrency, or: Go statement considered harmful》讨论结构化并发。他还在 Stack Overflow 回答了 `asyncio` 和 Trio 的核心区别。
@@ -1050,9 +1058,9 @@ Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和�
 - Damien George 给 MicroPython 加入 `async` 和 `await`。Matt Trentini 在 PyCon Australia 2018 演示了面向微控制器的 `uasyncio`。Tom Christie 的《Python async frameworks — Beyond developer tribalism》从更高层面讨论 Python 异步框架。
 - Bob Nystrom 的《What Color Is Your Function?》讨论普通函数和协程的调用规则怎样影响调用链。他欣赏 Go 的函数在这方面使用统一模型。Ramalho 也欣赏这种做法，同时认为 Smith 对 Go 并发任务组织的批评有道理。 [What Color Is Your Function?](https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/)
 
-## 题外话
+### 题外话
 
-### 一个慢函数几乎掩盖了 uvloop 的加速
+#### 一个慢函数几乎掩盖了 uvloop 的加速
 
 2016 年，Yury Selivanov 发布了可替换 `asyncio` 默认事件循环的 uvloop。他在发布文章里用压测工具 `wrk` 比较了多种语言及库写成的简单 HTTP 回显服务器。他报告 uvloop 方案在测试中相比 Node.js、gevent 等至少快一倍，并在特定条件下接近 Go 程序的性能。
 
@@ -1060,7 +1068,7 @@ Node.js 的创建者 Ryan Dahl 在《Introduction to Node.js》里用文件和�
 
 Selivanov 最先用 aiohttp 测试。结果发现，最慢的部分是当时用 Python 实现的 HTTP 头解析器，更换底层 I/O 循环带来的收益因此很小。为了解开这个瓶颈，他编写了 `httptools`，为 Node.js 所用的 C 解析库提供 Python 绑定。这个 HTTP 回显服务看起来大多在等待 I/O，但读取请求头后还有解析工作。只要解析占用循环线程，其他请求就得等它处理完。原书讨论的是 2016 年实验中的实现与配置。
 
-### 许多小开销累积起来
+#### 许多小开销累积起来
 
 作者曾应邀诊断一个用 Python 2.7 和 Twisted 编写的系统。Python 为 Web 界面提供统一入口，整合以其他语言编写的既有库和命令行工具。这些工具起初没有按并发运行来设计。项目开发了一年多，尚未上线，团队已经发现整个系统在逐步变慢，却很难定位原因。
 
@@ -1068,7 +1076,7 @@ Selivanov 最先用 aiohttp 测试。结果发现，最慢的部分是当时用 
 
 作者后来把这件事告诉 Twisted 的创始人 Glyph Lefkowitz。对方说，开始异步项目时，他会优先确定怎样把占用 CPU 的任务交给其他执行单元。本章前面的 CPU 陷阱一节就受到这次谈话的启发。
 
-## 本章重点自测
+### 本章重点自测
 
 1. `async def` 函数含 `yield` 与不含 `yield` 时，调用分别得到什么？
 2. 已经完成的 Future 被 `await` 时一定会切换任务吗？

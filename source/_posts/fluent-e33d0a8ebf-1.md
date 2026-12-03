@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-71859e2a3c-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-da6bfa8260-1/">下一章</a>
 
-## 本章重点线索
+## 字典语法与映射接口
+
+### 本章重点线索
 
 - 先看推导式、`**`、`|` 和 `|=`，判断哪些写法会创建新字典。
 - 跟着媒体记录的例子，理解映射模式怎样检查必填键、处理额外键和兼容 API 版本。
@@ -47,7 +49,7 @@ obsidian_layout: complete
 - `set` 和 `frozenset`。
 - 哈希表如何影响集合与字典的行为。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第二版的大部分改动都围绕映射类型的新特性展开。
 
@@ -68,11 +70,11 @@ obsidian_layout: complete
 </aside>
 
 
-## 现代字典语法
+### 现代字典语法
 
 接下来介绍构建、解包及处理映射的语法。有些语法在语言中早已存在，但对读者可能是新的。有些要求 Python 3.9，例如 `|`，或 Python 3.10，例如 `match/case`。先从最早也最好用的特性之一讲起。
 
-### 字典推导式
+#### 字典推导式
 
 从 Python 2.7 起，列表推导式和生成器表达式的语法也用于字典推导式，还有稍后要讲的集合推导式。字典推导式（dict comprehension，简称 dictcomp）可以从任何可迭代对象取数据，按 `键: 值` 构造一个字典。示例 3-1 用同一个元组列表构造两个字典。
 
@@ -106,7 +108,7 @@ obsidian_layout: complete
 
 如果你习惯用列表推导式，接着学字典推导式就很自然。如果还不习惯，推导式语法的应用越来越广，掌握它也越来越有价值。
 
-### 解包映射
+#### 解包映射
 
 自 Python 3.5 起，PEP 448「解包语法的进一步推广」从两方面增强了映射解包。
 
@@ -131,7 +133,7 @@ obsidian_layout: complete
 
 这种语法可以合并映射，接下来还有其他办法。
 
-### 用竖线运算符合并映射
+#### 用竖线运算符合并映射
 
 Python 3.9 为字典引入了 `|` 和 `|=` 两种合并写法。这两个符号也用于集合的并集运算。
 
@@ -166,7 +168,7 @@ Python 3.9 为字典引入了 `|` 和 `|=` 两种合并写法。这两个符号�
 
 现在来看看映射的模式匹配。
 
-## 映射模式匹配
+### 映射模式匹配
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2cb4849360-1/">先修 · 解构与声明式匹配</a>
 
@@ -255,7 +257,7 @@ def get_creators(record: dict) -> list:
 
 
 
-## 映射类型的标准 API
+### 映射类型的标准 API
 
 
 
@@ -286,7 +288,7 @@ def get_creators(record: dict) -> list:
 
 实现自定义映射时，可以继承 `collections.UserDict`，或通过组合包装一个 `dict`，通常比直接继承这些抽象基类省事。原书讨论的标准库常见字典实现以基础的 `dict` 和哈希表为依托，因此对键有同样的要求：键必须可哈希，值可以是不可哈希的对象。下一节会解释原因。
 
-### 什么是可哈希性
+#### 什么是可哈希性
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-10b821b8a1-1/">概念 · 可哈希性与字典查找</a>
 
@@ -319,7 +321,7 @@ def get_creators(record: dict) -> list:
 
 
 
-### 常用映射方法概览
+#### 常用映射方法概览
 
 映射的基础 API 很丰富。表 3-1 列出 `dict` 和 `collections` 中常用的两种字典，即 `defaultdict` 和 `OrderedDict` 实现的方法。略去 `object` 已提供的方法。方括号表示参数可省略。
 
@@ -367,7 +369,7 @@ CPython 3.10 中，`d.pop(k)` 缺键时抛出 `KeyError`。原表这一处已按
 
 `setdefault()` 是一个值得仔细看的映射方法。需要原地更新某项的值时，它能省去重复查找。下一节演示用法。
 
-### 插入或更新可变值
+#### 插入或更新可变值
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-fd82e0ac7e-1/">概念 · get 与 setdefault</a>
 
@@ -480,13 +482,15 @@ my_dict[key].append(new_value)
 
 
 
-## 自动处理缺失键
+## 缺失键、映射变体与实现
+
+### 自动处理缺失键
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-fd82e0ac7e-1/">先修 · get 与 setdefault</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-02be8e77ef-1/">概念 · defaultdict 与缺键钩子</a>
 
 有时，我们希望映射在查找缺失的键时返回一个按需生成的值。有两种主要做法。一是用 `defaultdict` 代替普通的 `dict`，二是派生一个映射类并实现 `__missing__`。下面分别介绍。
 
-### defaultdict 的缺键处理
+#### defaultdict 的缺键处理
 
 用 `d[k]` 访问缺失键时，`collections.defaultdict` 会按需创建一个带默认值的条目。示例 3-6 是对示例 3-5 单词索引任务的又一种简洁解法。
 
@@ -537,7 +541,7 @@ for word in sorted(index, key=str.upper):
 
 `defaultdict` 借助特殊方法 `__missing__` 调用 `default_factory`。接下来看看这个方法。
 
-### __missing__ 方法
+#### __missing__ 方法
 
 映射可以借助一个名副其实的 `__missing__` 方法处理缺失键。基类 `dict` 自身没有定义它，但知道如何使用它。若 `dict` 的子类实现了 `__missing__`，继承自 `dict` 的 `__getitem__` 查不到键时，就会调用它。
 
@@ -623,7 +627,7 @@ Python 3 的 `dict.keys()` 返回类似集合的视图。即使映射很大，`k
 
 本例先用 `key in self.keys()` 检查原键是有意为之。`StrKeyDict0` 只改善查找体验，允许存储非字符串键，因此不能省略原键检查。
 
-### 标准库映射对 __missing__ 的不同处理
+#### 标准库映射对 __missing__ 的不同处理
 
 考虑四种最简实现。
 
@@ -638,11 +642,11 @@ Python 3 的 `dict.keys()` 返回类似集合的视图。即使映射很大，`k
 
 `setdefault` 与 `update` 的行为也受映射具体实现影响。为了避免不同访问方式的结果不一致，有时还需要给 `__setitem__` 加上相应逻辑。「继承 UserDict」会演示。到这里我们已经看过 `dict` 和 `defaultdict`，下面看看标准库的其他映射实现。
 
-## 字典的变体
+### 字典的变体
 
 本节概览除已介绍的 `defaultdict` 外，标准库提供的几种映射。
 
-### collections.OrderedDict
+#### collections.OrderedDict
 
 CPython 3.6 引入了保留插入顺序的内置字典，Python 3.7 将其纳入语言保证。兼容更早的版本仍是使用 `OrderedDict` 的常见理由。官方文档还列出了两者的其他不同。下列项目按日常使用时的重要程度整理。
 
@@ -653,7 +657,7 @@ CPython 3.6 引入了保留插入顺序的内置字典，Python 3.7 将其纳入
 - `OrderedDict` 的设计重点是重排，空间效率、迭代速度和更新性能居次要位置。
 - 算法上，`OrderedDict` 更适合频繁重排，因此可用于记录最近访问，例如实现 LRU 缓存。
 
-### collections.ChainMap
+#### collections.ChainMap
 
 `ChainMap` 实例保存一组映射，可以把它们当作一个整体来查找。查找按它们在构造器中的顺序进行，查到第一个能成功返回值的映射就停止。对普通字典来说，也就是第一个包含该键的映射。
 
@@ -689,7 +693,7 @@ pylookup = ChainMap(locals(), globals(), vars(builtins))
 
 示例 18-14 用一个 `ChainMap` 子类实现 Scheme 语言子集的解释器。这段演示只呈现列出的三层，完整的 Python 名字查找还涉及外围函数作用域。
 
-### collections.Counter
+#### collections.Counter
 
 `Counter` 是一种映射，为每个键保存计数。用 `update` 更新已有键时，会累加计数。它既可统计可哈希对象的出现次数，也可表示多重集合。它实现了 `+` 与 `-` 来合并或相减计数，这两种多重集合运算只留下结果为正的项。若要保留零值和负值，可考虑 `subtract()`。它还提供 `most_common([n])` 等方法，按计数降序返回最常见的 `n` 个 `(元素, 计数)` 对。下面统计字母的出现次数。 [Python · Counter](https://docs.python.org/3.10/library/collections.html#collections.Counter)
 
@@ -707,7 +711,7 @@ pylookup = ChainMap(locals(), globals(), vars(builtins))
 
 `'b'` 和 `'r'` 并列第三，但 `most_common(3)` 只给出三项。把 `Counter` 当多重集合用时，每个键代表一个元素，计数代表它出现了几次。
 
-### shelve.Shelf
+#### shelve.Shelf
 
 标准库的 `shelve` 为映射提供持久化。键是字符串，值是经过 `pickle` 二进制序列化的 Python 对象。模块名有个英语双关：腌渍食品装在罐里，罐子放在架子上。
 
@@ -731,7 +735,7 @@ pylookup = ChainMap(locals(), globals(), vars(builtins))
 
 `OrderedDict`、`ChainMap`、`Counter` 和 `Shelf` 都可以直接用，也可以通过继承定制。相比之下，`UserDict` 主要是为派生自定义映射准备的基类。
 
-### 继承 UserDict
+#### 继承 UserDict
 
 当我们尝试扩展示例 3-8 的 `StrKeyDict0`，让写入映射的所有键都以 `str` 存储，就能看出 `collections.UserDict` 的便利。直接继承内置的 `dict` 时，某些优化路径会绕过子类重写的方法，因此还得重写更多方法。使用 `UserDict` 时，可以直接继承这些方法。<sup><a href="#fn-26b6b4eddf">7</a></sup>
 
@@ -802,7 +806,7 @@ Antoine Pitrou 提出的 PEP 455 建议为 `collections` 加入可转换键的�
 
 Python 提供不可变序列。至于映射，标准库可以提供一种只读的替代方案。下面就来看它。
 
-## 不可变映射
+### 不可变映射
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-284f209bb1-1/">概念 · 字典视图、只读代理与快照</a>
 
@@ -835,7 +839,7 @@ Python 提供不可变序列。至于映射，标准库可以提供一种只读�
 
 回到硬件编程的例子。具体 `Board` 子类的构造器可把引脚对象填入一个内部映射，再通过公开的 `.pins` 属性暴露它的只读代理。调用方就不会误用该映射添加、移除或替换引脚。接着来看字典视图，借助它可以高效处理 `dict`，省去不必要的数据复制。
 
-## 字典视图
+### 字典视图
 
 `dict` 实例的 `.keys()`、`.values()` 和 `.items()` 分别返回 `dict_keys`、`dict_values` 和 `dict_items` 实例。这些是字典内部数据结构的只读投影。Python 2 的同名方法会创建列表，重复保存字典已有的数据。动态视图既省去这笔开销，也取代了 Python 2 中另设的迭代器方法 `iterkeys()`、`itervalues()` 和 `iteritems()`。示例 3-11 展示所有字典视图都支持的一些基本操作。
 
@@ -882,7 +886,7 @@ Python 提供不可变序列。至于映射，标准库可以提供一种只读�
 
 `dict_values` 是最简单的字典视图，其主要操作是 `__len__`、`__iter__`、`__reversed__`。此外，`dict_keys` 和 `dict_items` 还实现了多项集合操作，几乎和 `frozenset` 一样丰富。介绍集合之后，我们会在进一步讨论这两种视图。接下来先看字典的底层实现会如何影响使用。
 
-## 字典实现带来的实际影响
+### 字典实现带来的实际影响
 
 Python 的 `dict` 利用哈希表高效工作。了解其设计带来的实际影响很重要。
 
@@ -907,7 +911,9 @@ Python 的 `dict` 利用哈希表高效工作。了解其设计带来的实际�
 
 
 
-## 集合论
+## 集合的实现与运算
+
+### 集合论
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-1b538125d0-1/">概念 · 集合运算与数据对账</a>
 
@@ -994,7 +1000,7 @@ found = len(set(needles).intersection(haystack))
 
 得益于底层哈希表，成员检测很快。此外，`set` 和 `frozenset` 还提供了丰富的 API，用来创建新集合，或修改现有的 `set`。在讨论这些操作之前，先看一处语法细节。
 
-### 集合字面量
+#### 集合字面量
 
 集合字面量 `{1}`、`{1, 2}` 等与数学记法相同。空集合是个例外，需要写成 `set()`。
 
@@ -1033,7 +1039,7 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 
 
-### 集合推导式
+#### 集合推导式
 
 集合推导式（set comprehension，简称 setcomp）早在 Python 2.7 就和字典推导式一同提供。示例 3-15 展示它的写法。
 
@@ -1047,7 +1053,7 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 先从 `unicodedata` 导入 `name` 来获取字符名称。再检查码点 32 至 255 的字符，只把名称中含有 `SIGN` 的字符放入集合。提到字符串哈希加入了盐，因此集合的输出顺序在不同 Python 进程中可能变化。接下来看看集合的运行特点。
 
-## 集合实现带来的实际影响
+### 集合实现带来的实际影响
 
 `set` 和 `frozenset` 都使用哈希表。这带来以下影响。
 
@@ -1059,7 +1065,7 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 详情可看 fluentpython.com 上的《Internals of sets and dicts》。下面回顾集合提供的操作。
 
-## 集合运算
+### 集合运算
 
 图 3-2 概览可变集合和不可变集合的方法。其中许多是为 `&`、`>=` 等运算符提供支持的特殊方法。
 
@@ -1134,7 +1140,9 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 集合功能概览到这里结束。回到留下的话题，看看两种字典视图怎样表现得像 `frozenset`。
 
-## 字典视图的集合运算
+## 字典视图与集合运算练习
+
+### 字典视图的集合运算
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-284f209bb1-1/">概念 · 视图与快照</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-1b538125d0-1/">实操 · 数据对账</a>
 
@@ -1194,7 +1202,7 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 检查字典内容时，视图上的集合运算可以省去许多循环和条件，让 Python 的底层实现完成这些工作。到这里可以总结本章了。
 
-## 本章小结
+### 本章小结
 
 字典是 Python 的基石。这些年来，熟悉的 `{k1: v1, k2: v2}` 字面量语法得到了扩展，现在有 `**` 解包、映射模式和字典推导式。
 
@@ -1208,7 +1216,7 @@ Python 3 的普通集合使用 `{…}` 形式显示，空集合仍显示为 `set
 
 字典视图是 Python 3 的一项重要改进。Python 2 的 `.keys()`、`.values()` 和 `.items()` 通过创建列表重复存放已有数据，而视图省去了这笔内存开销。`dict_keys` 和 `dict_items` 还能使用 `frozenset` 常见的操作。
 
-## 延伸阅读
+### 延伸阅读
 
 Python 标准库文档的「collections — 容器数据类型」提供了多种映射的例子和实用做法。模块源码 `Lib/collections/__init__.py` 很适合想自定义映射或弄清已有实现的人参考。David Beazley 与 Brian K. Jones 合著的《Python Cookbook》第 3 版第 1 章给出了 20 个数据结构用法，其中大多数巧妙地使用了 `dict`。 [标准库 collections](https://docs.python.org/3.10/library/collections.html) · [CPython 3.10.13 源码](https://github.com/python/cpython/blob/v3.10.13/Lib/collections/__init__.py)
 
@@ -1224,9 +1232,9 @@ PEP 218 记录了为什么要把集合加入 Python。该提案获批时，还�
 
 IEEE 的《Spectrum》刊登过一篇 Hans Peter Luhn 的故事。这位多产的发明家为一种打孔卡片组申请了专利，可以根据手头已有的原料挑选鸡尾酒配方。他的其他发明还有哈希表。文章题为《Hans Peter Luhn and the Birth of the Hashing Algorithm》。
 
-## 作者题外话
+### 作者题外话
 
-### 语法糖
+#### 语法糖
 
 我的朋友 Geraldo Cohen 曾说，Python「简单而正确」。编程语言的纯粹主义者喜欢把语法视为无足轻重。
 
@@ -1267,7 +1275,7 @@ JSON 起源于 JavaScript，碰巧也与 Python 的部分字面量写法非常�
 
 如今大家交换数据时常用的语法，很像 Python 的字典和列表。Python 也有了这套好用的写法，还能保留键的插入顺序。简单，正确。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 为什么字典字面量容许两次提供同一个键，函数调用却可能抛出 `TypeError`？
 2. 给解析媒体记录的映射多加 `title`，为什么仍然匹配？什么时候需要 `**rest`？
@@ -1297,7 +1305,7 @@ JSON 起源于 JavaScript，碰巧也与 Python 的部分字面量写法非常�
 </details>
 
 
-## 脚注
+### 脚注
 
 <div class="fluent-footnote" id="fn-030589bedb">
 

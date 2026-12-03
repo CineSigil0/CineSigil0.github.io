@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-82cd79100c-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ea4f2faee3-1/">下一章</a>
 
-## 本章重点线索
+## 静态检查、运行时检查与协议分类
+
+### 本章重点线索
 
 - 先看类型检查的两个维度：执行时机，以及依据名字还是结构。
 - 从只实现 `__getitem__` 的类观察迭代和成员检查怎样回退。
@@ -33,7 +35,7 @@ obsidian_layout: complete
 
 理解 Python 的一个类型，首先看它公开的接口。不同语言定义和使用接口的方式不同；现代 Python 同时提供四种可搭配的做法。
 
-## 类型检查地图
+### 类型检查地图
 
 <img src="/images/fluent-python/29703e9e640999b6.webp" alt="图13-1 类型检查地图">
 
@@ -50,11 +52,11 @@ obsidian_layout: complete
 
 原书接下来分四部分讲。先比较动态与静态结构协议，再看怎样保留鸭子类型的灵活性并尽早发现错误。随后通过多个例子讲 ABC 的运行时检查。这一节篇幅最长，因为鸭子类型、静态鸭子类型和静态类型在其他章还有更多内容。最后讨论 `typing.Protocol` 的使用、实现和设计，以及何时可以在运行时检查它。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 初版对应的是第 11 章，本版扩展约 24%。新增类型检查地图、两种协议的对比、静态协议整节，初版已经讲过防御式编程，本版更新内容并单列小节来突出它。集合类图加入 Python 3.6 的 `Collection`。作者不再只推荐 `numbers` ABC，而用数值协议说明怎样兼顾静态与运行时使用。
 
-## 两种协议
+### 两种协议
 
 HTTP 等网络协议规定客户端能向服务器发出哪些请求，例如 `GET`、`PUT` 和 `HEAD`。面向对象里的协议描述一个对象为完成某种角色而应提供的操作。第 1 章的 `FrenchDeck` 演示了序列协议。一些动态协议可以按实际用途只实现其中一部分。
 
@@ -89,9 +91,11 @@ HTTP 等网络协议规定客户端能向服务器发出哪些请求，例如 `G
 
 网络协议如 HTTP 规定客户端可发出 `GET`、`PUT`、`HEAD` 等请求。这里关心的是对象协议，它规定对象承担一种角色时要提供的操作。作者区分两种协议。**动态协议**是约定好的操作与语义，常以文档描述，运行中的代码只调用它需要的部分。**静态协议**用 `typing.Protocol` 在源码中声明成员，工具会检查要求是否全部满足。两者都允许实现方无需声明继承关系。Python 也可以用 ABC 在代码中声明接口并供运行时查询。
 
-## 编写鸭子类型的代码
+## 鸭子类型与最小可用接口
 
-### Python 与序列
+### 编写鸭子类型的代码
+
+#### Python 与序列
 
 <img src="/images/fluent-python/95eaa6ed57908872.webp" alt="图13-2 序列的抽象接口">
 
@@ -125,7 +129,7 @@ class FrenchDeck:
 
 纸牌类已有下标和长度，也可以与 `random.choice()` 等只需要相应操作的函数配合。CPython 的迭代和成员检查回退由解释器实现。`Sequence` 源码里的默认 `__iter__`、`__contains__` 则用 Python 代码实现了类似行为。这个纸牌类仍缺少原地写入。
 
-### 猴子补丁 · 在运行时实现协议
+#### 猴子补丁 · 在运行时实现协议
 
 猴子补丁在程序运行时修改现有模块、类或函数。以 gevent 调整部分标准库行为来支持轻量并发为例。这种写法不要求调用方引入线程或使用 `async`、`await`。作者早先给 `FrenchDeck` 写过专用洗牌方法，后来想到可以直接复用 `random.shuffle()`。这个标准库函数会在原序列中交换元素。下面保留原书记录的一次输出，每次运行的排列可以不同。
 
@@ -174,7 +178,7 @@ class FrenchDeck:
 <span class="terminal-output">[Card(rank=&#39;3&#39;, suit=&#39;hearts&#39;), Card(rank=&#39;4&#39;, suit=&#39;diamonds&#39;), Card(rank=&#39;4&#39;, suit=&#39;clubs&#39;), Card(rank=&#39;7&#39;, suit=&#39;hearts&#39;), Card(rank=&#39;9&#39;, suit=&#39;spades&#39;)]</span></code></pre>
 
 
-### 防御式编程与尽早失败
+#### 防御式编程与尽早失败
 
 防御式编程像防御性驾驶，凡是可能出错的地方，都给调用方失误留有余地。许多错误即使用静态类型语言也要到运行时才会暴露，这也是书中脚注强调自动化测试的缘由。在 API 入口拒绝无效输入，常能把错误定位到更准确的调用位置。若要做一份本地列表，可以构造 `list(iterable)`，支持生成器等输入，并让无法迭代的值立即失败。若只需要遍历，及早调用 `iter(obj)`。若工作依赖已知长度，就把这个需求写进契约，并在需要时用 `len()` 检查。 `list()` 会消费整个输入；可能无限或太大时不适合盲目预加载。原地修改则需要写入能力，可按接口设计用 `MutableSequence` 检查或靠明确协议与测试。标注可提早抓到部分错误，但 `Any` 和外部实际输入仍要依赖运行时处理。
 
@@ -211,14 +215,16 @@ if not all(s.isidentifier() for s in field_names):
 
 原书引用的 typeshed 签名把字段实参标为 `field_names: Union[str, Iterable[str]]`。这能表达两种输入形态，字段内容是否符合分隔规则、每个值是否为有效标识符，仍由函数在运行时验证。示例将解析结果转成元组，既能及早拒绝不可迭代的参数，又能在接收可变输入时保存一份不会被误改的名字序列。
 
-## 鹅类型
+## 抽象基类与鹅类型
+
+### 鹅类型
 
 > 抽象类表示一个接口。<br>
 > ——Bjarne Stroustrup
 
 Python 没有单独的 `interface` 关键字。ABC 用类声明接口，可用于静态标注和运行时类型检查。实际继承之外，ABC 还可以识别虚拟子类。
 
-### 水禽与 ABC · Alex Martelli
+#### 水禽与 ABC · Alex Martelli
 
 在 OSCON 2013，作者向 Alex Martelli 和 Anna Ravenscroft 展示了本笔记的第一份提纲。两人鼓励他向 O’Reilly 投稿，并在后来细致审阅书稿。下面的短文由 Martelli 撰写。
 
@@ -243,7 +249,7 @@ Martelli 在 Wikipedia 上被列为推广「鸭子类型」这一说法的人之
 
 Martelli 在审阅邮件中举的例子是「序列」和「精确数值」这样的通用概念。他认为，大部分读者正确使用已有 ABC，就能获得绝大多数收益。原书建议把 ABC 用来描述足够通用的接口。例如框架可明确要求插件实现某项操作。多个实现各自提供行为时，业务代码通常可以直接调用相同方法，由 Python 分派到具体实现。
 
-### 继承一个 ABC
+#### 继承一个 ABC
 
 **示例 13-6 · 继承 MutableSequence 的 FrenchDeck2**
 
@@ -284,7 +290,7 @@ class FrenchDeck2(abc.MutableSequence):
 
 这些继承来的实现用的是类的公开操作，所以不依赖纸牌存放在 `_cards` 还是其他结构中。如果序列有额外约束，也可以在不改变公开语义的前提下优化默认算法。例如始终按相同排序规则保存的序列，可以用 `bisect` 实现基于二分查找的成员检测。
 
-### 标准库中的 ABC
+#### 标准库中的 ABC
 
 `collections.abc` 给序列、映射和集合提供接口。旧版从 `collections` 导入一些 ABC 的方式已不适用于 Python 3.10。其他模块也有抽象类，例如 `io` 的文件接口和 `numbers` 的数值塔。CPython 3.4 起为减少加载开销，将集合 ABC 的实现放在 `Lib/_collections_abc.py`。单独的 `abc` 模块提供用来定义新抽象基类的 `ABC`。
 
@@ -312,7 +318,7 @@ class FrenchDeck2(abc.MutableSequence):
 </aside>
 
 
-### 定义和使用 ABC
+#### 定义和使用 ABC
 
 初版提醒读者，抽象基类、描述符和元类常用来构建框架。新增抽象类时，要考虑它会给实现者增加多少约束。现在 ABC 也可用于类型标注。函数若只需要一种接口，用 ABC 标注参数可以让调用方传入更多实现。
 
@@ -410,7 +416,7 @@ class Tombola(abc.ABC):
 
 脚注 10 追溯了抽象方法的惯例。引入 ABC 之前，可以在应由子类实现的方法中抛出 `NotImplementedError`。Smalltalk-80 的对应习惯是在方法里发送 `subclassResponsibility` 消息，由祖先实现报告子类应当覆盖该方法。Python 的 ABC 把一部分检查提前到了真实子类的实例化阶段。
 
-### ABC 的语法细节
+#### ABC 的语法细节
 
 继承 `abc.ABC` 或一个已有 ABC，就能定义自己的抽象基类。也可以用 `ABCMeta` 直接指定元类。抽象方法可以只有文档字符串，也可以带实现。在 Python 尚无 ABC 时，往往在基类方法中抛 `NotImplementedError`。Smalltalk-80 也有相近惯例，用 `subclassResponsibility` 报告子类遗漏了应覆盖的消息处理方法。后者仍需要由具体子类提供覆盖方法，覆盖方法可以通过 `super()` 调用抽象方法的实现。抽象类方法要把 `@abstractmethod` 放在最内层，也就是紧邻 `def`。抽象静态方法和抽象属性同理。Python 3.3 起，旧装饰器 `abstractclassmethod`、`abstractstaticmethod`、`abstractproperty` 已弃用。[Python 标准库 · abc](https://docs.python.org/3.10/library/abc.html#abc.abstractmethod)
 
@@ -425,7 +431,7 @@ class MyABC(ABC):
         """Create an instance."""
 ```
 
-### 继承 ABC 并提供具体实现
+#### 继承 ABC 并提供具体实现
 
 **示例 13-9 · bingo.py，直接继承 Tombola 的 BingoCage**
 
@@ -492,7 +498,7 @@ class LottoBlower(Tombola):
 
 每次抽取时才随机生成索引，取走该位置的元素。中间位置的 `pop` 通常要搬动后续元素。空列表会使 `random.randrange(0)` 抛 `ValueError`，这里转换为接口约定的 `LookupError`。覆盖后的 `loaded()` 直接判断列表是否为空，`inspect()` 则把元素引用复制到元组，不需要抽取和回装。
 
-### ABC 的虚拟子类
+#### ABC 的虚拟子类
 
 已有的类只要符合接口，就可以注册为虚拟子类。注册成功后，`issubclass(实现类, ABC)`、`isinstance(实例, ABC)` 都可以得到 `True`。注册不会把 ABC 放入方法解析顺序，也不会提供抽象方法或默认方法。注册者负责验证完整接口和业务语义。
 
@@ -554,7 +560,7 @@ class TomboList(list):
 </aside>
 
 
-### register 在实践中的用法
+#### register 在实践中的用法
 
 注册通常由接口作者或整合方来做。标准库也会在加载集合 ABC 实现时，把一些内置类型注册进去。下面是原书列出的四条 `Sequence` 注册语句，`list` 另由 `MutableSequence` 注册。[CPython 3.10.13 · _collections_abc.py](https://github.com/python/cpython/blob/v3.10.13/Lib/_collections_abc.py#L1013-L1016)
 
@@ -577,7 +583,7 @@ Sequence.register(memoryview)
 </aside>
 
 
-### ABC 也能支持结构类型
+#### ABC 也能支持结构类型
 
 有些 ABC 通过 `__subclasshook__` 作结构上的判断。 `Sized` 只需要 `__len__`，因此没有继承或注册的类也可能通过检查。
 
@@ -626,11 +632,13 @@ class Sized(metaclass=ABCMeta):
 
 业务接口更难从成员名字推断。名为 `Spam` 的类即使实现了 `load`、`pick`、`inspect` 和 `loaded`，也还需要遵守抽奖箱的行为约定。作者倾向于让实现者通过继承 `Tombola` 或调用 `Tombola.register(Spam)` 明确承诺，具体行为由测试检验。钩子理论上可以进一步查验签名，作者认为本例无需增加这层复杂度。
 
-## 静态协议
+## 结构化静态协议与检查练习
+
+### 静态协议
 
 静态协议由 `typing.Protocol` 声明。它给静态检查器提供一组可检查的成员，满足这些成员类型约束的类可在相应位置使用，即使没有显式继承该协议。第 8 章的 `SupportsLessThan` 就让 `top` 只声明排序真正依赖的操作。
 
-### 给 double 添加类型标注
+#### 给 double 添加类型标注
 
 `double(x)` 只有一条语句 `return x * 2`。数字、字符串和列表都可以传入，且各自返回对应类型。 `Any` 会丢掉返回类型的信息，把当前所有已知类型列成联合又会漏掉后来实现乘法的类。类型变量加协议约束能同时表达“支持乘整数”和“结果保持输入类型”。
 
@@ -677,7 +685,7 @@ def double(x: RT) -> RT:
 
 `Repeatable` 的 `self: T` 和返回值 `T` 把方法接收者与结果类型联系起来。 `RT` 的上界表明实参应满足该协议，`double` 返回同一个推导出的 `RT`。协议承诺高于“有 `__mul__`”：方法还得接受所需实参并返回兼容的类型。运算符总是以位置实参传递乘数，检查器严格比较关键字名时可将乘数声明为仅限位置的参数（写作 `def __mul__(self: T, repeat_count: int, /) -> T: ...`）。清单保留原书写法。Pyright 1.1.410 对原写法的 `str`、`list[int]`、`int` 调用都报签名不兼容，补上 `/` 后三种调用都通过。
 
-### 可在运行时检查的静态协议
+#### 可在运行时检查的静态协议
 
 PEP 544 要求用 `@runtime_checkable` 显式启用协议的运行时检查。`typing.SupportsComplex` 描述一个可返回内置 `complex` 的 `__complex__()`。它既可用于标注，又可在合适场景粗略检查成员。
 
@@ -741,7 +749,7 @@ class SupportsComplex(Protocol):
 <span class="terminal-output">(3+4j)</span></code></pre>
 
 
-### 运行时协议检查的限制
+#### 运行时协议检查的限制
 
 一个方法名匹配可以让运行时协议检查通过，方法需要的参数或实际返回值却可能完全不合适。原书用 `SupportsFloat` 举例说明：Python 3.9 的内置复数有 `__float__`，调用会抛 `TypeError`。从 Python 3.10.0b4 起该方法被移除，检查结果随之变化。审阅者 Ivan Levkivskyi 还指出，判断类型兼容可能涉及多项昂贵的比较，运行时协议检查只看成员是否存在，因而可能出现假阳性。NumPy 的复数标量也可能允许转成浮点数，但会丢弃虚部并发出警告。通过成员检查不代表转换符合你的业务要求。
 
@@ -770,7 +778,7 @@ class SupportsComplex(Protocol):
 </aside>
 
 
-### 支持一个静态协议
+#### 支持一个静态协议
 
 二维向量有两个实数分量，和复数的实部、虚部可以一一对应。给第 11 章的 `Vector2d` 添加 `__complex__` 后，`complex(v)` 就能使用这个对应关系。另设一个类方法可从复数创建向量。
 
@@ -824,7 +832,7 @@ def fromcomplex(cls, datum: SupportsComplex) -> Vector2d:
 
 `SupportsComplex` 声明了转换方法，未声明 `real` 和 `imag`。例如 `Vector2d` 有 `x` 和 `y`，转换成内置复数后才可通过这两个标准属性读回对应分量。原书还提醒，给方法加上标注能让 Mypy 按配置检查原先未标注的函数体。
 
-### 设计一个静态协议
+#### 设计一个静态协议
 
 考虑只消费一次抽取操作的调用方。它并不需要 Tombola 的装入、检查和余量接口。可以把需要的能力拆成只含一个方法的 `RandomPicker`。
 
@@ -881,7 +889,7 @@ def test_item_type() -> None:
 <span class="terminal-output">randompick_test.py:24: note: Revealed type is &#39;Any&#39;</span></code></pre>
 
 
-### 协议设计的实践建议
+#### 协议设计的实践建议
 
 1. 先查标准库有没有现成表达。处理可迭代输入可用 `Iterable`，接收可取长度的对象可用 `Sized`。本节原书从 Go 多年的实践归纳出，许多常用协议只要求一个或少数几个方法，并推荐 Martin Fowler 对角色接口的说明。
 2. 从调用方已使用的操作提炼协议，可将定义放在消费该接口的代码附近，便于替换实现和编写测试。
@@ -891,7 +899,7 @@ def test_item_type() -> None:
 
 见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-ffa313383e-1/">接口隔离与协议扩展的工程练习</a> 和 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-0af557f6fb-1/">TypeVar 与 Protocol 的接口约束</a>。
 
-### 扩展协议
+#### 扩展协议
 
 处理装填流程的函数确实需要 `load` 和 `pick` 时，可以扩展已有协议。继续显式列出 `Protocol`，使新类仍是允许结构化匹配的协议。需要运行时检查时，也明确应用装饰器。
 
@@ -917,7 +925,7 @@ class LoadableRandomPicker(RandomPicker, Protocol):
 </aside>
 
 
-### numbers 的 ABC 与数值协议
+#### numbers 的 ABC 与数值协议
 
 `numbers` 定义数值塔 `Number → Complex → Real → Rational → Integral`，这里的箭头从最一般的类指向更具体的子类。这套接口对运行时分组有用，但适合某个运算的类型未必全注册在这里，例如 `Decimal` 属于 `Number`，却不属于 `Real`。静态标注通常直接用 `int`、`float`、`complex` 或描述所需能力的协议，PEP 484 为数值标注指定了常用的兼容规则。
 
@@ -975,7 +983,7 @@ _NumberT = TypeVar('_NumberT', float, Decimal, Fraction)
 </aside>
 
 
-## 本章小结
+### 本章小结
 
 图 13-1 的类型检查地图把本章的四种做法放在一起。前半章对照动态协议和静态协议，分别对应鸭子类型和静态鸭子类型。两者都可以由类实现所需操作来满足，无须显式声明所有支持的协议。静态协议还可以让检查器核对签名和类型约束。
 
@@ -987,7 +995,7 @@ _NumberT = TypeVar('_NumberT', float, Decimal, Fraction)
 
 四种接口编程方式各有用途，一个大型 Python 代码库可能同时用到它们。作者也提醒，Python 在只支持鸭子类型的年代就已经广为使用。JavaScript、PHP、Ruby 等流行语言，以及 Lisp、Smalltalk、Erlang、Clojure 等有影响力的语言，都展示了这种做法的实用性。
 
-## 延伸阅读
+### 延伸阅读
 
 - [PEP 3119 · 抽象基类](https://peps.python.org/pep-3119/) 和 [PEP 3141 · 数值塔](https://peps.python.org/pep-3141/)。
 - [Python 3.10 的 abc](https://docs.python.org/3.10/library/abc.html) 与 [collections.abc](https://docs.python.org/3.10/library/collections.abc.html)。
@@ -998,9 +1006,9 @@ _NumberT = TypeVar('_NumberT', float, Decimal, Fraction)
 
 书籍方面，作者推荐 Naomi Ceder 的《The Quick Python Book》第 3 版，以及 Martelli、Ravenscroft、Holden 的《Python in a Nutshell》第 3 版。ABC 实作可参阅 Beazley 和 Jones 的《Python Cookbook》第 3 版配方 8.12，以及 Doug Hellmann 的《The Python Standard Library by Example》。两份较早的资料用 `metaclass=abc.ABCMeta` 定义抽象基类。原书另指向 Mypy 的结构子类型手册与关于数值塔的讨论。 [Mypy 协议文档](https://mypy.readthedocs.io/en/stable/protocols.html) · [Mypy 数值塔讨论](https://github.com/python/mypy/issues/3186)
 
-## 题外话
+### 题外话
 
-### Python 静态类型如何从最小可行版本演进
+#### Python 静态类型如何从最小可行版本演进
 
 作者把 Python 静态类型的演进与 Thoughtworks 建议客户打造最小可行产品的做法相联系。他引用同事 Paulo Caroli 在《Lean Inception》中的解释，最小可行产品是交给用户验证关键业务假设的简化产品。先发布简单可用的版本，观察实际反馈，再决定应加哪些能力。
 
@@ -1008,7 +1016,7 @@ Python 3.0 的 PEP 3107 先提供函数标注语法。Python 3.5 的 PEP 484 再
 
 作者起初不满意 Python 缺少静态鸭子类型，接触 Go 后尤其如此。他同时指出，较小的初版使开发者可以根据实际用法逐步扩充，也让团队可以在现有代码中逐步加入类型检查。
 
-### 常见语言的类型做法
+#### 常见语言的类型做法
 
 <img src="/images/fluent-python/b77f9905a8a116dd.webp" alt="图13-8 常见语言中的四种类型做法">
 
@@ -1016,15 +1024,15 @@ Python 3.0 的 PEP 3107 先提供函数标注语法。Python 3.5 的 PEP 484 再
 
 Smalltalk 和 JavaScript 的实际消息、属性或操作调用常体现动态鸭子类型。Python 从运行时结构判断延伸到 ABC，再逐步添加可选的名义和结构静态标注。Go 的命名类型、接口隐式满足和运行时断言体现不同层面的规则。Java 常以显式类与接口声明介绍静态名义关系。TypeScript 的静态接口通常采用结构比较，某些类成员等情况含名义约束，而编译后的运行动作遵循 JavaScript；图中运行时格子包含一般动态用法和可编写的运行时检查。这张图的作用是拆开“何时检查”和“根据什么判定”两个维度。
 
-### 猴子补丁
+#### 猴子补丁
 
 猴子补丁在运行时替换方法、属性或模块对象。它可用来控制测试替身，也能为开发者暂时绕开某个库实现问题。例 13-4 借它展示协议在运行中可以改变。补丁往往紧贴目标实现，目标一变就容易失效。两个库如果修改同一个类的同一个方法，后执行的补丁可能覆盖先执行的修改，其他调用方也会看到结果。若只是让旧类满足某个协议，适配器模式可以用单独的类实现所需接口。原书用内置的 `str` 作对照：改不了它的方法，调用方就可以依赖字符串具有固定的接口，也少了一处第三方库可能发生补丁冲突的地方。用测试工具提供的作用域和恢复机制可缩小影响，产品功能往往也可以用文档支持的扩展点、包装器或依赖注入。
 
-### 接口里的比喻和惯用做法
+#### 接口里的比喻和惯用做法
 
 鸭子、鹅和抽奖箱都把抽象的关系映射到容易想象的场景。栈和队列的比喻也提示了元素从何处加入和取出。Alan Cooper 等作者在《About Face》中提醒，照搬实体比喻会把界面绑在物理世界的约束上。作者认为，真正贴切的比喻碰巧出现时可以采用，正如本章的抽奖箱。他从 Cooper 的书中获益最多的观点，是把反复出现的界面操作当作可以学会和复用的惯例。Cooper 讨论的是用户界面，作者发现这也适用于 API。熟悉序列等惯用接口后，就能把已知的操作迁移到多种类型。实际读接口时，应回到观察得到的操作、类型关系、输入输出和失败约定。团队选择惯用写法时也要看上下文：内部调用可以直接依赖稳定协议，系统边界需要清晰验证，框架扩展点则可能同时需要抽象基类、静态标注和契约测试。
 
-## 本章自测
+### 本章自测
 
 1. `Vowels` 只有 `__getitem__`，为什么 `list(v)` 可以成功，`isinstance(v, Iterable)` 却可能是 `False`？
 

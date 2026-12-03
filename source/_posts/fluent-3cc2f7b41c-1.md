@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-da6bfa8260-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-19f2e12bc7-1/">下一章</a>
 
-## 本章重点线索
+## 命名元组与数据类的选择
+
+### 本章重点线索
 
 - 用同一个坐标类比较三种构建器，分清元组兼容性、字段访问和对象比较。
 - 观察普通类、`NamedTuple` 和 `dataclass` 怎样解释一条字段标注。练习区分静态检查与实际输入校验。
@@ -47,11 +49,11 @@ Python 有几种方式可以定义一个简单的类，把若干字段放在一�
 </aside>
 
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 这是Python 学习笔记第二版新增的一章。「经典命名元组」曾出现在第一版第 2 章，其余部分都是新增。先概览三种构建器。
 
-## 数据类构建器概览
+### 数据类构建器概览
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E6%95%B0%E6%8D%AE%E7%B1%BB%E4%B8%8E%E5%AD%97%E6%AE%B5">数据类操作速查</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-68db3758ea-1/">概念 · 命名元组与数据类如何选择</a>
 
@@ -177,7 +179,7 @@ class Coordinate:
 
 两个类体相同，差异在定义类的写法。`dataclass` 是装饰器，无需继承特殊基类，也不要求专门的元类。此处的 `Coordinate` 直接继承 `object`。类装饰器与元类都是超出普通继承定制行为的机制，第 24 章会再介绍。
 
-### 主要特性
+#### 主要特性
 
 **表 5-1 · 三种构建器的常用功能，x 为相应实例**
 
@@ -220,7 +222,7 @@ class Coordinate:
 </aside>
 
 
-## 经典命名元组
+### 经典命名元组
 
 `collections.namedtuple` 为元组增加可读的类名、字段名和 `repr`。需要元组的地方也能使用命名元组。标准库的一些函数从普通元组改为返回命名元组后，调用者可以继续按位置访问，也可以按名称取字段。字段名存放在类上，原书指出 CPython 中同长度的命名元组实例与普通元组所需内存相同。
 
@@ -307,7 +309,7 @@ class Coordinate:
 </aside>
 
 
-## 带类型标注的命名元组
+### 带类型标注的命名元组
 
 示例 5-6 可以用 `typing.NamedTuple` 重写。
 
@@ -324,13 +326,15 @@ class Coordinate(NamedTuple):
 
 每个实例字段都要有类型标注。`reference` 还有默认值。默认生成的方法大体与 `collections.namedtuple` 一样，这个版本还有字段类型元数据。下面先了解标注，再继续看数据类。
 
-## 类型标注入门
+## 类型标注与 dataclass 字段
+
+### 类型标注入门
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-540a561d84-1/">概念 · 类型标注、字段和运行时校验</a>
 
 类型标注声明函数形参、返回值、变量或属性的预期类型。Python 解释器不会自动验证实参、返回值或赋值是否与标注相符。本节只介绍理解 `typing.NamedTuple` 和 `@dataclass` 声明所需的内容，主要用 `str`、`int` 和 `float` 等基本类型。函数签名和高级标注分别见第 8 章和第 15 章。
 
-### 运行时不会自动检查类型
+#### 运行时不会自动检查类型
 
 可以把类型标注视为 IDE 和类型检查器能读取的文档。给字段写上 `float` 并不会让解释器拒绝其他值。
 
@@ -357,7 +361,7 @@ class Coordinate(NamedTuple):
 
 Mypy 从定义知道两个字段都期望 `float`，调用位置传进了 `str` 和 `None`。在类型标注位置，`None` 是 `NoneType` 的简写。这使得标明函数返回 `None` 更直观。
 
-### 变量标注语法
+#### 变量标注语法
 
 `typing.NamedTuple` 与 `@dataclass` 都使用 PEP 526 的变量标注。基本写法为 `var_name: some_type`。关于可接受的类型，见 PEP 484。定义数据类时常用的有：
 
@@ -367,7 +371,7 @@ Mypy 从定义知道两个字段都期望 `float`，调用位置传进了 `str` 
 
 也可以写 `var_name: some_type = a_value`。在命名元组或数据类声明中，这个值通常成为构造器省略该实参时使用的默认值。
 
-### 变量标注的含义
+#### 变量标注的含义
 
 以 Python 3.10 的默认行为为背景。类体执行到变量标注时，标注会记录在 `__annotations__`。`typing.NamedTuple` 与 `@dataclass` 会读取标注来决定如何构建类。用同一组声明比较普通类、命名元组和数据类，可以区分标注记录、类属性和实例字段。
 
@@ -405,7 +409,7 @@ class DemoPlainClass:
 
 新建 `o = DemoPlainClass()` 时，这三个名字都没有被设置成实例自身的属性。`o.a` 会抛 `AttributeError`，`o.b` 与 `o.c` 会按正常的属性查找过程读到类上的值。原书脚注也借此对比了 JavaScript 的 `undefined`，Python 不会为这条无赋值的标注制造一个占位值。
 
-### 检查 typing.NamedTuple 生成的类
+#### 检查 typing.NamedTuple 生成的类
 
 **示例 5-11 · meaning/demo_nt.py，用 typing.NamedTuple 构建类**
 
@@ -442,7 +446,7 @@ class DemoNTClass(typing.NamedTuple):
 
 这里保留 CPython 3.10 实测的描述符显示，原书显示为带对象地址的 `_tuplegetter`。在类上，`a`、`b` 是描述符，可先把它们理解为通过点号读取元组对应位置的访问器。更完整的描述符机制见第 23 章。实例字段是只读的，符合元组不可原地修改的语义。创建实例时必须提供 `a`，可以省略 `b`。`nt.c` 通过类查找得到。试着给 `nt.a`、`nt.b`、`nt.c` 和 `nt.z` 赋值，可以观察几种 `AttributeError` 的差别。
 
-### 检查 dataclass 装饰后的类
+#### 检查 dataclass 装饰后的类
 
 **示例 5-12 · meaning/demo_dc.py，用 @dataclass 装饰类**
 
@@ -494,9 +498,9 @@ class DemoDataClass:
 </aside>
 
 
-## 进一步了解 dataclass
+### 进一步了解 dataclass
 
-### 装饰器参数
+#### 装饰器参数
 
 前面的示例只用了少量选项。原书先给出六个选项的签名。开头的 `*` 表示后面的选项必须用关键字传入。
 
@@ -545,7 +549,7 @@ class Example:
 
 当 `eq` 与 `frozen` 同为真，装饰器默认按参与哈希的字段生成 `__hash__`。实际能否哈希仍取决于这些字段的值，例如列表不可哈希。默认的 `eq=True, frozen=False` 会把 `__hash__` 置为 `None`。若 `eq=False`，通常保留继承来的哈希规则。PEP 557 说明，`unsafe_hash=True` 适用于少数调用方能保证逻辑稳定的场合，贸然使用会破坏哈希容器所需的不变量。接下来看看字段级的定制。
 
-### 字段选项
+#### 字段选项
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-24fe1bac40-1/">概念 · 工厂和对象归属</a>
 
@@ -641,7 +645,7 @@ class ClubMember:
 </aside>
 
 
-### 初始化后处理
+#### 初始化后处理
 
 装饰器生成的 `__init__` 负责把实参或默认值设置到实例字段。有时还要做输入校验，或者根据已有字段算出新字段。如果定义了 `__post_init__`，生成的 `__init__` 会在最后调用它。如果类使用自己编写的 `__init__`，调用该钩子的时机由那段初始化代码决定。下面的 `HackerClubMember` 同时演示补齐字段与校验。
 
@@ -699,7 +703,7 @@ class HackerClubMember(ClubMember):
 
 `all_handles` 是共享类属性，`handle` 是默认空字符串的实例字段。`__post_init__` 先用 `self.__class__` 取得实例所属的类，再在昵称为空时取姓名的第一部分。若该类共享的集合已有此昵称，抛出 `ValueError`。校验成功后，才把新昵称加入集合。示例假定姓名包含至少一个单词。它能满足这段 doctest，但静态类型检查器希望看到共享集合的元素类型。
 
-### 带类型标注的类属性
+#### 带类型标注的类属性
 
 原书用 Mypy 0.910 检查示例 5-17 时得到以下结果。
 
@@ -720,7 +724,7 @@ from typing import ClassVar
 
 写成 `all_handles: ClassVar[set[str]] = set()`，类型检查器就知道这是一个由类共享的字符串集合，装饰器也不会把它加入实例字段。一般情况下，装饰器用标注识别字段，不检查字段值的类型。两类标注会改变字段处理方式，一类是 `ClassVar`，另一类是接下来讨论的 `InitVar`。
 
-### 仅用于初始化的变量
+#### 仅用于初始化的变量
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-540a561d84-1/">实操 · 构造期间校验原始数量</a>
 
@@ -758,7 +762,9 @@ my_database = DatabaseType()
 
 原书把 `j` 标注为 `int`、默认设为 `None`。这里用 `Optional` 明确写出空值也是合法值。`database` 是生成的构造器参数，并传给 `__post_init__`。它不被保存为实例字段，也不出现在 `dataclasses.fields` 中。定义 `__post_init__` 时，签名要接收这一参数。用上面的替身，`c.j` 会是 `42`。若写 `C(10, j=8, database=my_database)`，显式值 `8` 会保留。关于字段构建的完整规则，可继续阅读 `dataclasses` 文档和 PEP 526。 [Python 3.10 · Init-only variables](https://docs.python.org/3.10/library/dataclasses.html#init-only-variables) · [PEP 526](https://peps.python.org/pep-0526/)
 
-## dataclass 示例：都柏林核心资源记录
+## 记录建模与数据类的适用边界
+
+### dataclass 示例：都柏林核心资源记录
 
 都柏林核心定义了一套用于描述资源的术语，可以描述视频、图像和网页等数字资源，也可以描述书籍、光盘及艺术品等实物。原书引自维基百科的 Dublin Core 条目。其经典元素集中有 15 个可选元素。示例选用其中 8 个。像这样的资源记录通常比前面几个教学用的类拥有更多字段，这里用它展示数据类在较长定义中的用法。
 
@@ -847,7 +853,7 @@ def __repr__(self):
 
 先写类名与左括号，再用 `fields` 按声明顺序取字段。对各字段用 `getattr` 读值，用 `!r` 调用值的 `repr`，逐行添加缩进。最后加右括号并用换行拼接。保存更新后的类，再重复示例 5-20，即可在控制台看到上面列出的多行表示。作者用美国俄亥俄州都柏林的例子结束这趟构建器之旅，转而讨论系统怎样判断数据类是否用得过多。
 
-## 数据类作为代码坏味道
+### 数据类作为代码坏味道
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-eb5c1e229b-1/">概念 · 数据传输对象与领域规则</a>
 
@@ -873,23 +879,25 @@ Fowler 在个人网站的《Code Smell》一文里也用数据类说明怎样对
 
 面向对象的一个核心思想，是把数据和操作这些数据的行为放进同一个代码单元，也就是类。如果一个类到处被使用，自己却几乎没有行为，处理它的代码可能散落乃至重复在系统各处，给维护带来困难。Fowler 针对这类情况的做法，是把适当的职责移回对象本身。少有行为的数据类也有合理用处。下面两节分别讨论原型阶段的临时结构和用于跨越系统边界的中间表示。
 
-### 数据类作为脚手架
+#### 数据类作为脚手架
 
 项目或新模块刚起步时，数据类可以先提供一个简单实现。随着规则逐渐明确，适合这个对象的行为可以逐步移入类里，减少其他对象代为操作的情况。脚手架通常是暂时的。发展到后来，自定义类甚至可以脱离起初使用的构建器。快速解题或试验性代码则可以一直保留这种简单结构。
 
-### 数据类作为中间表示
+#### 数据类作为中间表示
 
 系统边界上也常用数据类暂存记录，例如准备导出为 JSON 或其他交换格式，或者刚接收进来的数据。本章的三种构建器都提供把实例转换成普通字典的办法。接收字典时，可以用 `**` 把键值对展开为构造器的关键字实参。为此，键名须与可接收的形参匹配，必填键也要齐备。所得字典与 JSON 对象很接近，字段值能否直接编码仍取决于它们的类型。
 
 在这一场合，可以把这类实例当作不可变记录来使用，哪怕部分字段的值本身可变，也避免在中间表示阶段随手改动它们。否则，修改规则可能散布在各处。若导入或导出时需要转换值，可以提供自己的构造方法或转换方法，让规则集中在边界。下面转向类模式匹配，它不仅适用于此前见过的序列和映射。
 
-## 对类实例做模式匹配
+## 用模式匹配解构实例
+
+### 对类实例做模式匹配
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2cb4849360-1/">前置 · 序列和映射的结构匹配</a>
 
 类模式根据类型匹配实例，还可继续匹配它的属性。匹配对象可以是普通自定义类的实例。本章在第一次集中讲自定义类时介绍这一内容，作者认为，会使用已有类比会自行定义类更早派得上用场，所以把类模式放在首次集中讨论自定义类的这一章。类模式分为简单、关键字和位置三种写法。
 
-### 简单类模式
+#### 简单类模式
 
 序列模式用过简单类模式作为子模式：
 
@@ -919,7 +927,7 @@ match x:
 
 对这些内置类型，像构造器参数一样写在括号内的子模式，作用于匹配对象或当前子结构中的相应对象本身。普通自定义类有不同的规则，子模式会作用到实例属性。
 
-### 关键字类模式
+#### 关键字类模式
 
 看一个城市类和五个实例。
 
@@ -966,7 +974,7 @@ def match_asian_countries():
 
 `City(continent='Asia')` 匹配 `continent` 为 `'Asia'` 的 `City`，其他属性不限。`country=cc` 将 `country` 属性绑定到 `cc`，也可写成 `country=country`。关键字类模式显式写出属性名，适用于有这些属性的类。位置写法更短，但类本身要声明位置与属性的对应关系。
 
-### 位置类模式
+#### 位置类模式
 
 对示例 5-22，可以用位置模式得到相同结果。
 
@@ -1006,7 +1014,7 @@ def match_asian_countries_pos():
 </aside>
 
 
-## 本章小结
+### 本章小结
 
 本章主要介绍 `collections.namedtuple`、`typing.NamedTuple` 和 `dataclasses.dataclass`。它们可以根据工厂函数实参创建数据类，后两种还能根据带标注的类声明创建或增强记录类型。两种命名元组生成元组子类，支持按名称访问，并用 `_fields` 暴露字段名元组。
 
@@ -1016,7 +1024,7 @@ def match_asian_countries_pos():
 
 数据类过度使用会把数据和相关业务规则分散开来，可能是职责放错位置的迹象。最后，我们演示了对实例的类模式匹配，这一机制不限于本章构建器生成的对象。
 
-## 延伸阅读
+### 延伸阅读
 
 Python 标准库的构建器文档都有不少简短的示例。PEP 557 的大部分文字已经进入 `dataclasses` 文档，但「Why not just use namedtuple?」「Why not just use typing.NamedTuple?」和设计理由等段落仍值得读。Eric V. Smith 在设计理由末尾回答了哪些场合不适合用数据类。如果 API 必须与元组或字典兼容，或者需要超出 PEP 484 与 PEP 526 的类型校验，以及值校验或转换，就要另外选择或实现这些机制。 [PEP 557 · Data Classes](https://peps.python.org/pep-0557/) · [dataclasses 文档](https://docs.python.org/3.10/library/dataclasses.html)
 
@@ -1028,7 +1036,7 @@ Dave Beazley 还写过数据类生成器 `cluegen`。原书推荐阅读项目说
 
 有关数据类代码坏味道，原书认为 Martin Fowler 的《重构》第二版是最合适的参考。新版删除了本章题记那句「数据类像孩子」，却改用更接近 Python 的现代 JavaScript 举例，第一版使用 Java。Refactoring Guru 上也有数据类坏味道的说明。
 
-## 作者题外话
+### 作者题外话
 
 《The Jargon File》里的 Guido 条目提到「Guido 的时间机器」。据说只要用户提出新特性，他就常常回答「昨晚刚实现了」。作者借这一典故谈 Python 的字段声明。
 
@@ -1077,7 +1085,7 @@ class HackerClubMember:
 
 上面是作者的语法提案草图，不能作为 Python 执行。带点号的名字表示实例字段，无点号的仍按类属性理解。为此需要修改语言文法。作者最后开玩笑说，希望能借 Guido 的时间机器回到 2017 年，把这个点子介绍给核心团队。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 现有代码需要用下标访问记录，选择哪一种构建器最容易保持兼容？类型标注从何处获得？
 2. 普通类体只写 `a: int`，解释器会自动创建 `a` 属性吗？换成 `@dataclass` 后发生什么？

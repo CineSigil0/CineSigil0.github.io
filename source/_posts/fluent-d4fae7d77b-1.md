@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-19f2e12bc7-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-cedf2cb169-1/">下一章</a>
 
-## 本章重点线索
+## 函数对象、高阶函数与 lambda
+
+### 本章重点线索
 
 - 从 `fact = factorial` 开始，分辨传递函数对象和执行函数调用。
 - 从 `sorted(key=...)` 理解高阶函数如何把排序流程与排序规则分开。
@@ -50,7 +52,7 @@ obsidian_layout: complete
 </aside>
 
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第一版把「九类可调用对象」一节称为「七类可调用对象」。新增的两类是原生协程函数与异步生成器函数，分别引入于 Python 3.5 和 3.6。本章为了完整性列出它们，第 21 章详述。
 
@@ -66,7 +68,7 @@ obsidian_layout: complete
 
 下面看 Python 函数为什么具备完整的对象能力。
 
-## 把函数当作对象
+### 把函数当作对象
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d73907bbc2-1/">先修 · Python 函数</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-42dd33574b-1/">先修 · 调用栈与帧</a>
 
@@ -111,7 +113,7 @@ obsidian_layout: complete
 
 前两行展示函数对象的别名。表示形式中的十六进制地址随运行变化。后两次 `map` 创建各自的迭代器；最后一行的 `list()` 才消耗它来得到 0! 至 10!。可以把函数当作值传递，是函数式写法的基础。高阶函数是其中一个典型特征。
 
-## 高阶函数
+### 高阶函数
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7dfd634861-1/">概念 · 高阶函数与回调接口</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-71859e2a3c-1/#list-sort-%E4%B8%8E%E5%86%85%E7%BD%AE%E5%87%BD%E6%95%B0-sorted">复习 · sorted</a>
 
@@ -141,7 +143,7 @@ obsidian_layout: complete
 
 函数式编程中有几个著名的高阶函数，分别是 `map`、`filter`、`reduce` 和 `apply`。Python 2.3 弃用了 `apply`，Python 3 移除了它。要使用一组动态准备的实参调用函数，可以直接写 `fn(*args, **kwargs)`，相当于过去的 `apply(fn, args, kwargs)`。其余三个仍能使用，但它们的许多用途有更直观的表达方式。
 
-### map、filter 和 reduce 的现代替代写法
+#### map、filter 和 reduce 的现代替代写法
 
 函数式语言通常提供这些操作，名字可能不同。Python 3 的 `map` 和 `filter` 仍是内置函数。列表推导式和生成器表达式出现后，用一条表达式就可以把筛选和变换写在一起，读者也能直接看出变换和过滤的规则。
 
@@ -188,7 +190,7 @@ obsidian_layout: complete
 
 用持续演进的向量例子解释 `reduce`，第 630 页在讨论可迭代对象时汇总归约函数。向高阶函数传参时，有时需要临时写一个小函数，于是引出匿名函数。
 
-## 匿名函数
+### 匿名函数
 
 `lambda` 在表达式中创建一个匿名函数。它的函数体必须是一个表达式，所以 `while`、`try` 和普通赋值语句 `=` 都不能直接放进去。赋值表达式 `:=` 在语法允许的位置可用，例如 `lambda x: (y := x + 1)`。代码一旦复杂到需要这类技巧，作者建议用 `def` 写出有名字的函数。
 
@@ -219,7 +221,9 @@ obsidian_layout: complete
 
 `lambda` 是一种语法简写，求值时会创建函数对象，`def` 也创建同一类对象。下面概览其他可调用对象。
 
-## 九类可调用对象
+## 可调用对象与调用协议
+
+### 九类可调用对象
 
 调用运算符 `()` 也可用于函数以外的对象。可以用内置函数 `callable(obj)` 检查对象是否支持调用。原书按 Python 3.9 数据模型归纳出以下九类。对具体参数的适配仍要另行确认；即使 `callable(obj)` 为真，调用也可能报错。
 
@@ -244,7 +248,7 @@ obsidian_layout: complete
 <span class="terminal-output">[True, True, False]</span></code></pre>
 
 
-## 用户定义的可调用类型
+### 用户定义的可调用类型
 
 当类型实现 `__call__`，它的实例就可以像函数一样调用。下面的 `BingoCage` 接受可迭代对象，复制成自己的列表，把顺序洗乱，每次调用取走一个元素。`random.choice` 每次只选出一项，选中的位置仍留在原集合。这个抽奖箱则会移除已经选中的位置，因此只要初始值互不相同，耗尽前就不会抽到重复的值。
 
@@ -284,7 +288,9 @@ class BingoCage:
 
 原书的一次抽签先得到 `1`，再得到 `0`。每次运行的顺序可能不同，因此上面的交互检查结果在范围内且互不相同，并用 `callable(bingo)` 确认实例是可调用对象。实现 `__call__` 适合保存跨调用状态，如抽签池中尚未抽出的项目，也适合把复杂工作分解成多个方法。装饰器本身需要可调用，带缓存的装饰器也可能要保存昂贵计算的结果。函数式写法可以通过闭包保留状态。第 9 章详述闭包和装饰器。
 
-## 从位置形参到仅限关键字的形参
+## 参数绑定与函数式工具
+
+### 从位置形参到仅限关键字的形参
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2028749f45-1/">概念 · 函数签名与实参绑定</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E5%87%BD%E6%95%B0%E3%80%81%E5%8F%82%E6%95%B0%E4%B8%8E%E5%9B%9E%E8%B0%83">速查 · 函数、参数与回调</a>
 
@@ -368,7 +374,7 @@ def tag(name, *content, class_=None, **attrs):
 
 `b` 在这里是必传的。仅限关键字的性质限定传入方式；有没有默认值决定能不能省略。
 
-### 仅限位置的形参
+#### 仅限位置的形参
 
 从 Python 3.8 起，可在自定义函数签名里用 `/` 标出仅限位置的形参。内置函数早已可以采用这种形式。例如 `divmod(10, 4)` 返回 `(2, 2)`，`divmod(a=10, b=4)` 则抛出 `TypeError`。下面用同样的签名实现一个版本。
 
@@ -396,11 +402,11 @@ def tag(name, /, *content, class_=None, **attrs):
 
 这类签名的用途和更多例子可见 Python 3.8 更新说明及 PEP 570。余下内容讨论标准库中支持函数式写法的工具。[PEP 570 · 仅限位置的形参](https://peps.python.org/pep-0570/)
 
-## 函数式编程工具包
+### 函数式编程工具包
 
 Guido 说明，设计 Python 时并未把它定位成函数式编程语言。不过，凭借一等函数、模式匹配，以及 `operator` 和 `functools` 等标准库模块，仍可以在许多地方采用函数式写法。
 
-### operator 模块
+#### operator 模块
 
 函数式写法中，有时要把算术运算当作函数传递。比如要避开递归，靠连续相乘来算阶乘。原书从 `sum` 的类比出发，先用 `reduce` 搭配一个接受两数的乘法函数演示这一过程。
 
@@ -534,7 +540,7 @@ def factorial(n):
 
 第二个调用展示了部分应用，预先指定了 `replace` 的两个调用实参。生成的可调用对象仍要接收一个字符串作为方法的接收者。下一节介绍更通用的部分应用工具。
 
-### 用 functools.partial 预绑定实参
+#### 用 functools.partial 预绑定实参
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a021a0756e-1/">概念 · 部分应用与接口适配</a>
 
@@ -602,7 +608,7 @@ Python 3.14 新增 `functools.Placeholder`。例如 `partial(pow, Placeholder, 2
 
 `functools.partialmethod` 提供类似的实参预绑定，面向类定义中的方法，会参与方法绑定。 `functools` 也提供用于装饰函数的高阶函数，例如 `cache` 和 `singledispatch`。第 9 章会介绍这些函数及自定义装饰器。
 
-## 本章小结
+### 本章小结
 
 本章探索了 Python 函数的一等对象地位。函数可以绑定到名字、传给其他函数、存入数据结构。框架和工具还可以利用函数属性取得信息。
 
@@ -610,7 +616,7 @@ Python 3.14 新增 `functools.Placeholder`。例如 `partial(pow, Placeholder, 2
 
 按本笔记的归纳，自 Python 3.6 起共有九类可调用对象，既包括 `lambda` 创建的简单函数，也包括实现 `__call__` 的类实例。生成器函数和协程函数调用后交出可继续驱动的对象。可调用性可用 `callable()` 查询。函数形参语法也很灵活，包括仅限关键字、仅限位置以及标注。 `operator` 的工具与 `functools.partial` 可以减少为简单操作专门写 `lambda` 的需要。
 
-## 延伸阅读
+### 延伸阅读
 
 后续章节继续讨论函数对象。第 8 章专讲函数参数和返回值的类型提示，第 9 章深入讨论装饰器及其背后的闭包机制，第 10 章用一等函数简化一些经典面向对象设计模式。
 
@@ -621,9 +627,9 @@ Python 3.14 新增 `functools.Placeholder`。例如 `partial(pow, Placeholder, 2
 - Stack Overflow 上「Python: Why is functools.partial necessary?」有 Alex Martelli 的回答，有信息也有趣味。他是《Python in a Nutshell》的合著者。
 - 作者从「Python 是一门函数式语言吗？」出发，写成演讲《Beyond Paradigms》，在 PyCaribbean、PyBay 及 PyConDE 分享过。他特别推荐柏林场的幻灯片和录像，也是在这场会上认识了本笔记的两位技术审阅者 Miroslav Šedivý 和 Jürgen Gmach。
 
-## 作者题外话
+### 作者题外话
 
-### Python 是函数式语言吗？
+#### Python 是函数式语言吗？
 
 大约在 2000 年，作者到美国 Zope Corporation 参加 Zope 培训，Guido van Rossum 顺道进了教室。他并非授课教师。在之后的问答环节，有人问 Python 哪些功能来自其他语言。Guido 回答，Python 里的好东西全是从别处偷来的。
 
@@ -635,13 +641,13 @@ Python 3.14 新增 `functools.Placeholder`。例如 `partial(pow, Placeholder, 2
 
 有趣的是，向另一门函数式语言 Haskell 借来的列表推导式，大大减少了使用 `map`、`filter` 和 `lambda` 的场合。除匿名函数语法的限制外，作者认为另一个较大的障碍是缺少尾调用消除。采用这种优化时，递归调用如果处于尾位置，执行器可以复用当前调用所占的栈空间。只有调用结果能直接作为当前函数的结果返回，才处在尾位置。Guido 在《Tail Recursion Elimination》一文里说明这种优化不适合 Python 的理由。除了技术论证，文章前三条最重要的理由谈的都是易用性。作者认为 Python 易用、易学、易教，有 Guido 的设计取舍在里面。Python 的设计目标并非成为一门函数式语言，但它借用了函数式语言里一些好用的做法。
 
-### 匿名函数的问题
+#### 匿名函数的问题
 
 除了 Python 特有的语法约束，匿名函数还有一个在各种语言里都会出现的缺点：它们没有能说明用途的名字。作者说这话半开玩笑。函数有名字，堆栈跟踪更容易读。匿名函数作为简写写起来有趣方便，但一旦层层嵌套，例如 Node.js 上某些 JavaScript 写法，调试和处理错误会变难。
 
 作者认为 Python 的异步编程较有结构，可能正因为有限的 `lambda` 语法限制了滥用，促使程序员用更明确的写法。现代异步 API 中的 Promise、Future、Deferred 与协程，为脱离所谓的「回调地狱」提供了办法。作者拿三个异步术语开了句玩笑：他「答应」会在「将来」多写些异步编程，不过眼下只好「推迟」到第 21 章。
 
-## 本章重点自测
+### 本章重点自测
 
 1. `fact = factorial` 与 `fact = factorial(5)` 分别把什么绑定给 `fact`？
 2. 为什么 `sorted(fruits, key=len)` 属于高阶函数的应用？排序结果中存的是什么？

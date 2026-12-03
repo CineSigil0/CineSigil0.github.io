@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-a162247a69-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-82cd79100c-1/">下一章</a>
 
-## 本章重点线索
+## 对象表示与向量协议
+
+### 本章重点线索
 
 - 跟着二维向量，看 `repr()`、`str()`、`bytes()`、`format()` 分别调用哪个协议。
 - 对照实例方法、类方法和静态方法的绑定，理解替代构造器为何用 `cls`。
@@ -44,17 +46,17 @@ obsidian_layout: complete
 
 这些功能会逐步加到二维欧氏向量 `Vector2d` 中。它是第 12 章多维向量的基础。开发途中会停下来讨论两个主题。一是怎样使用 `classmethod` 和 `staticmethod`，二是 Python 私有与受保护属性的用法、惯例及局限。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 第二版增加题记，并在章首解释什么是 Python 风格。第一版把这个概念放在章末讨论。格式化一节补了 Python 3.6 引入的 f-string。它使用与 `format()` 及 `str.format()` 兼容的格式规范，所以已有的 `__format__` 仍然适用。原书说其余内容变化很小。这里的大部分特殊方法自 Python 3.0 以来沿用至今，许多核心思想可追溯到 Python 2.2。本章还给出需要 Python 3.10 的位置类模式示例。
 
-## 对象的表示
+### 对象的表示
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-97de5cf34b-1/">先修 · 字符串表示与格式化</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-7db336c5ae-1/">概念 · 对象表示与二进制协议</a>
 
 `repr()` 面向开发者，交互控制台和调试器通常用它展示对象。`str()` 面向阅读输出的人，`print()` 使用这一表示。两者分别由 `__repr__` 和 `__str__` 支持。Python 还能用 `bytes()` 调用 `__bytes__` 得到二进制表示。使用 `format()` 或没有显式转换标记的替换字段时，格式说明交给对象类型的 `__format__`。Python 3 的三个文本表示方法都应返回 `str`，`__bytes__` 则返回 `bytes`。
 
-## 再看向量类
+### 再看向量类
 
 用与第 1 章类似的 `Vector2d` 展示这些协议。先看它用起来是什么样子。
 
@@ -141,7 +143,9 @@ def __iter__(self):
 </aside>
 
 
-## 替代构造器
+## 构造、格式化与散列契约
+
+### 替代构造器
 
 既然能导出字节，就需要从字节还原。原书从 `array.array.frombytes` 得到命名灵感。标准库中的 `array.frombytes()` 实际是向现有数组追加原生字节的实例方法；这个向量版本用类方法创建新对象。 [Python 标准库 · array](https://docs.python.org/3.10/library/array.html#array.array.frombytes)
 
@@ -165,7 +169,7 @@ def frombytes(cls, octets):
 </aside>
 
 
-## classmethod 与 staticmethod
+### classmethod 与 staticmethod
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-6f698fe7a3-1/">概念 · 方法绑定与替代构造器</a>
 
@@ -194,7 +198,7 @@ def frombytes(cls, octets):
 
 作者认为替代构造器常需要 `classmethod`；单纯的辅助函数通常放在模块顶层也同样清楚。审阅者 Leonardo Rochael 则认为静态方法有更多实际用途，并推荐 Julien Danjou 的《The Definitive Guide on How to Use Static, Class or Abstract Methods in Python》。作者也推荐这篇文章，读后仍认为自己很少需要静态方法。
 
-## 格式化显示
+### 格式化显示
 
 `format(value, spec)` 把说明交给对象类型的 `__format__`。在 `'{0.mass:5.3e}'` 中，`0.mass` 选择字段，而 `5.3e` 指定该值如何显示。f-string 的字段部分可以是表达式。若有 `!r`、`!s` 或 `!a`，会先转换值，再对转换结果应用格式说明。
 
@@ -308,7 +312,7 @@ def __format__(self, fmt_spec=''):
 </aside>
 
 
-## 可哈希的 Vector2d
+### 可哈希的 Vector2d
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-d7346223f3-1/">概念 · 值对象的相等与散列</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-10b821b8a1-1/">复习 · 可哈希性与字典查找</a>
 
@@ -393,7 +397,9 @@ def __hash__(self):
 <span class="terminal-output">&#123;Vector2d(3.1, 4.2), Vector2d(3.0, 4.0)&#125;</span></code></pre>
 
 
-## 支持位置模式匹配
+## 位置模式匹配与 Vector2d 实现
+
+### 支持位置模式匹配
 
 `Vector2d` 已能使用关键字类模式，因为运行时可通过名字访问属性。模式按书写顺序尝试，所以零向量须先于横向、竖向判定。
 
@@ -448,7 +454,7 @@ def positional_pattern_demo(v: Vector2d) -> None:
 
 `Vector2d(0)` 只检查 `x`；`Vector2d(_, 0)` 检查 `y`，下划线不绑定。带 `if x == y` 的守卫在结构匹配成功后计算。上述两例均需要 Python 3.10。
 
-## 第 3 版 Vector2d 的完整代码
+### 第 3 版 Vector2d 的完整代码
 
 现在把各段拼起来。原书文档字符串内含可用 doctest 运行的例子，覆盖读属性、解包、文本与字节表示、反序列化、真值、格式、极角和散列。
 
@@ -606,7 +612,9 @@ class Vector2d:
 
 这个类是为演示多种特殊方法而写的。业务对象只需支持其使用场景要求的行为；公开库可以针对程序员自然会尝试的操作补相应的协议。
 
-## Python 的私有与「受保护」属性
+## 私有约定、实例布局与类属性
+
+### Python 的私有与「受保护」属性
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2f64fc08f0-1/">概念 · 名称改写与子类字段冲突</a>
 
@@ -636,7 +644,7 @@ class Vector2d:
 
 本例的坐标靠内部命名与只读属性减少意外修改，所以原文在「私有」和「不可变」上加了引号。下一节讨论 `__slots__`，它是一项改变内部存储布局的类属性，可能显著改变内存使用量，对公开接口的影响通常较小。
 
-## 用 __slots__ 节省内存
+### 用 __slots__ 节省内存
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-bee87abc2d-1/">概念 · 实例字典、槽位与弱引用</a>
 
@@ -717,7 +725,7 @@ class Vector2d:
 </aside>
 
 
-### 简单测量槽位节省的内存
+#### 简单测量槽位节省的内存
 
 **示例 11-16 · 带槽的 Vector2d**
 
@@ -768,14 +776,14 @@ class Vector2d:
 </aside>
 
 
-### __slots__ 的限制小结
+#### __slots__ 的限制小结
 
 - 基类没有实例字典时，子类须声明自己的 `__slots__`，才能维持无字典布局。若基类已经提供字典，子类仍会继承它。
 - 实例没有字典时，只能把普通实例字段写入可用的槽位。加上 `'__dict__'` 可支持动态字段，内存收益取决于字段数量和用法。
 - `cached_property` 要有可写的实例字典。如果继承链没有提供，可以声明 `'__dict__'` 槽。
 - 若基类未提供弱引用能力，需要声明 `'__weakref__'` 槽，实例才能成为弱引用的目标。
 
-## 覆盖类属性
+### 覆盖类属性
 
 `Vector2d.typecode` 默认是 `'d'`。方法里通过 `self.typecode` 读取，以允许普通实例选择自己的导出形式。若没有同名实例字段，查找会落到类属性；对带字典的实例写入普通同名字段，会遮蔽默认值。这里应使用示例 11-11 的无槽版本。
 
@@ -840,7 +848,7 @@ def __repr__(self):
     return '{}({!r}, {!r})'.format(class_name, *self)
 ```
 
-## 本章小结
+### 本章小结
 
 本章用特殊方法和约定来构造行为符合 Python 使用习惯的类。示例 11-11 的第 3 版用到的语言特性比示例 11-2 的初版多，选哪一版取决于使用场景。《Python 之禅》主张，简单胜于复杂。应用里的对象应当以用户需求决定复杂度。供其他开发者使用的库，还可以实现 Python 使用者习惯的行为。例如，即使业务逻辑不需要判断两个对象是否相等，`__eq__` 也能让测试更容易写。
 
@@ -860,7 +868,7 @@ def __repr__(self):
 
 本章多次根据标准对象的 API 作设计决定。作者在结尾把经验归成一句话：想写出符合 Python 习惯的对象，就观察真正的 Python 对象怎样工作。他还打趣，把这句话署成了「中国古谚」。
 
-## 延伸阅读
+### 延伸阅读
 
 - 《Python 语言参考》的数据模型是多数特殊方法的主参考。本章用到的方法大多集中在「3.3.1 基本定制」。 [Python 数据模型](https://docs.python.org/3.10/reference/datamodel.html)
 - Alex Martelli、Anna Ravenscroft 和 Steve Holden 的《Python in a Nutshell》第三版深入讨论特殊方法。《Python Cookbook》第三版第 8 章有类和对象的相关做法。David Beazley 的《Python Essential Reference》第四版讨论 Python 2.6 和 3.0。自 Python 2.2 统一内置类型与自定义类以来，基础概念和许多数据模型 API 一直沿用。
@@ -868,9 +876,9 @@ def __repr__(self):
 - 第 12 章会讲 `__index__`。想了解路径对象与字符串、字节路径的互操作，可以看文件系统路径协议。 [PEP 519](https://peps.python.org/pep-0519/)
 - Bobby Woolf 1996 年的 Smalltalk 文章讨论 `printString` 与 `displayString`。本章借用其中面向开发者与面向使用者的区分来解释 `repr()` 和 `str()`。
 
-## 作者题外话
+### 作者题外话
 
-### 属性可以降低前期成本
+#### 属性可以降低前期成本
 
 初版向量公开 `x` 和 `y`。虽然向量可以解包，调用方也经常只想读取 `my_vector.x` 或 `my_vector.y`。后来加上只读属性，原来的读取语法仍适用，文档测试也验证了这个行为。Python 可以先提供简单属性，需要控制读写时再用 `property` 实现。实际接口如果已经承诺可写，改为只读会改变原有契约。
 
@@ -883,7 +891,7 @@ my_object.foo += 1
 
 Wiki 的发明者、极限编程先驱 Ward Cunningham 曾问，能起作用的最简单做法是什么？作者借这句话提醒读者先关注当前目标。对尚无约束的字段，省去预先编写无实际作用的访问器，有助于把注意力放到当前需求上。
 
-### 私有属性里的防误用与权限边界
+#### 私有属性里的防误用与权限边界
 
 Perl 的作者 Larry Wall 打了个比方。他希望访客因为没收到邀请而留在客厅外，门后用不着摆一把枪。作者认为，Python 和 Perl 虽然有许多差异，但在对象私有性上有相近的态度。他给有 Java 背景的读者展示了一个当时的 Jython/Java 实验，用来讨论访问修饰符与运行环境的权限各自起什么作用。
 
@@ -925,7 +933,7 @@ print 'message.secret =', secret_field.get(message)
 
 原书在讨论这段自编示例时，还比较了 Java 版 `Expose.java` 与 Jython 脚本的长度，并提到当时的 `SecurityManager` 部署方式。原书指出，使用 `SecurityManager` 的部署并不常见，早年浏览器中运行的 Java applet 是例外。作者借这个实验说明，在他讨论的部署条件下，访问修饰符的日常作用主要是防止误用。示例使用 Jython 的 Python 2 语法，本机未执行该脚本。现代 Java 的反射访问还取决于模块及包的开放条件。按 Java SE 25 文档，跨模块访问未对调用方开放的包时，`setAccessible(true)` 可能抛出 `InaccessibleObjectException`。[Java SE 25 · AccessibleObject](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html#setAccessible(boolean))
 
-## 本章重点自测
+### 本章重点自测
 
 1. `repr()`、`str()`、`bytes()`、`format()` 各依赖哪个方法？
 2. 为什么 `Vector2d.frombytes()` 最后使用 `cls(*memv)`？

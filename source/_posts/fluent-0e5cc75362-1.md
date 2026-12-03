@@ -20,7 +20,9 @@ obsidian_layout: complete
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-6e69ca9c36-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-89d91b46cc-1/">下一章</a>
 
-## 本章重点线索
+## 上下文管理与资源释放
+
+### 本章重点线索
 
 - 画出 `with` 的进入、执行和退出，区分管理器对象与 `as` 得到的值。
 - 从 `yield` 的暂停点跟踪正常离开与异常离开。文件改写练习会实际验证失败时原内容是否保留。
@@ -32,11 +34,11 @@ Raymond Hettinger 在 2013 年 PyCon US 主题演讲《What Makes Python Awesome
 
 本章讲三个在其他语言中相对少见的控制流机制。上下文管理协议负责建立和撤销临时上下文，把容易遗漏的收尾集中起来，让 API 更好用，也减少重复代码。模式匹配能让代码直接表达一门语言的语法形状，适合实现模板或业务规则用的领域特定语言。循环和异常处理语句中的 `else` 可以明确写出主步骤正常完成之后要做什么。
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 本版增加了用 `match` 改写 `lis.py` 求值器的案例，并更新 `contextlib` 一节，介绍 Python 3.6 之后增加的工具，以及 Python 3.10 文档介绍的带括号多上下文管理器写法。
 
-## 上下文管理器与 with 块
+### 上下文管理器与 with 块
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-100c0fd1e0-1/">先修 · 受管上下文</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-848145d8dd-1/">实操 · 异常路径与文件替换</a>
 
@@ -154,7 +156,7 @@ with (
     ...
 ```
 
-### contextlib 工具
+#### contextlib 工具
 
 | 工具 | 作用 |
 | --- | --- |
@@ -185,7 +187,7 @@ with (
 </aside>
 
 
-### 使用 @contextmanager
+#### 使用 @contextmanager
 
 `@contextmanager` 把生成器函数包装成上下文管理器工厂。工厂调用创建管理器和生成器对象，生成器函数体到 `__enter__()` 推进它时才开始执行。正常进入必须产出一次，产出的值就是 `as` 的值。离开时恢复生成器，剩余代码应执行到结束。
 
@@ -308,13 +310,15 @@ with inplace(csvfilename, 'r', newline='') as (infh, outfh):
 
 本例中的 `inplace` 和 `csvfilename` 来自原文章上下文。独立练习见 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-848145d8dd-1/">异常路径与文件替换</a>，用同一目录的临时文件验证提交、保留旧内容与清理。标准库的 `fileinput.input()` 也提供上下文管理接口。作者认为 Pieters 的接口更容易用于本例，因为可直接拿到独立的读、写句柄，并让管理器负责备份与恢复。
 
-## lis.py 中的模式匹配 · 案例
+## 模式匹配与分支控制
+
+### lis.py 中的模式匹配 · 案例
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2cb4849360-1/">先修 · 解构与声明式匹配</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-eb249030d6-1/">实操 · 语法树与求值</a>
 
 Peter Norvig 的 `lis.py` 用少量 Python 实现 Scheme 的一个小子集。第 2 章已经用其中的求值器演示过序列模式。本节会说明整个解释器如何工作，也会解释每条 `case` 匹配后具体做什么。作者选它有三个原因。Norvig 的实现展示了地道的 Python，Scheme 的简洁提供了语言设计的实例，而亲手跟踪一个解释器，有助于理解程序在不同语言里怎样执行。读完本节也可以把同样的思路用在模板和业务规则的解析上。 [原书完整 lis.py](https://github.com/fluentpython/example-code-2e/tree/master/18-with-match/lispy/py3.10)
 
-### Scheme 语法
+#### Scheme 语法
 
 在 Scheme 中，这些程序构件都写成表达式。这里没有 Python 那样的表达式与语句之分，也没有中缀运算符。这个子集使用 S 表达式。原子包括数字和符号，列表用括号括起若干表达式，可以嵌套。运算采用前缀写法，Python 的 `x + 13` 在这里写成 `(+ x 13)`。`(* (+ 2 3) 4)` 先计算内层加法再算外层乘法。函数调用 `(gcd x 13)` 和定义 `(define x 13)` 外形相似。后者接近 Python 的赋值语句 `x = 13`，但在 Scheme 中和 `if`、`quote` 一样属于有专门求值规则的形式。作者在脚注中说，适当缩进与编辑器通常足以帮助读者处理括号。更容易造成误读的是过程调用与特殊形式外形相同，求值行为却不同。阅读时可以先看列表首项，以区分不同规则。下面用递归的欧几里得算法计算两个正整数的最大公约数。
 
@@ -353,7 +357,7 @@ print(gcd(18, 45))
 
 原书脚注指出，合理缩进和编辑器可以减轻 Lisp 括号多带来的阅读负担。更容易读错的是函数调用与 `(define …)`、`(if …)`、`(quote …)` 等特殊形式都用同一套括号外观，但求值规则不同。例如 `if` 只求值条件和选中的分支。
 
-### 导入与类型
+#### 导入与类型
 
 **示例 18-12 · lis.py 的导入和类型别名**
 
@@ -371,7 +375,7 @@ Expression: TypeAlias = Atom | list
 
 `TypeAlias` 和联合类型的 `|` 写法从 Python 3.10 起提供。`Symbol` 是 `str` 的别名，表示 Scheme 标识符。这个简化版没有单独的字符串数据类型。`Atom` 组合整数、浮点数和符号。`Expression` 允许原子或列表，列表里又能放表达式。根节点本身也可以是一个原子。Norvig 的后续实现 `lispy.py` 还支持字符串、语法宏、续延和正确尾调用，代码行数接近原版的三倍，阅读难度也更高。
 
-### 解析器
+#### 解析器
 
 **示例 18-13 · lis.py 的主要解析函数**
 
@@ -412,7 +416,7 @@ def read_from_tokens(tokens: list[str]) -> Expression:
 <span class="terminal-output">[&#39;lambda&#39;, [&#39;a&#39;, &#39;b&#39;], [&#39;*&#39;, [&#39;/&#39;, &#39;a&#39;, &#39;b&#39;], 100]]</span></code></pre>
 
 
-#### 补齐解析器以运行案例
+##### 补齐解析器以运行案例
 
 把示例 18-12 和 18-13、下面的解析器补全、示例 18-14 至 18-17，以及后文的 `Procedure` 放进同一个 `lis.py`。`standard_env()` 小节中的启动代码最后放，确保解释器的所有函数和类都已定义。下面的补全会覆盖示例 18-13 中节选的 `parse()` 和占位函数，并检查一个完整表达式之后是否还有多余记号。
 
@@ -448,7 +452,7 @@ def read_from_tokens(tokens: list[str]) -> Expression:
             return token
 ```
 
-### 环境
+#### 环境
 
 用名字取值需要一套从符号到对象的映射。遇见嵌套作用域，还要能按顺序访问多层映射。`ChainMap` 读取时依次查找这些映射，写入时默认只改第一张。解释器额外提供 `change()`，用来实现 Scheme 的 `set!`，更新当前环境链中最先找到的已有绑定。
 
@@ -535,7 +539,7 @@ if __name__ == '__main__':
     repl()
 ```
 
-### REPL
+#### REPL
 
 **示例 18-16 · REPL 的实现**
 
@@ -561,7 +565,7 @@ REPL 指 Read、Eval、Print、Loop。每次读入一行，解析为 AST，在�
 
 `NoReturn` 表示 `repl()` 不会正常返回。原版在命令行未提供脚本时由 `main()` 启动交互循环。当前教学版本没有捕获 EOF、键盘中断或缺少右括号等输入错误。使用章内拼装版本时，把每个完整的 Scheme 表达式写在一行。作者的 `mylis` 支持用后续提示符接着输入未完成的表达式，并处理部分输入错误。
 
-### 求值器
+#### 求值器
 
 `evaluate()` 接收一棵表达式树和当前环境。模式决定它是在读字面量、查名字、处理特殊形式，还是调用过程。匹配按 `case` 顺序进行，相应的 `if` 守卫在模式已匹配并绑定后求值。
 
@@ -600,7 +604,7 @@ def evaluate(exp: Expression, env: Environment) -> Any:
             raise SyntaxError(lispstr(exp))
 ```
 
-#### 数字、符号与 quote
+##### 数字、符号与 quote
 
 `int(x) | float(x)` 捕获其数值并返回。`Symbol(var)` 捕获字符串符号，求值结果是 `env[var]`。`['quote', x]` 的长度和首元素必须匹配，随后原样返回 `x`。原书用三种失败路径说明它的作用。查找未定义符号 `no-such-name` 会触发 `KeyError`，把以数字 99 开头的列表当作过程调用会失败，求值 `(/ 10 0)` 则会触发 `ZeroDivisionError`。例如 `(quote (/ 1 0))` 得到列表，除法不会执行。
 
@@ -629,7 +633,7 @@ def evaluate(exp: Expression, env: Environment) -> Any:
 </aside>
 
 
-#### if 与 lambda
+##### if 与 lambda
 
 `['if', test, consequence, alternative]` 恰好需要三个子表达式。先求值 `test`，再只求值被选中的分支。本解释器使用 Python 的真假规则。`['lambda', [*parms], *body] if body` 匹配形参序列并将余下表达式捕获为函数体，守卫要求函数体至少含一条。求值结果是一个 `Procedure`，它保存形参、函数体和定义当时可见的环境。
 
@@ -649,7 +653,7 @@ def evaluate(exp: Expression, env: Environment) -> Any:
 
 Scheme 中用其他形式写出的过程，也可以用 `lambda` 定义。它可以包含多条过程体表达式，比 Python 的单表达式 `lambda` 更自由。示例中的星号模式只收集形参表和过程体，守卫只检查过程体非空。形参是否都为符号，还需额外检查。
 
-#### define 与 set!
+##### define 与 set!
 
 变量版 `define` 先求值右侧表达式，再将结果写入当前环境的第一层。过程版 `define` 把形如 `(define (% a b) ...)` 的表达式变成一个带名字的过程。等价的展开思路是定义 `%`，将其值设为求值 `(lambda (a b) ...)` 得到的对象。`set!` 通过 `change()` 修改已有绑定。可以把它和第 9 章的 `nonlocal` 对照看，Python 的 `nonlocal` 只接受符合词法作用域规则的外层函数绑定，这个解释器会沿自己的环境链查找。
 
@@ -692,7 +696,7 @@ Scheme 中用其他形式写出的过程，也可以用 `lambda` 定义。它可
 
 后三行依次得到 `10.0`、`10.5`、`12.0`。在逐行读取的 REPL 中，可先把 `make-averager` 定义合成一行，再输入余下表达式。
 
-#### 过程调用和语法错误
+##### 过程调用和语法错误
 
 普通列表调用形如 `(func arg ...)`，第一项本身也可以是表达式。先求值函数位置，再按顺序求值参数，最后解包 `values` 调用得到的对象。守卫把保留字排除，使参数个数不对的 `if` 等形式落到 `SyntaxError`。例如 `((lambda (x) (* x x)) 5)` 的第一项是一张列表，用列表保存 `KEYWORDS` 可以直接做成员检查。`case _` 接住未匹配的输入。未定义的符号会在查环境时产生 `KeyError`，调用不可调用对象会产生 `TypeError`，这些都与语法形状不匹配的情况不同。
 
@@ -705,7 +709,7 @@ Scheme 中用其他形式写出的过程，也可以用 `lambda` 定义。它可
 <span class="terminal-error">SyntaxError: (lambda is not like this)</span></code></pre>
 
 
-### Procedure · 实现闭包的类
+#### Procedure · 实现闭包的类
 
 ```python
 class Procedure:
@@ -738,7 +742,7 @@ class Procedure:
 </aside>
 
 
-### 使用 OR 模式
+#### 使用 OR 模式
 
 `case int(x) | float(x):` 属于 OR 模式，先试左侧再试右侧。各备选项必须绑定相同的名字，使守卫与分支体能在任意匹配成功的情况下读取 `x`。`case` 里的竖线表示语法模式，不会调用对象的 `__or__()`。OR 模式也能出现在子模式里。例如将构造过程的模式改成如下形式即可接受 `λ`。同时将新写法加入 `KEYWORDS`，就能让形状有误的 `λ` 表达式也由语法错误分支处理。[PEP 634 · OR 模式](https://peps.python.org/pep-0634/#or-patterns)
 
@@ -750,7 +754,9 @@ case ['lambda' | 'λ', [*parms], *body] if body:
 
 Unicode 中 `λ` 是 U+03BB，正式名称为 `GREEK SMALL LETTER LAMDA`。原书的脚注特意指出，字符名中的 `LAMDA` 少了字母 `B`。脚注引述的解释是，这种拼写遵循希腊方面提出的偏好。 [Unicode · 希腊文字符表](https://www.unicode.org/charts/PDF/U0370.pdf)
 
-## 先做这件事，再做下一件事 · if 之外的 else
+## 循环和异常处理中的 else
+
+### 先做这件事，再做下一件事 · if 之外的 else
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e0e8ccbbcc-1/">实操 · 循环 else 与异常处理边界</a>
 
@@ -801,7 +807,7 @@ EAFP 指先执行，再捕获预期异常，例如直接读 `mapping[key]` 并�
 
 作者回忆，设计 `match` 时有人提议增加 `else`。除了 `case _:` 已能兜底，讨论中也未能就 `else` 应与 `match` 还是与 `case` 对齐达成一致。作者将缩进问题视为可能影响取舍的原因。
 
-## 本章小结
+### 本章小结
 
 本章从上下文管理器和 `with` 开始。除了自动关文件，还写了一个 `LookingGlass` 类，用 `__enter__()` 和 `__exit__()` 组织进入、退出和异常处理。Raymond Hettinger 在 2013 年的 PyCon 主题演讲中指出，任何过程前后都需要执行的一对步骤，都可以考虑用 `with` 提取共有逻辑。
 
@@ -811,7 +817,7 @@ EAFP 指先执行，再捕获预期异常，例如直接读 `mapping[key]` 并�
 
 本章还讨论了 `if` 之外的 `else`。循环耗尽且没有执行 `break` 时可进入循环的 `else`。在 `try` 中，`else` 负责主块正常完成之后的步骤，它内部的异常要由外层处理。
 
-## 延伸阅读
+### 延伸阅读
 
 - 《Python 语言参考》第 8 章覆盖各类复合语句。PEP 343 记录了 `with` 的引入与协议设计。 [复合语句](https://docs.python.org/3.10/reference/compound_stmts.html) · [PEP 343](https://peps.python.org/pep-0343/)
 - 关于何时把后续操作放在 `try` 的 `else` 中，原书推荐 Hettinger 在 Stack Overflow 上对这一写法的解释。Martelli 等人的《Python in a Nutshell》第三版在异常一章讨论了 EAFP，并把「事后请求原谅比事先请求许可容易」这句格言归功于 Grace Hopper。
@@ -819,9 +825,9 @@ EAFP 指先执行，再捕获预期异常，例如直接读 `mapping[key]` 并�
 - 《Python Cookbook》第三版配方 8.3 使用上下文协议管理按需打开的网络连接，配方 9.22 展示计时和列表的事务式改写。列表例子在副本上工作，成功后再把结果应用到原列表。
 - Peter Norvig 的两篇文章依次实现小型解释器和更完整的版本。作者的 `mylis` 进一步提供改进的 REPL、命令行与更多测试。学习 Scheme 时，原书还推荐 Racket。 [Norvig 的第一个解释器](https://norvig.com/lispy.html) · [更完整的解释器](https://norvig.com/lispy2.html) · [mylis](https://github.com/fluentpython/lispy)
 
-## 题外话
+### 题外话
 
-### 把两片面包提取出来
+#### 把两片面包提取出来
 
 Hettinger 在 2013 年 PyCon 美国大会的主题演讲里回忆，第一次看到 `with` 的提案时，他觉得很难懂。作者最初也有类似感受，PEP 343 和不少其他提案一样，需要结合实例才能看出它解决了什么问题。
 
@@ -829,7 +835,7 @@ Hettinger 在 2013 年 PyCon 美国大会的主题演讲里回忆，第一次看
 
 Hettinger 鼓励听众多探索这条语句的用法，也承认自己在演讲中说得有些夸张。作者说，这个类比让他意识到 `with` 可以用在很多成对操作中。Hettinger 当时鼓励听众去找尚未被发现的用法，还设想其他语言会采用类似机制。原书指向该演讲约 23:00 至 26:15 的片段。
 
-### 用正确尾调用高效递归
+#### 用正确尾调用高效递归
 
 当调用的结果会直接作为当前过程的结果时，该调用处于尾位置，调用对象也可以是另一个过程。示例 18-10 和 18-11 中，递归分支就是尾调用。而 `n * factorial(n - 1)` 需要等递归结果回来再乘以 `n`。
 
@@ -850,7 +856,7 @@ Scheme 要求实现提供正确尾调用，使连续尾调用无须为每次调�
 
 在 CPython 中，两种阶乘写法都会消耗调用栈。作者更喜欢较短的第一种写法，实际求阶乘可以直接用 `math.factorial()`。本章的 `lis.py` 没有实现正确尾调用，Norvig 更完整的 `lispy.py` 则实现了这一行为。
 
-### Python 和 JavaScript 对尾调用的取舍
+#### Python 和 JavaScript 对尾调用的取舍
 
 Guido van Rossum 强调，若调试器只显示部分调用的栈帧，沿调用路径定位问题就更难。正确尾调用在 2015 年进入 ECMAScript 6 标准。按原书截至 2021 年 10 月的记录，Safari 使用的 WebKit 支持该特性，Chrome 和 Node.js 所用的 V8 则未实现。书中参考的兼容性表也显示，当时面向 JavaScript 的 TypeScript、ClojureScript 和 Babel 都未提供这项能力。作者看到的反对理由也多与调试有关：完整的调用轨迹对所有调试者都有用，而依靠尾递归写循环的人相对少。原书推荐 Graham Marlow 的《What happened to proper tail calls in JavaScript?》了解这场讨论。这段描述的是原书的实现快照。
 
@@ -858,11 +864,11 @@ Guido van Rossum 强调，若调试器只显示部分调用的栈帧，沿调用
 
 要看一个比 Norvig 的完整解释器更小的实现，可以读 `mylis_2`。它让 `evaluate()` 在循环里处理表达式。遇到处于尾位置的过程调用时，函数调用分支换成被调用过程的表达式和环境，下一轮直接处理该过程体。这样就能在 Python 中实现另一种语言的正确尾调用。作者说，他正是读了 Norvig 的代码才学会这一写法。它也表明，被解释语言的调用规则可以由解释器自行实现。 [作者的 lispy 源码](https://github.com/fluentpython/lispy)
 
-### Norvig 对模式匹配版 evaluate() 的看法
+#### Norvig 对模式匹配版 evaluate() 的看法
 
 Norvig 建议为每个关键字设置一个 `case`，在分支里给语法错误提供更精确的提示，例如报告过程体为空。这样保留字在进入通用调用分支前就已经处理完，也就能移除通用分支的关键字守卫。作者说，给 `mylis` 增加功能时，很可能会采纳 Norvig 的建议。书中示例 18-17 则保留现有写法，因为它能和第 2 章的 `if/elif` 版本逐项对照，能展示更多模式匹配的功能，代码也更简洁。
 
-## 本章重点自测
+### 本章重点自测
 
 1. `with manager as value:` 中，`manager` 和 `value` 分别来自何处？
 2. `__enter__()` 抛异常会调用同一对象的 `__exit__()` 吗？如果失败发生在 `as` 的解包时呢？

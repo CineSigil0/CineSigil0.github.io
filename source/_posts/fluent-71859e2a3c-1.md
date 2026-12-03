@@ -30,7 +30,9 @@ obsidian_redirects:
 
 <a href="/notes/start-here/#python-notes">Python 学习笔记</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-285eada9cf-1/">上一章</a> · <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-e33d0a8ebf-1/">下一章</a>
 
-## 本章重点线索
+## 内建序列、推导式与元组
+
+### 本章重点线索
 
 - 从内存结构与可变性两条线比较序列，分清容器序列和扁平序列。
 - 沿着推导式、解包、模式匹配和切片，学习怎样读取和构造序列。
@@ -68,7 +70,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 - 特化的序列类型，比如数组和队列
 
 
-## 本章有哪些新增内容
+### 本章有哪些新增内容
 
 本章介绍 Python 3.10 加入的[序列模式匹配](#Pattern-Matching-with-Sequences)。
 
@@ -87,7 +89,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-## 内建序列概览
+### 内建序列概览
 
 标准库提供了多种序列类型。以下类型在 CPython 中由 C 实现。
 
@@ -122,7 +124,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-## 以“可变性”对序列进行分组
+### 以“可变性”对序列进行分组
 
 另一种给序列类型分组的方式是看它们是否可变：
 
@@ -160,7 +162,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-## 列表推导式与生成器表达式
+### 列表推导式与生成器表达式
 
 构建序列的一条捷径，是使用**列表推导式**（目标是列表时）或**生成器表达式**（目标是其他序列时）。如果你没有在日常编码中经常使用这些语法形式，很可能就错过了不少让代码“更易读、通常也更快”的机会。
 
@@ -168,7 +170,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 为了简洁，很多 Python 程序员把“列表推导式”简称为 _listcomp_，把“生成器表达式”简称为 _genexp_。本笔记也会采用这两个词。
 
-### 列表推导式与可读性
+#### 列表推导式与可读性
 
 做个小测试：下面两个例子，你觉得哪一个更易读，是示例 2-1 还是示例 2-2？
 
@@ -209,7 +211,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-### 推导式和生成器表达式中的局部作用域
+#### 推导式和生成器表达式中的局部作用域
 
 在 Python 3 中，列表推导式、生成器表达式，以及它们的“兄弟”集合推导式和字典推导式，都会有自己的局部作用域，用来保存 `for` 子句中绑定的变量。
 
@@ -242,7 +244,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-### Listcomp vs `map`/`filter`
+#### Listcomp vs `map`/`filter`
 
 当目标是得到一个列表时，listcomp 能表达 `map` 与 `filter` 组合的变换和过滤，也不必另写 `lambda`。来看示例 2-3。
 
@@ -264,7 +266,7 @@ Python 从 ABC 那里继承了对“序列”的统一处理方式。字符串�
 
 ---
 
-### 笛卡儿积（Cartesian Products）
+#### 笛卡儿积（Cartesian Products）
 
 Listcomp 可以基于两个或多个可迭代对象的笛卡儿积来构建列表。笛卡儿积中的每一项，都是由各输入可迭代对象中的元素组合而成的一个元组。对可重复遍历的有限输入，这个积的组合数等于各输入长度之积。嵌套的 `for` 需要为每个外层元素重新遍历内层输入。若内层只是一次性迭代器，要先把它转换为可重复遍历的容器，再用这个写法生成完整的积。见图 2-3。
 
@@ -315,7 +317,7 @@ self._cards = [Card(rank, suit) for suit in self.suits
 
 ---
 
-### 生成器表达式（Generator Expressions）
+#### 生成器表达式（Generator Expressions）
 
 在初始化元组、数组以及其他序列类型时，你当然也可以先用列表推导式造出一个列表，再把它传给构造函数；但生成器表达式会更省内存，因为它是通过迭代器协议**逐个产生**元素，而不是先把整个列表造出来再交给别的构造器。
 
@@ -366,11 +368,11 @@ self._cards = [Card(rank, suit) for suit in self.suits
 
 ---
 
-## 元组不只是不可变列表
+### 元组不只是不可变列表
 
 有些 Python 入门材料会把元组介绍成“不可变列表”，但这其实低估了它们。元组有双重身份：既可以当作不可变列表来用，也可以当作“没有字段名的记录”来用。后者常常被忽略，因此我们就从这一点讲起。
 
-### 把元组当作记录（Tuples as Records）
+#### 把元组当作记录（Tuples as Records）
 
 元组可以用来保存“记录”：元组中的每个元素都保存一个字段的数据，而这个字段的含义由它在元组中的**位置**决定。
 
@@ -428,7 +430,7 @@ self._cards = [Card(rank, suit) for suit in self.suits
 
 现在，让我们把 `tuple` 类看作 `list` 类的一个“不可变版本”。
 
-### 把元组当作不可变列表（Tuples as Immutable Lists）
+#### 把元组当作不可变列表（Tuples as Immutable Lists）
 
 Python 解释器和标准库广泛地把元组当作“不可变列表”使用，你也应该这样做。这么做有两个主要好处：
 
@@ -493,7 +495,7 @@ Python 解释器和标准库广泛地把元组当作“不可变列表”使用�
 
 ---
 
-### 比较元组和列表的方法
+#### 比较元组和列表的方法
 
 当你把元组当作 `list` 的不可变版本使用时，了解它们在 API 上有多相似是很有帮助的。正如表 2-1 所示，两者共享许多读取操作，例如取下标、统计、查找与迭代。列表还支持原地改写和重排。就反向迭代而言，元组没有自己的 `__reversed__` 方法。
 
@@ -530,7 +532,9 @@ Python 解释器和标准库广泛地把元组当作“不可变列表”使用�
 
 现在我们来讨论一种写出地道 Python 代码时非常重要的主题：**元组、列表以及可迭代对象的解包**。
 
-## Unpacking Sequences and Iterables
+## 解包、模式匹配与解释器
+
+### Unpacking Sequences and Iterables
 
 （解包序列与可迭代对象）
 
@@ -579,7 +583,7 @@ Python 解释器和标准库广泛地把元组当作“不可变列表”使用�
 
 ---
 
-### Using * to Grab Excess Items
+#### Using * to Grab Excess Items
 
 （用 * 抓取多余的元素）
 
@@ -612,7 +616,7 @@ Python 解释器和标准库广泛地把元组当作“不可变列表”使用�
 
 ---
 
-### Unpacking with * in Function Calls and Sequence Literals
+#### Unpacking with * in Function Calls and Sequence Literals
 
 （在函数调用和序列字面量中使用 * 解包）
 
@@ -645,7 +649,7 @@ PEP 448 还为 `**` 引入了类似的新语法，我们会在 80 页的 “Unpa
 
 ---
 
-### Nested Unpacking
+#### Nested Unpacking
 
 （嵌套解包）
 
@@ -703,7 +707,7 @@ São Paulo       |  -23.5478 |  -46.6358
 
 ---
 
-## Pattern Matching with Sequences
+### Pattern Matching with Sequences
 
 （对序列进行模式匹配）
 
@@ -874,7 +878,7 @@ match record:
 
 ---
 
-## Pattern Matching Sequences in an Interpreter
+### Pattern Matching Sequences in an Interpreter
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-2cb4849360-1/">概念 · 解构与声明式匹配</a>
 
@@ -976,7 +980,7 @@ def evaluate(exp: Expression, env: Environment) -> Any:
 
 Norvig 刻意省去了 `lis.py` 的错误检查，以便读者理解代码。使用模式匹配，我们可以增加检查，同时保持代码易读。以 `'define'` 的模式为例，原代码没有保证 `name` 是 `Symbol` 的实例。要加上这项检查，需要一个 `if` 代码块、一次 `isinstance` 调用和更多代码。示例 2-12 比示例 2-11 更短，也更稳妥。
 
-### lambda 的其他匹配方式
+#### lambda 的其他匹配方式
 
 下面是 Scheme 中 `lambda` 的语法。按照语法记号的约定，后缀 `…` 表示该成分可以出现零次或多次。
 
@@ -1009,7 +1013,7 @@ case ['lambda', [*parms], *body] if body:
 
 把 `parms` 写在 `[*]` 这种结构里，模式就更接近它所处理的 Scheme 语法，也多了一项结构检查。
 
-### 定义函数的简写语法
+#### 定义函数的简写语法
 
 Scheme 还有另一种 `define` 语法，可以直接定义具名函数，省去嵌套的 `lambda`。语法如下。
 
@@ -1056,7 +1060,9 @@ case ['define', [Symbol() as name, *parms], *body] if body:
 
 每位 Python 程序员都知道，可以用 `s[a:b]` 对序列切片。接下来，我们来看一些关于切片鲜为人知的细节。
 
-## 切片
+## 切片、拼接与排序
+
+### 切片
 
 
 
@@ -1064,7 +1070,7 @@ case ['define', [Symbol() as name, *parms], *body] if body:
 
 本节介绍切片的高级用法。如何在自定义类中实现切片，会在第 12 章讲解。本篇着眼于使用现成的类，第三篇再讨论如何创建自己的类。
 
-### 为什么切片与范围排除终点
+#### 为什么切片与范围排除终点
 
 切片和范围都采用不含终点的 Python 惯例。这与 Python、C 以及许多其他语言从零开始的索引方式十分契合。这个约定带来了几项便利。
 
@@ -1096,7 +1102,7 @@ case ['define', [Symbol() as name, *parms], *body] if body:
 </aside>
 
 
-### slice 对象
+#### slice 对象
 
 用 `s[a:b:c]` 可以指定步幅，也就是步长 `c`，从而让切片跳过一些元素。步长也可以是负数，这样就会按相反的方向取元素。下面三个例子说明这一点。
 
@@ -1150,7 +1156,7 @@ case ['define', [Symbol() as name, *parms], *body] if body:
 
 在「Vector 第二版：可切片的序列」中讨论如何创建自己的集合时，我们会再次遇到切片对象。就使用而言，切片还有多维切片和省略号 `...` 等用法。下面接着讲。
 
-### 多维切片与省略号
+#### 多维切片与省略号
 
 `[]` 运算符也可以接收以逗号分隔的多个索引或切片。负责处理 `[]` 运算的特殊方法 `__getitem__` 和 `__setitem__` 会把 `a[i, j]` 中的索引作为一个元组接收。也就是说，对 `a[i, j]` 求值时，Python 会调用 `a.__getitem__((i, j))`。
 
@@ -1177,7 +1183,7 @@ NumPy 用 `...` 简化多维数组切片。例如，如果 `x` 是一个四维�
 
 
 
-### 切片赋值
+#### 切片赋值
 
 在赋值语句左边使用切片，或者把切片写成 `del` 的目标，可以原地给可变序列插入、删去或改写一段内容。下面几个例子展示了这种语法的用途。
 
@@ -1207,7 +1213,7 @@ NumPy 用 `...` 简化多维数组切片。例如，如果 `x` 是一个四维�
 
 拼接是序列的一种常用操作。Python 入门教程会介绍如何用 `+` 和 `*` 拼接序列。它们的行为还有一些容易忽略的细节，下面就来讨论。
 
-## 对序列使用 + 和 *
+### 对序列使用 + 和 *
 
 Python 程序员通常期待序列支持 `+` 和 `*`。通常，`+` 两边的操作数必须属于同一种序列类型。两边都保持原样，拼接的结果是一个同类型的序列。
 
@@ -1241,7 +1247,7 @@ Python 程序员通常期待序列支持 `+` 和 `*`。通常，`+` 两边的操
 
 下一节讨论用 `*` 初始化嵌套列表时的陷阱。
 
-### 构建嵌套列表
+#### 构建嵌套列表
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-bd12865425-1/">概念 · 引用、别名与原地修改</a>
 
@@ -1313,7 +1319,7 @@ for i in range(3):
 
 前面讲的是普通的 `+` 和 `*`。还有 `+=` 和 `*=` 这两种运算符，它们的效果很不一样，取决于目标序列是否可变。下一节解释它们如何工作。
 
-### 序列的增强赋值
+#### 序列的增强赋值
 
 增强赋值运算符 `+=` 和 `*=` 的行为取决于第一个操作数。先看增强加法 `+=`，同样的思路也适用于 `*=` 和其他增强赋值运算符。
 
@@ -1354,7 +1360,7 @@ a += b
 
 
 
-### 一道 += 赋值谜题
+#### 一道 += 赋值谜题
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-de71fad850-1/">概念 · 操作数栈与增强赋值</a>
 
@@ -1443,7 +1449,7 @@ Online Python Tutor 是一个用来观察 Python 执行细节的在线工具。�
 
 
 
-## list.sort 与内置函数 sorted
+### list.sort 与内置函数 sorted
 
 <a href="/notes/start-here/#python-notes" data-fluent-target="/notes/fluent-782fb18381-1/#%E5%8F%98%E6%8D%A2%E4%B8%8E%E6%8E%92%E5%BA%8F">速查 · 变换与排序</a>
 
@@ -1511,7 +1517,9 @@ Python 默认按字符码点对字符串做字典序比较。ASCII 大写字母�
 
 
 
-## 什么时候不该用列表
+## 数组、内存视图与其他序列
+
+### 什么时候不该用列表
 
 
 
@@ -1529,7 +1537,7 @@ Python 默认按字符码点对字符串做字典序比较。ASCII 大写字母�
 
 
 
-### 数组
+#### 数组
 
 如果只需保存同一种机器数值，`array.array` 通常能减少存储开销。数组支持可变序列的操作，包括 `.pop`、`.insert` 和 `.extend`。另外，它还提供 `.frombytes`、`.tofile` 等用于快速读取和保存的方法。
 
@@ -1638,7 +1646,7 @@ a = array.array(a.typecode, sorted(a))
 
 如果你常用数组，却还不熟悉 `memoryview`，接下来值得一看。
 
-### 内存视图
+#### 内存视图
 
 内置的 `memoryview` 是一种共享内存的序列类型，让你处理数组切片时省去字节复制。它受到 NumPy 的启发。NumPy 的主要作者 Travis Oliphant 在回答「什么时候该用 `memoryview`？」时说：
 
@@ -1715,7 +1723,7 @@ fluentpython.com 上的《Parsing binary records with struct》展示了用 `str
 
 如果要对数组做更复杂的数值处理，可以使用 NumPy。下面快速了解一下。
 
-### NumPy
+#### NumPy
 
 本笔记一直着重介绍 Python 标准库里的现成工具，好让你充分利用它们。NumPy 很出色，值得专门绕过去看看。
 
@@ -1798,7 +1806,7 @@ NumPy 和 SciPy 都很强大，许多工具建在它们之上。pandas 提供能
 
 看完标准数组和 NumPy 数组这样的扁平序列之后，我们来看看另一类可替代普通列表的工具：队列。
 
-### 双端队列及其他队列
+#### 双端队列及其他队列
 
 `.append` 和 `.pop` 使列表可以当作栈或队列使用，其中 `.append` 配合 `.pop(0)` 就是先进先出。不过在列表头部，也就是索引 0 的一端，插入或删除元素代价较高，因为后面的元素都要在内存中移动。
 
@@ -1896,7 +1904,7 @@ NumPy 和 SciPy 都很强大，许多工具建在它们之上。pandas 提供能
 
 至此，我们看过了 `list` 的替代选择，对一般序列类型的考察也告一段落。`str` 和二进制序列的细节将在第 4 章单独介绍。
 
-## 第 2 章总结
+### 第 2 章总结
 
 掌握标准库中的序列类型，是写出简洁、有效而地道的 Python 代码的前提。
 
@@ -1920,7 +1928,7 @@ Python 的元组有两种用途：充当字段没有名称的记录，以及充�
 
 最后，我们了解了用途广泛且线程安全的 `collections.deque`，在表 2-4 中对照了它和 `list` 的 API，并提到了标准库中的其他队列实现。
 
-## 第 2 章延伸阅读
+### 第 2 章延伸阅读
 
 David Beazley 和 Brian K. Jones 合著的《Python Cookbook》第 3 版（O’Reilly），第 1 章「数据结构」有许多与序列有关的做法。我从其中的「配方 1.11：给切片命名」学到把切片赋给变量来改善代码可读性，示例 2-13 就演示了这一点。
 
@@ -1942,9 +1950,9 @@ Eli Bendersky 的文章《Less copies in Python with the buffer protocol and mem
 
 Edsger W. Dijkstra 在短文《Why Numbering Should Start at Zero》中，为切片和范围不含终点的约定作了精彩辩护。这篇文章的主题是数学记法，却与 Python 很相关。Dijkstra 严谨而幽默地解释了，为什么像 2、3、…、12 这样的序列应写作 `2 ≤ i < 13`。其他看似合理的约定都被逐一驳倒，包括让使用者自行选择约定。标题说的是从零开始编号，文章实际讨论的是为什么 `'ABCDE'[1:3]` 取出 `'BC'`，以及为什么用 `range(2, 13)` 生成 2、3、4、…、12 很合理。这份备忘录是手写的，字迹优美清晰，甚至有人根据 Dijkstra 的手稿制作了字体。
 
-## 第 2 章作者题外话
+### 第 2 章作者题外话
 
-### 元组的本质
+#### 元组的本质
 
 2012 年，我在 PyCon US 展示了一张介绍 ABC 语言的海报。Guido van Rossum 创建 Python 之前参与过 ABC 解释器的工作，所以也来看看。我们谈到了 ABC 的 compound（复合值），它显然是 Python 元组的前身。复合值也支持并行赋值，可以当字典复合键，ABC 把字典叫作表。
 
@@ -1954,7 +1962,7 @@ Edsger W. Dijkstra 在短文《Why Numbering Should Start at Zero》中，为切
 
 这体现了务实的设计方法，也让 Python 比 ABC 更实用、更成功。对语言实现者而言，让元组支持序列行为，成本很低。结果是元组充当记录的用途没那么显眼了，但我们也得到了不可变列表，尽管它的类型名不像 `frozenlist` 那样一目了然。
 
-### 扁平序列与容器序列
+#### 扁平序列与容器序列
 
 为了突出不同序列类型的内存模型，我使用了「容器序列」和「扁平序列」两个术语。「容器」一词来自「数据模型」文档，其中称保存其他对象引用的对象为容器。
 
@@ -1964,7 +1972,7 @@ Edsger W. Dijkstra 在短文《Why Numbering Should Start at Zero》中，为切
 
 除了官方文档前述的「容器」用法，`collections.abc` 还有一个叫 `Container` 的抽象类。这个 ABC 只有一个方法，就是 `in` 背后的特殊方法 `__contains__`。这意味着字符串和数组虽然按前一种定义属于扁平序列，但它们实现了 `__contains__`，因此是 `Container` 的虚拟子类。人们用同一个词表达不同概念，这里又有一例。本笔记用普通小写单词 container 表示「含有其他对象引用的对象」，用首字母大写的等宽形式 `Container` 指代 `collections.abc.Container`。
 
-### 混合类型的列表
+#### 混合类型的列表
 
 入门材料强调列表可以混装不同类型的对象，但在实践中，这项特性往往没那么有用。我们把对象放进列表，通常是为了以后处理它们。这意味着各项至少应支持某项共同操作，也就是不管血统是不是十足的鸭子，至少都得会「嘎嘎叫」。例如，在 Python 3 中，要排序，列表元素就得能够比较。
 
@@ -1978,7 +1986,7 @@ Edsger W. Dijkstra 在短文《Why Numbering Should Start at Zero》中，为切
 
 上面采用 Python 3.10 的异常文字。与列表相比，元组往往会存放不同类型的对象。这十分自然，因为如果元组中每项对应一个字段，各字段就可以分别采用不同类型。
 
-### key 参数的妙处
+#### key 参数的妙处
 
 `list.sort`、`sorted`、`max`、`min` 的可选参数 `key` 是个很好的设计。有些语言要求提供接受两个参数的比较函数，就像 Python 2 已弃用的 `cmp(a, b)`。用 `key` 更简单，也更高效。
 
@@ -1994,7 +2002,7 @@ Edsger W. Dijkstra 在短文《Why Numbering Should Start at Zero》中，为切
 <span class="terminal-output">[0, &#39;1&#39;, 14, 19, &#39;23&#39;, 28, &#39;28&#39;, 5, 6, &#39;9&#39;]</span></code></pre>
 
 
-### Oracle、Google 与 Timbot 的传言
+#### Oracle、Google 与 Timbot 的传言
 
 原书介绍的是 CPython 3.10 中 `sorted` 和 `list.sort` 的 Timsort 实现。这是一种自适应算法，会根据数据的有序程度采用插入与归并策略。现实数据往往已经含有一些排好序的连续段，所以这种做法很高效。维基百科有专门的词条。
 
@@ -2010,7 +2018,7 @@ CPython 于 2002 年采用 Timsort。自 2009 年起，标准 Java 和 Android �
 
 Timsort 的发明者是 Python 核心开发者 Tim Peters。他产出极多，以至于有人开玩笑说他其实是人工智能 Timbot。关于这个传言，可参见「Python Humor」。Tim 还写了《Python 之禅》，输入 `import this` 就能看到。
 
-## 本章重点自测
+### 本章重点自测
 
 1. 改动 `[[]] * 3` 的第一行，为什么其他行也变了？要怎样创建独立的行？
 2. 为什么 `t[2] += [50, 60]` 能先改列表再报错？
@@ -2036,7 +2044,7 @@ Timsort 的发明者是 Python 核心开发者 Tim Peters。他产出极多，�
 </details>
 
 
-## 脚注
+### 脚注
 
 <div class="fluent-footnote" id="fn-9004e13ade">
 
