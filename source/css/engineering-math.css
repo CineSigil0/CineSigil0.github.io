@@ -1,0 +1,27 @@
+#post #article-container .math-callout {
+  --math-panel-accent: #a57330;
+  margin-block: 1rem;
+  padding: .65rem .9rem;
+  border: 1px solid var(--notebook-border);
+  border-inline-start: 4px solid var(--math-panel-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--post-wash) 85%, var(--math-panel-accent));
+}
+
+#post #article-container .math-callout[data-kind="solution"] {
+  --math-panel-accent: #8c76ad;
+}
+
+#post #article-container .math-callout > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--notebook-ink);
+}
+
+#post #article-container .math-callout[open] > summary {
+  margin-bottom: .55rem;
+}
+
+#post #article-container .math-callout > :last-child:not(summary) {
+  margin-bottom: 0;
+}
