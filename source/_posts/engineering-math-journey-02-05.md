@@ -109,4 +109,4 @@ c_n=
 
 如果超越数也至多可数，代数数与超越数合起来就至多可数，这和 <script type="math/tex">\mathbb R</script> 不可数矛盾。这个证明给出了超越数的规模。<script type="math/tex">e</script> 和 <script type="math/tex">\pi</script> 是超越数的具体实例，证明它们各自超越需要更强的结论。
 
-[上一篇：映射与逻辑用语](/notes/engineering-math-journey-02-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：映射与逻辑用语](/notes/engineering-math-journey-02-04/) · [下一篇：函数的概念](/notes/engineering-math-journey-03-01/)
