@@ -25,6 +25,8 @@ cover: /images/covers/notebook-map.webp
 5. [势与对角线法](/notes/engineering-math-journey-02-05/)
 6. [函数的概念](/notes/engineering-math-journey-03-01/)
 7. [奇偶性](/notes/engineering-math-journey-03-02/)
+8. [反函数](/notes/engineering-math-journey-03-03/)
+9. [常见多项式函数](/notes/engineering-math-journey-03-04/)
 
 ## Java 后端
 

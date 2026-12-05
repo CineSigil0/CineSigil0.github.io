@@ -159,4 +159,4 @@ f\left(\sum_{i=1}^n w_i x_i\right)
 
 应用不等式前先写可行范围，再检查等号点能否取到。例如给定 <script type="math/tex">xy=P\gt0</script> 且 <script type="math/tex">x,y\gt0</script>，则 <script type="math/tex">x+y\ge 2\sqrt P</script>，在 <script type="math/tex">x=y=\sqrt P</script> 时取等号。判断某点附近的高低用极值，比较整个定义域才涉及最值。函数有界也可能始终达不到上下界。作图遇到竖直或水平渐近线，用相应方向上的极限核对。
 
-[上一篇：函数的概念](/notes/engineering-math-journey-03-01/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：函数的概念](/notes/engineering-math-journey-03-01/) · [下一篇：反函数](/notes/engineering-math-journey-03-03/)
