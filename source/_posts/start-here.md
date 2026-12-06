@@ -27,6 +27,8 @@ cover: /images/covers/notebook-map.webp
 7. [奇偶性](/notes/engineering-math-journey-03-02/)
 8. [反函数](/notes/engineering-math-journey-03-03/)
 9. [常见多项式函数](/notes/engineering-math-journey-03-04/)
+10. [对数函数](/notes/engineering-math-journey-03-05/)
+11. [分段函数](/notes/engineering-math-journey-03-06/)
 
 ## Java 后端
 

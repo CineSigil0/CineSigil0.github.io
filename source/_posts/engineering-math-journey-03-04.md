@@ -138,4 +138,4 @@ p\ge1-\left(\dfrac12\right)^{\frac1{10}}.
 
 </details>
 
-[上一篇：反函数](/notes/engineering-math-journey-03-03/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：反函数](/notes/engineering-math-journey-03-03/) · [下一篇：对数函数](/notes/engineering-math-journey-03-05/)
