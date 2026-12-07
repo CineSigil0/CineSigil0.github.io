@@ -29,6 +29,8 @@ cover: /images/covers/notebook-map.webp
 9. [常见多项式函数](/notes/engineering-math-journey-03-04/)
 10. [对数函数](/notes/engineering-math-journey-03-05/)
 11. [分段函数](/notes/engineering-math-journey-03-06/)
+12. [函数值域的求解](/notes/engineering-math-journey-03-07/)
+13. [弧度制](/notes/engineering-math-journey-06-01/)
 
 ## Java 后端
 

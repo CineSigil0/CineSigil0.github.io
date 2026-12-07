@@ -111,4 +111,4 @@ cover: /images/engineering-math/piecewise-continuity.webp
 
 </details>
 
-[上一篇：对数函数](/notes/engineering-math-journey-03-05/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：对数函数](/notes/engineering-math-journey-03-05/) · [下一篇：函数值域的求解](/notes/engineering-math-journey-03-07/)
