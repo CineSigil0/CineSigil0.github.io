@@ -82,4 +82,4 @@ H(t)=35-30\cos\left(\dfrac{\pi t}{6}\right).
 
 正弦的基本极限 <script type="math/tex">\lim_{x\to0}\dfrac{\sin x}{x}=1</script> 使用弧度。在单位圆上，弧长等于角的弧度数，才可以直接用几何长度与 <script type="math/tex">\sin x</script> 进行比较。若 <script type="math/tex">x</script> 专门表示度数，则 <script type="math/tex">\sin(x^\circ)=\sin(\dfrac{\pi x}{180})</script>，除以 <script type="math/tex">x</script> 后的极限会多出单位换算因子 <script type="math/tex">\dfrac{\pi}{180}</script>。
 
-[上一篇：函数值域的求解](/notes/engineering-math-journey-03-07/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：函数值域的求解](/notes/engineering-math-journey-03-07/) · [下一篇：正弦函数与余弦函数](/notes/engineering-math-journey-06-02/)

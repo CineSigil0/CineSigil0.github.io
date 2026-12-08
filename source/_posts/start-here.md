@@ -31,6 +31,8 @@ cover: /images/covers/notebook-map.webp
 11. [分段函数](/notes/engineering-math-journey-03-06/)
 12. [函数值域的求解](/notes/engineering-math-journey-03-07/)
 13. [弧度制](/notes/engineering-math-journey-06-01/)
+14. [正弦函数与余弦函数](/notes/engineering-math-journey-06-02/)
+15. [正切函数](/notes/engineering-math-journey-06-03/)
 
 ## Java 后端
 
