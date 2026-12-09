@@ -33,6 +33,8 @@ cover: /images/covers/notebook-map.webp
 13. [弧度制](/notes/engineering-math-journey-06-01/)
 14. [正弦函数与余弦函数](/notes/engineering-math-journey-06-02/)
 15. [正切函数](/notes/engineering-math-journey-06-03/)
+16. [诱导公式](/notes/engineering-math-journey-06-04/)
+17. [万能公式与齐次式思想](/notes/engineering-math-journey-06-05/)
 
 ## Java 后端
 

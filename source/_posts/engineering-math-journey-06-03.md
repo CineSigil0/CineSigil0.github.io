@@ -107,4 +107,4 @@ cover: /images/engineering-math/tangent-graph.webp
 
 若已知 <script type="math/tex">\sin x+\cos x=s</script>，平方可得 <script type="math/tex">\sin x\cos x=\dfrac{s^2-1}{2}</script>，进一步得到 <script type="math/tex">(\sin x-\cos x)^2=2-s^2</script>。这些对称量可直接由平方关系导出。若题目要求差本身，仍须判断由哪个符号的平方根给出结果。
 
-[上一篇：正弦函数与余弦函数](/notes/engineering-math-journey-06-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：正弦函数与余弦函数](/notes/engineering-math-journey-06-02/) · [下一篇：诱导公式](/notes/engineering-math-journey-06-04/)
