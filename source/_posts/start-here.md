@@ -35,6 +35,8 @@ cover: /images/covers/notebook-map.webp
 15. [正切函数](/notes/engineering-math-journey-06-03/)
 16. [诱导公式](/notes/engineering-math-journey-06-04/)
 17. [万能公式与齐次式思想](/notes/engineering-math-journey-06-05/)
+18. [正弦型函数与反三角函数](/notes/engineering-math-journey-06-06/)
+19. [数学归纳法](/notes/engineering-math-journey-07-01/)
 
 ## Java 后端
 

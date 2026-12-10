@@ -123,4 +123,4 @@ cover: /images/engineering-math/sine-period-change.webp
 
 ![只改变初相位，跟踪同一个峰的横坐标](/images/engineering-math/sine-horizontal-shift.webp)
 
-[上一篇：诱导公式](/notes/engineering-math-journey-06-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：诱导公式](/notes/engineering-math-journey-06-04/) · [下一篇：正弦型函数与反三角函数](/notes/engineering-math-journey-06-06/)
