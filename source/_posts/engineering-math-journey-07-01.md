@@ -83,4 +83,4 @@ cover: /images/engineering-math/rice-chessboard.webp
 
 棋盘每一格的米粒个数可写成 <script type="math/tex">a_n=2^{n-1}</script>，也可用 <script type="math/tex">a_1=1</script>、<script type="math/tex">a_{n+1}=2a_n</script> 递推。前 <script type="math/tex">n</script> 格的和为 <script type="math/tex">S_n=2^n-1</script>。这可以把原和乘 <script type="math/tex">2</script> 后再减去原和，中间各项抵消，只留下最高次幂与常数项。若约定 <script type="math/tex">S_0=0</script>，则对所有 <script type="math/tex">n\ge1</script> 都有 <script type="math/tex">a_n=S_n-S_{n-1}</script>。如果题目没有给出 <script type="math/tex">S_0</script>，第一项仍可单独从 <script type="math/tex">a_1=S_1</script> 取出。
 
-[上一篇：正弦型函数与反三角函数](/notes/engineering-math-journey-06-06/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：正弦型函数与反三角函数](/notes/engineering-math-journey-06-06/) · [下一篇：等差数列、等比数列与差比求和](/notes/engineering-math-journey-07-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

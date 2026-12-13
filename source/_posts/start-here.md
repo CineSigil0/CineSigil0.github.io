@@ -37,6 +37,8 @@ cover: /images/covers/notebook-map.webp
 17. [万能公式与齐次式思想](/notes/engineering-math-journey-06-05/)
 18. [正弦型函数与反三角函数](/notes/engineering-math-journey-06-06/)
 19. [数学归纳法](/notes/engineering-math-journey-07-01/)
+20. [等差数列、等比数列与差比求和](/notes/engineering-math-journey-07-02/)
+21. [斐波那契数列与数列求和](/notes/engineering-math-journey-07-03/)
 
 ## Java 后端
 
