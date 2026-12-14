@@ -39,6 +39,8 @@ cover: /images/covers/notebook-map.webp
 19. [数学归纳法](/notes/engineering-math-journey-07-01/)
 20. [等差数列、等比数列与差比求和](/notes/engineering-math-journey-07-02/)
 21. [斐波那契数列与数列求和](/notes/engineering-math-journey-07-03/)
+22. [数列递推、迭代与不动点](/notes/engineering-math-journey-07-04/)
+23. [奇偶、周期与收敛子列](/notes/engineering-math-journey-07-05/)
 
 ## Java 后端
 

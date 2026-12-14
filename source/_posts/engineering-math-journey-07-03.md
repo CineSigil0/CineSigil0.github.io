@@ -206,4 +206,4 @@ r(k)y(k)-y(k-1)=r(k).
 
 </details>
 
-[上一篇：等差数列、等比数列与差比求和](/notes/engineering-math-journey-07-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：等差数列、等比数列与差比求和](/notes/engineering-math-journey-07-02/) · [下一篇：数列递推、迭代与不动点](/notes/engineering-math-journey-07-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
