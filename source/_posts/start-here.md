@@ -42,6 +42,11 @@ cover: /images/covers/notebook-map.webp
 22. [数列递推、迭代与不动点](/notes/engineering-math-journey-07-04/)
 23. [奇偶、周期与收敛子列](/notes/engineering-math-journey-07-05/)
 
+### 极限与连续
+
+1. [极限预备：定义域、根式化简与不等式估计](/notes/engineering-math-limits-01/)
+2. [数列与函数极限：从误差带读懂定义](/notes/engineering-math-limits-02/)
+
 ## Java 后端
 
 - [局域网共享 Excel 的实现原理](/notes/local-excel-sharing/) · 从 VBA 发起提交，到 Spring Boot 和 MySQL 处理事务、版本冲突和恢复。

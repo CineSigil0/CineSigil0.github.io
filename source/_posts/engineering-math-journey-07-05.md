@@ -121,4 +121,4 @@ cover: /images/engineering-math/nested-subsequence.webp
 
 对指定候选 <script type="math/tex">L</script>，<script type="math/tex">a_n</script> 不趋于 <script type="math/tex">L</script> 表示存在某个固定 <script type="math/tex">\varepsilon_0\gt0</script>，使任取 <script type="math/tex">N</script>，仍能找到一个 <script type="math/tex">n\gt N</script> 满足 <script type="math/tex">\lvert a_n-L\rvert\ge\varepsilon_0</script>。这允许数列反复进入误差带。只要总能在任意靠后的位置找到一次离带，就不能证明它趋于 <script type="math/tex">L</script>。
 
-[上一篇：数列递推、迭代与不动点](/notes/engineering-math-journey-07-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：数列递推、迭代与不动点](/notes/engineering-math-journey-07-04/) · [下一篇：极限预备：定义域、根式化简与不等式估计](/notes/engineering-math-limits-01/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
