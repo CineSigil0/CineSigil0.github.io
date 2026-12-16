@@ -239,4 +239,4 @@ cover: /images/engineering-math/limit-two-controls.webp
 
 </details>
 
-[上一篇：极限预备：定义域、根式化简与不等式估计](/notes/engineering-math-limits-01/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：极限预备：定义域、根式化简与不等式估计](/notes/engineering-math-limits-01/) · [下一篇：极限性质的证明：保序性、加权平均与上下极限](/notes/engineering-math-limits-03/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
