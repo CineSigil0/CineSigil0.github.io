@@ -48,6 +48,8 @@ cover: /images/covers/notebook-map.webp
 2. [数列与函数极限：从误差带读懂定义](/notes/engineering-math-limits-02/)
 3. [极限性质的证明：保序性、加权平均与上下极限](/notes/engineering-math-limits-03/)
 4. [极限运算与复合函数：分母下界、去心条件与幂指型](/notes/engineering-math-limits-04/)
+5. [夹挤准则与两个重要极限](/notes/engineering-math-limits-05/)
+6. [等价无穷小：相消与余项估计](/notes/engineering-math-limits-06/)
 
 ## Java 后端
 

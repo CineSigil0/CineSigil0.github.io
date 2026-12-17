@@ -267,4 +267,4 @@ cover: /images/engineering-math/limit-composition-center.webp
 4. 分母的下界、对数的正真数、内层避开中心等条件，哪些已经得到证明？
 5. 写下的是恒等式、极限关系，还是带余项的近似式？若要继续做减法，余项是否可能影响结果？
 
-[上一篇：极限性质的证明：保序性、加权平均与上下极限](/notes/engineering-math-limits-03/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：极限性质的证明：保序性、加权平均与上下极限](/notes/engineering-math-limits-03/) · [下一篇：夹挤准则与两个重要极限](/notes/engineering-math-limits-05/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
