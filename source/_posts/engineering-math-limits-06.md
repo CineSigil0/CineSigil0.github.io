@@ -356,4 +356,4 @@ cover: /images/engineering-math/limit-sine-gap.webp
 
 </details>
 
-[上一篇：夹挤准则与两个重要极限](/notes/engineering-math-limits-05/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：夹挤准则与两个重要极限](/notes/engineering-math-limits-05/) · [下一篇：连续与间断：零点、最值和不动点的存在性](/notes/engineering-math-limits-07/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

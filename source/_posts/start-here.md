@@ -50,6 +50,8 @@ cover: /images/covers/notebook-map.webp
 4. [极限运算与复合函数：分母下界、去心条件与幂指型](/notes/engineering-math-limits-04/)
 5. [夹挤准则与两个重要极限](/notes/engineering-math-limits-05/)
 6. [等价无穷小：相消与余项估计](/notes/engineering-math-limits-06/)
+7. [连续与间断：零点、最值和不动点的存在性](/notes/engineering-math-limits-07/)
+8. [极限证明方法：误差估计、Stolz 定理与积分换元](/notes/engineering-math-limits-08/)
 
 ## Java 后端
 
