@@ -451,4 +451,4 @@ cover: /images/engineering-math/limit-stolz-slopes.webp
 
 先用定义和反例检查条件，再选一道只需有理化或夹挤的题，练习把草稿倒推写成正向证明。接着尝试递推或不动点，单独写出收敛依据。最后做差分和积分题，检查误差界能否同时管住全部下标或整段区间。合上解答后，能写清为什么选这个变形、条件在哪里用到，就能判断自己在哪一步还需要练习。
 
-[上一篇：连续与间断：零点、最值和不动点的存在性](/notes/engineering-math-limits-07/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：连续与间断：零点、最值和不动点的存在性](/notes/engineering-math-limits-07/) · [下一篇：极限与连续自测：递推、补点与相消](/notes/engineering-math-limits-09/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

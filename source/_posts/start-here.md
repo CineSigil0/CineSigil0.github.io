@@ -52,6 +52,8 @@ cover: /images/covers/notebook-map.webp
 6. [等价无穷小：相消与余项估计](/notes/engineering-math-limits-06/)
 7. [连续与间断：零点、最值和不动点的存在性](/notes/engineering-math-limits-07/)
 8. [极限证明方法：误差估计、Stolz 定理与积分换元](/notes/engineering-math-limits-08/)
+9. [极限与连续自测：递推、补点与相消](/notes/engineering-math-limits-09/)
+10. [函数极限进阶：斯特林公式与周期平均](/notes/engineering-math-limits-10/)
 
 ## Java 后端
 
