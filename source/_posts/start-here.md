@@ -54,6 +54,11 @@ cover: /images/covers/notebook-map.webp
 8. [极限证明方法：误差估计、Stolz 定理与积分换元](/notes/engineering-math-limits-08/)
 9. [极限与连续自测：递推、补点与相消](/notes/engineering-math-limits-09/)
 10. [函数极限进阶：斯特林公式与周期平均](/notes/engineering-math-limits-10/)
+11. [一致逼近：伯恩斯坦多项式与重积分换元](/notes/engineering-math-limits-11/)
+
+### 导数与微分
+
+1. [导数的概念：从割线斜率到局部线性近似](/notes/engineering-math-derivatives-01/)
 
 ## Java 后端
 

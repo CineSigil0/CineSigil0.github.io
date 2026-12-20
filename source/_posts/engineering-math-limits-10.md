@@ -316,4 +316,4 @@ cover: /images/engineering-math/limit-period-average.webp
 
 </details>
 
-[上一篇：极限与连续自测：递推、补点与相消](/notes/engineering-math-limits-09/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：极限与连续自测：递推、补点与相消](/notes/engineering-math-limits-09/) · [下一篇：一致逼近：伯恩斯坦多项式与重积分换元](/notes/engineering-math-limits-11/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
