@@ -489,4 +489,4 @@ cover: /images/engineering-math/derivative-secant-step.webp
 
 记号 <script type="math/tex">C^1[a,b]</script> 要求函数连续，内部导函数连续并能连续延拓到两端。判断一道题时，先辨明它问的是某一点的差商、附近各点的导数，还是导函数本身的连续性。
 
-[上一篇：一致逼近：伯恩斯坦多项式与重积分换元](/notes/engineering-math-limits-11/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：一致逼近：伯恩斯坦多项式与重积分换元](/notes/engineering-math-limits-11/) · [下一篇：求导法则：复合函数、反函数与曲线切线](/notes/engineering-math-derivatives-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

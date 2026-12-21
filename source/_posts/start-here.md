@@ -59,6 +59,8 @@ cover: /images/covers/notebook-map.webp
 ### 导数与微分
 
 1. [导数的概念：从割线斜率到局部线性近似](/notes/engineering-math-derivatives-01/)
+2. [求导法则：复合函数、反函数与曲线切线](/notes/engineering-math-derivatives-02/)
+3. [微分与误差：线性近似、弹性和相关变化率](/notes/engineering-math-derivatives-03/)
 
 ## Java 后端
 
