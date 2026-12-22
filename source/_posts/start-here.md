@@ -61,6 +61,8 @@ cover: /images/covers/notebook-map.webp
 1. [导数的概念：从割线斜率到局部线性近似](/notes/engineering-math-derivatives-01/)
 2. [求导法则：复合函数、反函数与曲线切线](/notes/engineering-math-derivatives-02/)
 3. [微分与误差：线性近似、弹性和相关变化率](/notes/engineering-math-derivatives-03/)
+4. [高阶导数：莱布尼茨公式、定点递推与系数提取](/notes/engineering-math-derivatives-04/)
+5. [导数证明题：差商、反例与函数方程](/notes/engineering-math-derivatives-05/)
 
 ## Java 后端
 

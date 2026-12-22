@@ -398,4 +398,4 @@ cover: /images/engineering-math/differential-square.webp
 
 做相关变化率题时，可以先在图上给每个变化量画一支箭头，写出任意时刻都成立的等式，再对同一个时间变量求导。最后代数值，用箭头核对正负，用量纲核对结果。例如圆柱半径增大、高度减小时，体积与表面积各有自己的变化公式，不能只看其中一个量的方向。
 
-[上一篇：求导法则：复合函数、反函数与曲线切线](/notes/engineering-math-derivatives-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：求导法则：复合函数、反函数与曲线切线](/notes/engineering-math-derivatives-02/) · [下一篇：高阶导数：莱布尼茨公式、定点递推与系数提取](/notes/engineering-math-derivatives-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
