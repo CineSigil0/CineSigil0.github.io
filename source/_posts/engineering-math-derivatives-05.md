@@ -382,4 +382,4 @@ cover: /images/engineering-math/derivative-intercept.webp
 4. 余项除以题目的分母之后是否仍趋零？
 5. 找出的候选解是否回代过，必要条件与充分条件是否都已验证？
 
-[上一篇：高阶导数：莱布尼茨公式、定点递推与系数提取](/notes/engineering-math-derivatives-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：高阶导数：莱布尼茨公式、定点递推与系数提取](/notes/engineering-math-derivatives-04/) · [下一篇：导数与微分自测：差商、参数分支与高阶导数](/notes/engineering-math-derivatives-06/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

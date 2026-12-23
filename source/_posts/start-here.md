@@ -63,6 +63,11 @@ cover: /images/covers/notebook-map.webp
 3. [微分与误差：线性近似、弹性和相关变化率](/notes/engineering-math-derivatives-03/)
 4. [高阶导数：莱布尼茨公式、定点递推与系数提取](/notes/engineering-math-derivatives-04/)
 5. [导数证明题：差商、反例与函数方程](/notes/engineering-math-derivatives-05/)
+6. [导数与微分自测：差商、参数分支与高阶导数](/notes/engineering-math-derivatives-06/)
+
+### 导数的应用
+
+1. [微分中值定理：从割线斜率到辅助函数](/notes/engineering-math-derivative-applications-01/)
 
 ## Java 后端
 
