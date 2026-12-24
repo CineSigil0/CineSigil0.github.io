@@ -672,4 +672,4 @@ A 的反例是 <script type="math/tex">x^4</script>，其一阶导数严格递�
 
 回看这些构造，最值得在草稿纸上保留的是两行。第一行写辅助函数的端点值，第二行写它的导数。前一行说明中值点从哪里来，后一行说明这个点能解决什么问题。
 
-[上一篇：导数与微分自测：差商、参数分支与高阶导数](/notes/engineering-math-derivatives-06/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：导数与微分自测：差商、参数分支与高阶导数](/notes/engineering-math-derivatives-06/) · [下一篇：泰勒公式：展开阶数与余项估计](/notes/engineering-math-derivative-applications-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

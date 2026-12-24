@@ -68,6 +68,8 @@ cover: /images/covers/notebook-map.webp
 ### 导数的应用
 
 1. [微分中值定理：从割线斜率到辅助函数](/notes/engineering-math-derivative-applications-01/)
+2. [泰勒公式：展开阶数与余项估计](/notes/engineering-math-derivative-applications-02/)
+3. [洛必达法则：适用条件与七类未定式](/notes/engineering-math-derivative-applications-03/)
 
 ## Java 后端
 
