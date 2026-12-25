@@ -308,4 +308,4 @@ cover: /images/engineering-math/lhopital-ratio.webp
 
 第一问只看 <script type="math/tex">A^{\prime}</script> 的常数项，第二问把常数项扣掉后，原来趋于零的 <script type="math/tex">-\frac4x</script> 就成了关键。做这类题时，先在草稿上写出最后要除以什么，再决定展开到哪一项。
 
-[上一篇：泰勒公式：展开阶数与余项估计](/notes/engineering-math-derivative-applications-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：泰勒公式：展开阶数与余项估计](/notes/engineering-math-derivative-applications-02/) · [下一篇：函数图像：极值、凹凸与渐近线](/notes/engineering-math-derivative-applications-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

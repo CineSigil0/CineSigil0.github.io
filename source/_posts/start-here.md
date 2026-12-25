@@ -70,6 +70,8 @@ cover: /images/covers/notebook-map.webp
 1. [微分中值定理：从割线斜率到辅助函数](/notes/engineering-math-derivative-applications-01/)
 2. [泰勒公式：展开阶数与余项估计](/notes/engineering-math-derivative-applications-02/)
 3. [洛必达法则：适用条件与七类未定式](/notes/engineering-math-derivative-applications-03/)
+4. [函数图像：极值、凹凸与渐近线](/notes/engineering-math-derivative-applications-04/)
+5. [曲率与密切圆：从切线转角到曲率半径](/notes/engineering-math-derivative-applications-05/)
 
 ## Java 后端
 
