@@ -251,4 +251,4 @@ cover: /images/engineering-math/curvature-vertical.webp
 
 </details>
 
-[上一篇：函数图像：极值、凹凸与渐近线](/notes/engineering-math-derivative-applications-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：函数图像：极值、凹凸与渐近线](/notes/engineering-math-derivative-applications-04/) · [下一篇：导数应用自测：零点、极值与插值误差](/notes/engineering-math-derivative-applications-06/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

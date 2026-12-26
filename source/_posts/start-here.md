@@ -72,6 +72,11 @@ cover: /images/covers/notebook-map.webp
 3. [洛必达法则：适用条件与七类未定式](/notes/engineering-math-derivative-applications-03/)
 4. [函数图像：极值、凹凸与渐近线](/notes/engineering-math-derivative-applications-04/)
 5. [曲率与密切圆：从切线转角到曲率半径](/notes/engineering-math-derivative-applications-05/)
+6. [导数应用自测：零点、极值与插值误差](/notes/engineering-math-derivative-applications-06/)
+
+### 不定积分
+
+1. [不定积分：原函数、积分常数与基本公式](/notes/engineering-math-indefinite-integrals-01/)
 
 ## Java 后端
 
