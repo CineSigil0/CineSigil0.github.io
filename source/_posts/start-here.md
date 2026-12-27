@@ -77,6 +77,8 @@ cover: /images/covers/notebook-map.webp
 ### 不定积分
 
 1. [不定积分：原函数、积分常数与基本公式](/notes/engineering-math-indefinite-integrals-01/)
+2. [换元积分：微分匹配、定义域与分支](/notes/engineering-math-indefinite-integrals-02/)
+3. [分部积分：乘积求导、循环与降阶递推](/notes/engineering-math-indefinite-integrals-03/)
 
 ## Java 后端
 

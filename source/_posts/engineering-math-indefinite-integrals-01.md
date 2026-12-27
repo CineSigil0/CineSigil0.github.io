@@ -407,4 +407,4 @@ cover: /images/engineering-math/primitive-family.webp
 
 </details>
 
-[上一篇：导数应用自测：零点、极值与插值误差](/notes/engineering-math-derivative-applications-06/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：导数应用自测：零点、极值与插值误差](/notes/engineering-math-derivative-applications-06/) · [下一篇：换元积分：微分匹配、定义域与分支](/notes/engineering-math-indefinite-integrals-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
