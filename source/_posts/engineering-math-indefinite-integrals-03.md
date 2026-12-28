@@ -371,4 +371,4 @@ cover: /images/engineering-math/integration-parts.webp
 
 </details>
 
-[上一篇：换元积分：微分匹配、定义域与分支](/notes/engineering-math-indefinite-integrals-02/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：换元积分：微分匹配、定义域与分支](/notes/engineering-math-indefinite-integrals-02/) · [下一篇：有理函数与根式积分：部分分式、配方与换元](/notes/engineering-math-indefinite-integrals-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

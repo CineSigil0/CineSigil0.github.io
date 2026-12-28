@@ -79,6 +79,8 @@ cover: /images/covers/notebook-map.webp
 1. [不定积分：原函数、积分常数与基本公式](/notes/engineering-math-indefinite-integrals-01/)
 2. [换元积分：微分匹配、定义域与分支](/notes/engineering-math-indefinite-integrals-02/)
 3. [分部积分：乘积求导、循环与降阶递推](/notes/engineering-math-indefinite-integrals-03/)
+4. [有理函数与根式积分：部分分式、配方与换元](/notes/engineering-math-indefinite-integrals-04/)
+5. [不定积分自测：原函数存在性、可积性与分支](/notes/engineering-math-indefinite-integrals-05/)
 
 ## Java 后端
 
