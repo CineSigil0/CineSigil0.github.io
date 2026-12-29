@@ -347,4 +347,4 @@ cover: /images/engineering-math/jump-oscillation.webp
 
 再做一遍时，先遮住解答，写出原式的定义域和第一步。若答案与自己的写法不同，在每个区间上分别比较导数。导数相同的两个原函数，在同一段上只差一个常数。
 
-[上一篇：有理函数与根式积分：部分分式、配方与换元](/notes/engineering-math-indefinite-integrals-04/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：有理函数与根式积分：部分分式、配方与换元](/notes/engineering-math-indefinite-integrals-04/) · [下一篇：定积分的定义：黎曼和、达布判据与取样误差](/notes/engineering-math-definite-integrals-01/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

@@ -82,6 +82,11 @@ cover: /images/covers/notebook-map.webp
 4. [有理函数与根式积分：部分分式、配方与换元](/notes/engineering-math-indefinite-integrals-04/)
 5. [不定积分自测：原函数存在性、可积性与分支](/notes/engineering-math-indefinite-integrals-05/)
 
+### 定积分
+
+1. [定积分的定义：黎曼和、达布判据与取样误差](/notes/engineering-math-definite-integrals-01/)
+2. [定积分的性质：中值定理、积分不等式与最佳常数](/notes/engineering-math-definite-integrals-02/)
+
 ## Java 后端
 
 - [局域网共享 Excel 的实现原理](/notes/local-excel-sharing/) · 从 VBA 发起提交，到 Spring Boot 和 MySQL 处理事务、版本冲突和恢复。
