@@ -560,4 +560,4 @@ A 取 <script type="math/tex">f\equiv1</script>，每个窗口的积分为 <scri
 
 要将求和上限放到无穷并得到 Parseval 等式，还需三角函数系在平方可积空间中的完备性。平方误差趋于零本身也不能保证每个点都收敛到原函数值。
 
-[上一篇：定积分的定义：黎曼和、达布判据与取样误差](/notes/engineering-math-definite-integrals-01/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：定积分的定义：黎曼和、达布判据与取样误差](/notes/engineering-math-definite-integrals-01/) · [下一篇：微积分基本定理：变限积分、含参求导与对称换元](/notes/engineering-math-definite-integrals-03/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

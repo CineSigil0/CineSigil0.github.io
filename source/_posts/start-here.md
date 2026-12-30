@@ -86,6 +86,8 @@ cover: /images/covers/notebook-map.webp
 
 1. [定积分的定义：黎曼和、达布判据与取样误差](/notes/engineering-math-definite-integrals-01/)
 2. [定积分的性质：中值定理、积分不等式与最佳常数](/notes/engineering-math-definite-integrals-02/)
+3. [微积分基本定理：变限积分、含参求导与对称换元](/notes/engineering-math-definite-integrals-03/)
+4. [定积分应用：微元建模、追及问题与梯形误差](/notes/engineering-math-definite-integrals-04/)
 
 ## Java 后端
 
