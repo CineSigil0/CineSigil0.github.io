@@ -399,4 +399,4 @@ cover: /images/engineering-math/parabolic-chord.webp
 
 列完积分后，挑一个中间位置和两个端点代入微元。检查竖条有没有颠倒、截面有没有漏孔、速度差是否变号、压力是否使用了真实水深。最后再把单位相乘，确认得到的是题目要求的量。
 
-[上一篇：微积分基本定理：变限积分、含参求导与对称换元](/notes/engineering-math-definite-integrals-03/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：微积分基本定理：变限积分、含参求导与对称换元](/notes/engineering-math-definite-integrals-03/) · [下一篇：旋转体与曲面：截面、壳层和形心的选择](/notes/engineering-math-definite-integrals-05/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)

@@ -88,6 +88,8 @@ cover: /images/covers/notebook-map.webp
 2. [定积分的性质：中值定理、积分不等式与最佳常数](/notes/engineering-math-definite-integrals-02/)
 3. [微积分基本定理：变限积分、含参求导与对称换元](/notes/engineering-math-definite-integrals-03/)
 4. [定积分应用：微元建模、追及问题与梯形误差](/notes/engineering-math-definite-integrals-04/)
+5. [旋转体与曲面：截面、壳层和形心的选择](/notes/engineering-math-definite-integrals-05/)
+6. [反常积分：端点判别、振荡与截断误差](/notes/engineering-math-definite-integrals-06/)
 
 ## Java 后端
 
