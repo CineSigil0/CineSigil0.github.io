@@ -90,6 +90,8 @@ cover: /images/covers/notebook-map.webp
 4. [定积分应用：微元建模、追及问题与梯形误差](/notes/engineering-math-definite-integrals-04/)
 5. [旋转体与曲面：截面、壳层和形心的选择](/notes/engineering-math-definite-integrals-05/)
 6. [反常积分：端点判别、振荡与截断误差](/notes/engineering-math-definite-integrals-06/)
+7. [定积分自测：黎曼和误差、反常积分与几何建模](/notes/engineering-math-definite-integrals-07/)
+8. [Wallis 公式与区间再现：三角幂递推和对称换元](/notes/engineering-math-definite-integrals-08/)
 
 ## Java 后端
 

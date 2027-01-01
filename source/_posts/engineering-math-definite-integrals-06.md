@@ -501,4 +501,4 @@ cover: /images/engineering-math/improper-area.webp
 
 </details>
 
-[上一篇：旋转体与曲面：截面、壳层和形心的选择](/notes/engineering-math-definite-integrals-05/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：旋转体与曲面：截面、壳层和形心的选择](/notes/engineering-math-definite-integrals-05/) · [下一篇：定积分自测：黎曼和误差、反常积分与几何建模](/notes/engineering-math-definite-integrals-07/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
