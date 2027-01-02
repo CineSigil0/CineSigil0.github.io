@@ -92,6 +92,8 @@ cover: /images/covers/notebook-map.webp
 6. [反常积分：端点判别、振荡与截断误差](/notes/engineering-math-definite-integrals-06/)
 7. [定积分自测：黎曼和误差、反常积分与几何建模](/notes/engineering-math-definite-integrals-07/)
 8. [Wallis 公式与区间再现：三角幂递推和对称换元](/notes/engineering-math-definite-integrals-08/)
+9. [高斯积分与 Gamma 函数：圆盘夹逼、阶乘和尾部估计](/notes/engineering-math-definite-integrals-09/)
+10. [Beta 函数与欧拉积分：双端判敛和三类换元](/notes/engineering-math-definite-integrals-10/)
 
 ## Java 后端
 

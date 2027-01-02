@@ -328,4 +328,4 @@ cover: /images/engineering-math/wallis-reflection.webp
 
 </details>
 
-[上一篇：定积分自测：黎曼和误差、反常积分与几何建模](/notes/engineering-math-definite-integrals-07/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
+[上一篇：定积分自测：黎曼和误差、反常积分与几何建模](/notes/engineering-math-definite-integrals-07/) · [下一篇：高斯积分与 Gamma 函数：圆盘夹逼、阶乘和尾部估计](/notes/engineering-math-definite-integrals-09/) · [返回笔记导航](/notes/start-here/#engineering-math-notes)
